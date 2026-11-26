@@ -63,12 +63,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
+<script src="../rubros.js"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
 const PASOS = ['Ficha', 'Llamada', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
 const SECS = [
-  ['producto', 'Cómo es su producto', [['duracion','Duración del aroma'],['especial','Qué lo hace especial'],['kits','Probadores / kits / regalo']]],
   ['precios', 'Precios, promos y pagos', [['promos','Promos'],['pagos','Medios de pago'],['contraentrega','Contra entrega']]],
   ['envios', 'Envíos', [['medellin','Medellín'],['fuera','Fuera de Medellín'],['cuando_paga','Cuándo paga']]],
   ['cambios', 'Cambios y garantía', [['casos','Casos de cambio'],['dias','Días para avisar']]],
@@ -105,9 +105,11 @@ $('salir').onclick = () => { auth = null; try { sessionStorage.removeItem('lc1_c
 function avanceFicha(c) {
   const f = c.ficha || {}; let n = 0;
   if ((f.catalogo || []).some(x => x.nombre && x.precio) && (c.fotos || []).length) n++;
-  SECS.forEach(s => { if (s[2].every(q => String((f[s[0]] || {})[q[0]] || '').trim())) n++; });
+  secsDe(c).forEach(s => { if (s[2].every(q => String((f[s[0]] || {})[q[0]] || '').trim())) n++; });
   return Math.round(n / 7 * 100);
 }
+function rub(c) { return RUBROS[c.rubro] || RUBROS.otro; }
+function secsDe(c) { return [['producto', 'Cómo es su producto', rub(c).q.map(q => [q[0], q[1]])]].concat(SECS); }
 function fecha(s) { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 
 function pintar() {
@@ -132,11 +134,11 @@ function pintar() {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
       <label class="campo"><span>Contacto</span><input type="text" id="con" placeholder="Ej: Estefany Yepez"></label>
-      <label class="campo"><span>Tipo</span><select id="tip"><option value="productos">Productos</option><option value="servicios">Servicios</option></select></label>
+      <label class="campo"><span>Qué vende</span><select id="rub">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}">${v.nombre}</option>`).join('')}</select></label>
       <div style="display:flex;gap:8px"><button type="button" class="btn s" id="cancel">Cancelar</button><button class="btn p" type="submit">Crear y sacar link</button></div></div></form>`;
     $('cancel').onclick = () => $('form').innerHTML = '';
     $('fn').onsubmit = async e => { e.preventDefault(); const neg = $('neg').value.trim(); if (!neg) return;
-      const r = await llamar('portal-crm-accion', { accion: 'crear', negocio: neg, contacto: $('con').value.trim(), tipo: $('tip').value });
+      const r = await llamar('portal-crm-accion', { accion: 'crear', negocio: neg, contacto: $('con').value.trim(), tipo: 'productos', rubro: $('rub').value });
       D = await llamar('portal-crm-datos'); abierta = r.id; msg = 'Clienta creada. Copia el link y mándaselo 💛'; pintar(); };
   };
 }
@@ -148,22 +150,24 @@ function pintarDetalle() {
   $('app').innerHTML = `<div class="det">
     <div><button type="button" class="btn s mini" id="volver">← Todas las clientes</button></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
-      <div><div class="lbl">${esc(c.tipo || '')} · paso ${c.paso} de 6 · ${PASOS[c.paso - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
+      <div><div class="lbl">${esc(rub(c).nombre)} · paso ${c.paso} de 6 · ${PASOS[c.paso - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a paso</span><select id="paso">${PASOS.map((p, k) => `<option value="${k + 1}" ${c.paso === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
+      <label class="campo" style="min-width:170px"><span>Qué vende</span><select id="rubro">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}" ${c.rubro === k ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
       ${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ficha</button>' : ''}</div></div>
     ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ficha al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     <div class="card"><div class="lbl" style="margin-bottom:10px">Catálogo (${cat.length})</div>
-      ${cat.length ? `<div style="overflow-x:auto"><table><tr><th>Nombre</th><th>Presentación</th><th>Precio</th><th>Unidades</th><th>Aroma</th><th>Para</th></tr>${cat.map(x => `<tr><td>${esc(x.nombre)}</td><td>${esc(x.presentacion)}</td><td>${esc(x.precio)}</td><td>${esc(x.unidades)}</td><td>${esc(x.aroma)}</td><td>${esc(x.para)}</td></tr>`).join('')}</table></div>` : '<div class="vacio">Todavía nada</div>'}
+      ${cat.length ? `<div style="overflow-x:auto"><table><tr>${rub(c).cols.map(k => `<th>${k[1]}</th>`).join('')}</tr>${cat.map(x => `<tr>${rub(c).cols.map(k => `<td>${esc(x[k[0]])}</td>`).join('')}</tr>`).join('')}</table></div>` : '<div class="vacio">Todavía nada</div>'}
       ${f.notas_catalogo ? `<p class="qa"><span class="q">Notas</span><br><span class="r">${esc(f.notas_catalogo)}</span></p>` : ''}
       <div class="lbl" style="margin:14px 0 10px">Fotos (${(c.fotos || []).length})</div>
       ${(c.fotos || []).length ? `<div class="fotos">${c.fotos.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="${esc(x.nombre)}" loading="lazy"></a>`).join('')}</div>` : '<div class="vacio">Todavía no ha subido fotos</div>'}</div>
-    <div class="secs">${SECS.map(s => `<div class="card sec"><h4>${s[1]}</h4>${s[2].map(q => { const v = (f[s[0]] || {})[q[0]]; return `<p class="qa"><span class="q">${q[1]}</span><br><span class="r ${v ? '' : 'vacio'}">${v ? esc(v) : 'Sin responder'}</span></p>`; }).join('')}</div>`).join('')}</div>
+    <div class="secs">${secsDe(c).map(s => `<div class="card sec"><h4>${s[1]}</h4>${s[2].map(q => { const v = (f[s[0]] || {})[q[0]]; return `<p class="qa"><span class="q">${q[1]}</span><br><span class="r ${v ? '' : 'vacio'}">${v ? esc(v) : 'Sin responder'}</span></p>`; }).join('')}</div>`).join('')}</div>
     <div class="card"><label class="campo"><span>Tus notas sobre esta clienta (ella no las ve)</span><textarea id="notas" rows="3">${esc(c.notas_paula)}</textarea></label>
       <div style="margin-top:10px"><button type="button" class="btn p mini" id="gnotas">Guardar notas</button></div></div></div>`;
   $('volver').onclick = () => { abierta = null; msg = ''; pintar(); };
   $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg = 'Link copiado ✓'; } catch (e) { msg = 'Copia el link a mano'; } pintar(); };
+  $('rubro').onchange = async e => { await accion({ accion: 'rubro', id: c.id, rubro: e.target.value }, 'Listo: su ficha ahora pide lo de ' + RUBROS[e.target.value].nombre); };
   $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
   if ($('reabrir')) $('reabrir').onclick = async () => { await accion({ accion: 'reabrir_ficha', id: c.id }, 'Ficha reabierta: ella puede volver a editarla'); };
   $('gnotas').onclick = async () => { await accion({ accion: 'notas', id: c.id, notas: $('notas').value }, 'Notas guardadas ✓'); };
