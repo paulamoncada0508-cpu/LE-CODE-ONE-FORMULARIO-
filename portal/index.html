@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal de clientes · LE CODE ONE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#7A3B52;--vino-2:#5C2A3D;--rosa:#D4537E;--rosa-cl:#FCE9EE;--fondo:#FBF6F7;--linea:#EFE3E7;--linea-2:#EADDE2;--texto:#3E2530;--suave:#6B5560;--gris:#8A6A77;--bloq:#9C8590;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);font-family:Inter,sans-serif;color:var(--texto)}
+a{color:var(--vino)}
+input,textarea,button{font:inherit;color:inherit}
+input:focus-visible,textarea:focus-visible,button:focus-visible,label.subir:focus-within{outline:2px solid var(--rosa);outline-offset:2px}
+.serif{font-family:Fraunces,serif;font-weight:600}
+header{background:#fff;border-bottom:1px solid var(--linea)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .m{width:40px;height:40px;border-radius:12px;background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.logo .k{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gris);font-weight:600}
+.logo .n{font-size:15px;font-weight:600}
+.yo{display:flex;align-items:center;gap:10px;text-align:right}
+.yo .a{width:40px;height:40px;border-radius:50%;background:var(--rosa-cl);color:var(--vino);display:flex;align-items:center;justify-content:center;font-weight:700}
+.yo .s{font-size:12px;color:var(--gris)}
+main{padding:36px 0 64px;display:flex;flex-direction:column;gap:26px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+.hero .t{flex:1 1 460px}
+.kicker{font-size:13px;color:var(--rosa);font-weight:600;margin-bottom:8px}
+h1{margin:0;font-size:40px;line-height:1.1}
+.hero p{margin:12px 0 0;font-size:16px;line-height:1.6;color:var(--suave);max-width:620px}
+.avance{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px 20px;min-width:220px}
+.lbl{font-size:12px;color:var(--gris);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.avance .v{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+.avance .v b{font-family:Fraunces,serif;font-size:34px;color:var(--vino)}
+.avance .v span{font-size:13px;color:var(--suave)}
+.barra{height:8px;border-radius:8px;background:#F3E6EB;margin-top:8px;overflow:hidden}
+.barra i{display:block;height:8px;border-radius:8px;background:var(--rosa);transition:width .4s}
+.pasos{background:#fff;border:1px solid var(--linea);border-radius:20px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;list-style:none;margin:0}
+.paso{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#FAF6F7;border:1.5px solid #F1E7EB}
+.paso .c{display:flex;align-items:center;justify-content:space-between}
+.paso .b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#F1E7EB;color:var(--bloq)}
+.paso .t{font-size:14px;font-weight:600;color:var(--bloq)}
+.paso .d{font-size:12px;line-height:1.4;color:var(--gris)}
+.paso.act{background:var(--rosa-cl);border-color:#E7B3C5}.paso.act .b{background:var(--rosa);color:#fff}.paso.act .t{color:var(--vino)}
+.paso.ok .b{background:var(--vino);color:#fff}.paso.ok .t{color:var(--texto)}
+.cuerpo{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+aside{flex:1 1 260px;max-width:320px;background:#fff;border:1px solid var(--linea);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:4px}
+aside .lbl{padding:8px 12px}
+.sec{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;min-height:24px}
+.sec .b{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#F3E6EB;color:var(--gris)}
+.sec .t{font-size:14px;color:#4E3A43}
+.sec.act{background:var(--rosa-cl)}.sec.act .b{background:var(--rosa);color:#fff}.sec.act .t{color:var(--vino);font-weight:600}
+.sec.ok .b{background:var(--vino);color:#fff}
+.sec:focus-visible{outline:2px solid var(--rosa)}
+article{flex:999 1 520px;min-width:0;background:#fff;border:1px solid var(--linea);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:22px}
+h2{margin:6px 0 0;font-size:28px}
+.desc{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--suave)}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo .t{font-size:14px;font-weight:600}
+.campo .e{font-size:12px;color:var(--gris)}
+textarea,input[type=text]{border:1px solid var(--linea-2);border-radius:12px;padding:12px;background:#fff;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+.subir{border:2px dashed #E7C9D4;border-radius:16px;background:#FDF7F9;padding:26px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;position:relative}
+.subir b{font-size:15px}.subir span{font-size:13px;color:var(--gris)}
+.subir input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.foto{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--linea);aspect-ratio:1;background:#FAF6F7}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(62,37,48,.75);color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.foto.cargando{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gris)}
+.tabla{overflow-x:auto;border:1px solid var(--linea);border-radius:14px}
+.fila{min-width:660px;display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr 1.2fr .9fr 36px;gap:10px;padding:10px 14px;border-top:1px solid #F3E6EB;align-items:center}
+.fila.h{border-top:0;background:#FCF1F4;font-size:12px;font-weight:600;color:var(--vino);padding:12px 14px}
+.fila input{padding:10px}
+.quitar{all:unset;cursor:pointer;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gris)}
+.quitar:hover{background:#F6ECEF}
+.mas{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--vino);padding:12px 14px;display:inline-block}
+.pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #F3E6EB}
+.estado{font-size:13px;color:var(--gris)}
+.btn{all:unset;cursor:pointer;padding:12px 22px;border-radius:12px;font-size:14px;font-weight:600;text-align:center}
+.btn.s{border:1px solid var(--linea-2);color:var(--vino)}
+.btn.p{background:var(--vino);color:#fff}.btn.p:hover{background:var(--vino-2)}
+.btn[disabled]{opacity:.5;cursor:default}
+.aviso{border-radius:14px;padding:14px 16px;background:#FFF8E8;border:1px solid #F3E2B5;font-size:14px;line-height:1.5}
+.confirmar{border-radius:16px;padding:18px;background:var(--rosa-cl);border:1px solid #E7B3C5;display:flex;flex-direction:column;gap:12px}
+.listo{background:#fff;border:1px solid var(--linea);border-radius:20px;padding:36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.listo .ic{width:64px;height:64px;border-radius:50%;background:var(--rosa-cl);display:flex;align-items:center;justify-content:center}
+.listo p{margin:0;color:var(--suave);font-size:16px;line-height:1.6;max-width:560px}
+.centro{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--suave)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--gris)}
+@media (max-width:640px){h1{font-size:30px}article{padding:20px}.avance{width:100%}aside{max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo"><div class="m">LC1</div><div><div class="k">LE CODE ONE</div><div class="n">Portal de clientes</div></div></div>
+  <div class="yo" id="yo"></div>
+</div></header>
+<div class="wrap"><main id="app"><div class="centro">Cargando tu portal…</div></main></div>
+
+<script>
+const API = 'https://q3uhvgat.rpcld.co/webhook/portal-cliente';
+const T = new URLSearchParams(location.search).get('c') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PASOS = [['Ficha','Cuéntanos todo de tu marca'],['Llamada','Videollamada de 30 min'],['Acuerdo','Lees y aceptas'],['Montaje','Armamos tu asistente'],['Prueba','Lo pruebas tú'],['Mi negocio','Tu CRM y tus ventas']];
+const SECS = [
+  { k:'catalogo', t:'Tu catálogo', d:'Cada producto con su precio, presentación, unidades y aroma. Sube una foto de cada uno.' },
+  { k:'producto', t:'Cómo es tu producto', d:'Lo que hace especial a tus productos, para que tu asistente los recomiende bien.', q:[
+    ['duracion','¿Cuánto dura el aroma en la piel?','Ej: 6 a 8 horas'],
+    ['especial','¿Qué lo hace especial?','Concentración, ingredientes, si es artesanal…'],
+    ['kits','¿Manejas probadores, kits o presentaciones para regalo?','']]},
+  { k:'precios', t:'Precios, promos y pagos', d:'Cómo cobras y qué promociones tienes.', q:[
+    ['promos','Promos o combos vigentes','Ej: 2 por…'],
+    ['pagos','Medios de pago','Nequi, Bancolombia u otro, con el número y a nombre de quién'],
+    ['contraentrega','¿Haces contra entrega? ¿Dónde?','']]},
+  { k:'envios', t:'Envíos y entregas', d:'Dentro y fuera de Medellín.', q:[
+    ['medellin','En Medellín: costo, zonas y tiempo',''],
+    ['fuera','Fuera de Medellín: transportadora, costo y tiempo',''],
+    ['cuando_paga','¿Se paga antes o al recibir?','']]},
+  { k:'cambios', t:'Cambios y garantía', d:'Las reglas claras para que tu asistente no prometa de más.', q:[
+    ['casos','¿En qué casos haces cambio?','Producto dañado, roto en el envío…'],
+    ['dias','¿Cuántos días tiene la clienta para avisar?','']]},
+  { k:'marca', t:'Tu marca y tus clientas', d:'Cómo suena tu asistente y a quién le habla.', q:[
+    ['asistente','Nombre y tono de tu asistente','Cercano, elegante, divertido…'],
+    ['clientas','¿Quiénes te compran más?','Edad, para regalo, para ellas mismas…'],
+    ['preguntas','Las preguntas que más te hacen y cómo las respondes',''],
+    ['nunca','Lo que tu asistente nunca debe decir o prometer','']]},
+  { k:'avisos', t:'Tus avisos', d:'El número de tu asistente lo ponemos nosotros: compramos y configuramos la línea por ti. Aquí solo nos dices dónde quieres enterarte de tus ventas.', q:[
+    ['numero_avisos','¿A qué número te avisamos cada pedido y cada pago?','Tu WhatsApp personal o el de tu negocio']]}
+];
+
+let C = null, F = {}, sec = 0, guardando = null, cambio = false, confirmando = false, subiendo = 0;
+
+async function api(accion, extra) {
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({ t:T, accion }, extra || {})) });
+  if (!r.ok) throw new Error('red');
+  return r.json();
+}
+
+function seccionLlena(i) {
+  const s = SECS[i];
+  if (s.k === 'catalogo') return (F.catalogo || []).some(f => f.nombre && f.precio) && (C.fotos || []).length > 0;
+  return s.q.every(q => String((F[s.k] || {})[q[0]] || '').trim());
+}
+function pct() { let n = 0; SECS.forEach((s, i) => { if (seccionLlena(i)) n++; }); return Math.round(n / SECS.length * 100); }
+
+function estado(txt) { const e = $('estado'); if (e) e.textContent = txt; }
+function guardarLuego() {
+  cambio = true; estado('Guardando…');
+  clearTimeout(guardando);
+  guardando = setTimeout(guardarYa, 1200);
+}
+async function guardarYa() {
+  clearTimeout(guardando);
+  if (!cambio) return;
+  cambio = false;
+  try { await api('guardar', { ficha: F }); estado('Guardado ✓ · Puedes volver cuando quieras'); pintarAvance(); }
+  catch (e) { cambio = true; estado('No pude guardar. Revisa tu internet; lo intento de nuevo.'); guardando = setTimeout(guardarYa, 5000); }
+}
+window.addEventListener('beforeunload', e => { if (cambio || subiendo) { guardarYa(); e.preventDefault(); e.returnValue = ''; } });
+
+function pintarAvance() {
+  const p = pct(); const b = $('pctn'), i = $('pcti');
+  if (b) b.textContent = p + '%'; if (i) i.style.width = p + '%';
+  document.querySelectorAll('.sec').forEach((el, k) => { el.classList.toggle('ok', seccionLlena(k) && k !== sec); el.querySelector('.b').textContent = seccionLlena(k) && k !== sec ? '✓' : String(k + 1); });
+}
+
+function pasosHTML() {
+  return '<ol class="pasos" aria-label="Pasos del proceso">' + PASOS.map((p, k) => {
+    const n = k + 1, cl = n < C.paso ? 'ok' : n === C.paso ? 'act' : '';
+    const candado = n > C.paso ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B49AA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bloqueado"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : '';
+    return `<li class="paso ${cl}"><div class="c"><div class="b">${n < C.paso ? '✓' : n}</div>${candado}</div><div class="t">${p[0]}</div><div class="d">${p[1]}</div></li>`;
+  }).join('') + '</ol>';
+}
+
+function pintar() {
+  const nombre = (C.contacto || '').split(' ')[0] || '';
+  $('yo').innerHTML = `<div><div style="font-size:14px;font-weight:600">${esc(C.contacto || '')}</div><div class="s">${esc(C.negocio)}</div></div><div class="a">${esc((C.contacto || C.negocio).split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase())}</div>`;
+  if (C.enviada) {
+    $('app').innerHTML = `
+      <section class="hero"><div class="t"><div class="kicker">Tu asistente de ventas por WhatsApp</div><h1 class="serif">¡Gracias, ${esc(nombre)}!</h1></div></section>
+      ${pasosHTML()}
+      <section class="listo">
+        <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D4537E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2 class="serif">Recibimos tu ficha</h2>
+        <p>Ya tenemos todo lo de tu marca. Paula te escribe por WhatsApp para agendar la videollamada de 30 minutos. Ahí afinamos los detalles y se desbloquea el siguiente paso.</p>
+      </section>${pieHTML()}`;
+    return;
+  }
+  $('app').innerHTML = `
+    <section class="hero">
+      <div class="t"><div class="kicker">Tu asistente de ventas por WhatsApp</div>
+        <h1 class="serif">Hola ${esc(nombre)}, empecemos a construir tu asistente</h1>
+        <p>Cada paso se desbloquea cuando terminas el anterior. Todo se guarda solo: puedes salir y volver cuando quieras con este mismo link.</p></div>
+      <div class="avance"><div class="lbl">Tu avance</div><div class="v"><b id="pctn">0%</b><span>de la ficha</span></div><div class="barra"><i id="pcti" style="width:0%"></i></div></div>
+    </section>
+    ${pasosHTML()}
+    <section class="cuerpo">
+      <aside aria-label="Secciones de la ficha"><div class="lbl">Paso 1 · Ficha de tu marca</div>
+        ${SECS.map((s, k) => `<button type="button" class="sec ${k === sec ? 'act' : ''}" data-k="${k}"><span class="b">${k + 1}</span><span class="t">${s.t}</span></button>`).join('')}
+      </aside>
+      <article id="art"></article>
+    </section>${pieHTML()}`;
+  document.querySelectorAll('.sec').forEach(b => b.onclick = () => { sec = +b.dataset.k; confirmando = false; guardarYa(); pintar(); });
+  pintarSeccion(); pintarAvance();
+}
+
+function pieHTML() { return `<footer><span>LE CODE ONE · Automatización con IA para negocios</span><span>¿Dudas? Escríbele a Paula por WhatsApp</span></footer>`; }
+
+function pintarSeccion() {
+  const s = SECS[sec];
+  let h = `<div><div class="kicker" style="margin:0">Sección ${sec + 1} de ${SECS.length}</div><h2 class="serif">${s.t}</h2><p class="desc">${esc(s.d)}</p></div>`;
+  if (s.k === 'catalogo') {
+    if (!F.catalogo || !F.catalogo.length) F.catalogo = [{}, {}];
+    h += `<label class="subir"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D4537E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+        <b>Sube las fotos de tus productos</b><span>Una por producto, con fondo limpio y buena luz · Puedes elegir varias a la vez</span>
+        <input type="file" id="archivos" multiple accept="image/*" aria-label="Subir fotos"></label>
+      <div class="fotos" id="fotos"></div>
+      <div class="tabla"><div class="fila h"><span>Nombre</span><span>Presentación</span><span>Precio</span><span>Unidades</span><span>Aroma</span><span>Para</span><span></span></div>
+        <div id="filas"></div><button type="button" class="mas" id="mas">+ Agregar otro producto</button></div>
+      <label class="campo"><span class="t">Notas</span><span class="e">Cualquier cosa que quieras contarnos: algo que se agotó, algo que viene en camino, un detalle especial…</span>
+        <textarea data-k="notas_catalogo" rows="3">${esc(F.notas_catalogo)}</textarea></label>`;
+  } else {
+    const v = F[s.k] || {};
+    h += s.q.map(q => `<label class="campo"><span class="t">${q[1]}</span>${q[2] ? `<span class="e">${q[2]}</span>` : ''}<textarea data-s="${s.k}" data-k="${q[0]}" rows="2">${esc(v[q[0]])}</textarea></label>`).join('');
+  }
+  const ultima = sec === SECS.length - 1;
+  if (ultima && confirmando) {
+    const faltan = SECS.map((x, i) => seccionLlena(i) ? null : x.t).filter(Boolean);
+    h += `<div class="confirmar"><b>¿Enviamos tu ficha?</b>
+      ${faltan.length ? `<div class="aviso">Te faltan: <b>${faltan.join(', ')}</b>. Puedes enviarla así y lo completamos en la llamada.</div>` : '<div>Está completa. ¡Quedó hermosa! 💛</div>'}
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn s" id="noEnviar">Seguir editando</button><button type="button" class="btn p" id="siEnviar">Sí, enviar mi ficha</button></div></div>`;
+  }
+  h += `<div class="pie"><span class="estado" id="estado" role="status">Se guarda solo · Puedes volver cuando quieras</span>
+    <div style="display:flex;gap:10px"><button type="button" class="btn s" id="atras" ${sec === 0 ? 'disabled' : ''}>Atrás</button>
+    <button type="button" class="btn p" id="sig">${ultima ? 'Enviar mi ficha' : 'Guardar y seguir'}</button></div></div>`;
+  $('art').innerHTML = h;
+
+  $('art').querySelectorAll('textarea[data-k]').forEach(t => t.oninput = () => {
+    if (t.dataset.s) { F[t.dataset.s] = F[t.dataset.s] || {}; F[t.dataset.s][t.dataset.k] = t.value; } else F[t.dataset.k] = t.value;
+    guardarLuego();
+  });
+  if (s.k === 'catalogo') { pintarFilas(); pintarFotos(); $('mas').onclick = () => { F.catalogo.push({}); pintarFilas(); }; $('archivos').onchange = e => subirFotos([...e.target.files]); }
+  $('atras').onclick = () => { if (sec > 0) { sec--; confirmando = false; guardarYa(); pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+  $('sig').onclick = () => {
+    guardarYa();
+    if (ultima) { confirmando = true; pintarSeccion(); pintarAvance(); $('siEnviar').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    sec++; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  if (ultima && confirmando) { $('noEnviar').onclick = () => { confirmando = false; pintarSeccion(); }; $('siEnviar').onclick = enviar; }
+}
+
+const COLS = ['nombre', 'presentacion', 'precio', 'unidades', 'aroma', 'para'];
+const PH = { nombre: 'Ej: Vainilla Rose', presentacion: '100 ml', precio: '$00.000', unidades: '8', aroma: 'Dulce, floral', para: 'Mujer' };
+function pintarFilas() {
+  $('filas').innerHTML = F.catalogo.map((f, i) => `<div class="fila">${COLS.map(c => `<input type="text" aria-label="${c} ${i + 1}" data-i="${i}" data-c="${c}" value="${esc(f[c])}" placeholder="${i === 0 ? PH[c] : ''}">`).join('')}
+    <button type="button" class="quitar" data-i="${i}" aria-label="Quitar fila ${i + 1}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
+  $('filas').querySelectorAll('input').forEach(x => x.oninput = () => { F.catalogo[+x.dataset.i][x.dataset.c] = x.value; guardarLuego(); });
+  $('filas').querySelectorAll('.quitar').forEach(b => b.onclick = () => { F.catalogo.splice(+b.dataset.i, 1); if (!F.catalogo.length) F.catalogo.push({}); pintarFilas(); guardarLuego(); });
+}
+
+function pintarFotos(cargando) {
+  const el = $('fotos'); if (!el) return;
+  el.innerHTML = (C.fotos || []).map(f => `<div class="foto"><img src="${esc(f.url)}" alt="${esc(f.nombre || 'Foto')}" loading="lazy"><button type="button" data-u="${esc(f.url)}" aria-label="Quitar foto">×</button></div>`).join('')
+    + Array.from({ length: subiendo }, () => '<div class="foto cargando">Subiendo…</div>').join('');
+  el.querySelectorAll('button[data-u]').forEach(b => b.onclick = async () => {
+    try { const r = await api('quitar_foto', { url: b.dataset.u }); if (r.ok) { C.fotos = r.cliente.fotos; pintarFotos(); pintarAvance(); } } catch (e) { estado('No pude quitar la foto. Intenta de nuevo.'); }
+  });
+}
+
+function comprimir(file) {
+  return new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('img')); };
+    img.src = url;
+  });
+}
+async function subirFotos(files) {
+  files = files.filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  subiendo += files.length; pintarFotos(); estado('Subiendo fotos…');
+  let fallas = 0;
+  for (const f of files) {
+    try { const b64 = await comprimir(f); const r = await api('foto', { nombre: f.name, b64 }); if (r.ok) C.fotos = r.cliente.fotos; else fallas++; }
+    catch (e) { fallas++; }
+    subiendo--; pintarFotos(); pintarAvance();
+  }
+  estado(fallas ? `No pude subir ${fallas} foto${fallas > 1 ? 's' : ''}. Intenta de nuevo con esas.` : 'Fotos guardadas ✓');
+  const inp = $('archivos'); if (inp) inp.value = '';
+}
+
+async function enviar() {
+  const b = $('siEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try { clearTimeout(guardando); cambio = false; const r = await api('enviar', { ficha: F }); if (!r.ok) throw new Error(r.error); C = r.cliente; C.enviada = true; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  catch (e) { b.disabled = false; b.textContent = 'Sí, enviar mi ficha'; estado('No pude enviarla. Revisa tu internet e intenta de nuevo.'); }
+}
+
+(async () => {
+  if (!/^[a-f0-9]{32}$/.test(T)) { $('app').innerHTML = '<div class="centro">Este link no está completo. Pídele a Paula tu link del portal 💛</div>'; return; }
+  try {
+    const r = await api('leer');
+    if (!r.ok) { $('app').innerHTML = '<div class="centro">No encontramos este link. Pídele a Paula tu link del portal 💛</div>'; return; }
+    C = r.cliente; F = C.ficha || {}; pintar();
+  } catch (e) { $('app').innerHTML = '<div class="centro">No pudimos cargar tu portal. Revisa tu internet y vuelve a abrir el link.</div>'; }
+})();
+</script>
+</body>
+</html>
