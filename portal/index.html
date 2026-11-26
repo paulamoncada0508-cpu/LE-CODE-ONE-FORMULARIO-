@@ -109,7 +109,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 
 const PASOS = [['Ficha','Cuéntanos todo de tu marca'],['Llamada','Videollamada de 30 min'],['Acuerdo','Lees y aceptas'],['Montaje','Armamos tu asistente'],['Prueba','Lo pruebas tú'],['Mi negocio','Tu CRM y tus ventas']];
 const SECS = [
-  { k:'catalogo', t:'Tu catálogo', d:'Cada producto con su precio, presentación, unidades y aroma. Sube una foto de cada uno.' },
+  { k:'catalogo', t:'Tu catálogo', d:'Aquí va de una vez tu inventario: cada producto con su precio, presentación, cuántas unidades tienes hoy y su aroma. Sube una foto de cada uno. Así tu asistente sabe qué hay disponible y no vende lo que ya se agotó.' },
   { k:'producto', t:'Cómo es tu producto', d:'Lo que hace especial a tus productos, para que tu asistente los recomiende bien.', q:[
     ['duracion','¿Cuánto dura el aroma en la piel?','Ej: 6 a 8 horas'],
     ['especial','¿Qué lo hace especial?','Concentración, ingredientes, si es artesanal…'],
@@ -221,7 +221,7 @@ function pintarSeccion() {
         <b>Sube las fotos de tus productos</b><span>Una por producto, con fondo limpio y buena luz · Puedes elegir varias a la vez</span>
         <input type="file" id="archivos" multiple accept="image/*" aria-label="Subir fotos"></label>
       <div class="fotos" id="fotos"></div>
-      <div class="tabla"><div class="fila h"><span>Nombre</span><span>Presentación</span><span>Precio</span><span>Unidades</span><span>Aroma</span><span>Para</span><span></span></div>
+      <div class="tabla"><div class="fila h"><span>Nombre</span><span>Presentación</span><span>Precio</span><span>Unidades en inventario</span><span>Aroma</span><span>Para</span><span></span></div>
         <div id="filas"></div><button type="button" class="mas" id="mas">+ Agregar otro producto</button></div>
       <label class="campo"><span class="t">Notas</span><span class="e">Cualquier cosa que quieras contarnos: algo que se agotó, algo que viene en camino, un detalle especial…</span>
         <textarea data-k="notas_catalogo" rows="3">${esc(F.notas_catalogo)}</textarea></label>`;
