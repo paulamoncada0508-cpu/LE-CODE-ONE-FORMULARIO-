@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM de clientes · LE CODE ONE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#7A3B52;--vino-2:#5C2A3D;--rosa:#D4537E;--rosa-cl:#FCE9EE;--fondo:#FBF6F7;--linea:#EFE3E7;--linea-2:#EADDE2;--texto:#3E2530;--suave:#6B5560;--gris:#8A6A77;--verde:#2E7D52;--verde-cl:#EAF6EF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);font-family:Inter,sans-serif;color:var(--texto)}
+input,textarea,select,button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rosa);outline-offset:2px}
+.serif{font-family:Fraunces,serif;font-weight:600}
+header{background:#fff;border-bottom:1px solid var(--linea)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .m{width:40px;height:40px;border-radius:12px;background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.logo .k{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gris);font-weight:600}
+.logo .n{font-size:15px;font-weight:600}
+main{padding:32px 0 64px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:34px}
+.btn{all:unset;cursor:pointer;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;text-align:center}
+.btn.p{background:var(--vino);color:#fff}.btn.p:hover{background:var(--vino-2)}
+.btn.s{border:1px solid var(--linea-2);color:var(--vino);background:#fff}
+.btn.mini{padding:7px 12px;font-size:13px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:20px}
+.lbl{font-size:12px;color:var(--gris);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi b{display:block;font-family:Fraunces,serif;font-size:30px;color:var(--vino);margin-top:4px}
+.embudo{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:#F6EEF1;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:120px}
+.col h3{margin:0 4px 2px;font-size:13px;display:flex;justify-content:space-between;color:var(--vino)}
+.cli{all:unset;cursor:pointer;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.cli:hover{border-color:#E7B3C5}
+.cli .n{font-weight:600;font-size:14px}.cli .c{font-size:12px;color:var(--gris)}
+.chip{display:inline-block;font-size:11px;font-weight:600;border-radius:20px;padding:3px 9px;background:var(--rosa-cl);color:var(--vino)}
+.chip.v{background:var(--verde-cl);color:var(--verde)}
+.barra{height:6px;border-radius:6px;background:#F3E6EB;overflow:hidden}.barra i{display:block;height:6px;background:var(--rosa)}
+.campo{display:flex;flex-direction:column;gap:6px}.campo span{font-size:13px;font-weight:600}
+input[type=text],input[type=password],textarea,select{border:1px solid var(--linea-2);border-radius:10px;padding:10px 12px;background:#fff;width:100%}
+.fila2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.login{max-width:380px;margin:12vh auto;display:flex;flex-direction:column;gap:14px}
+.err{color:#B3261E;font-size:13px}
+.det{display:flex;flex-direction:column;gap:18px}
+.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.sec h4{margin:0 0 8px;font-size:14px;color:var(--vino)}
+.qa{font-size:13px;margin:0 0 8px}.qa .q{color:var(--gris);font-size:12px}.qa .r{white-space:pre-wrap}
+.vacio{color:#B49AA5;font-style:italic}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--linea)}th{color:var(--vino);font-size:12px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.fotos a{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--linea)}.fotos img{width:100%;height:100%;object-fit:cover}
+.link{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.link code{background:#FAF6F7;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:12px;word-break:break-all;flex:1 1 300px}
+.ok{color:var(--verde);font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo"><div class="m">LC1</div><div><div class="k">LE CODE ONE</div><div class="n">CRM de clientes</div></div></div>
+  <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
+</div></header>
+<div class="wrap"><main id="app"></main></div>
+<script>
+const B = 'https://q3uhvgat.rpcld.co/webhook/';
+const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
+const PASOS = ['Ficha', 'Llamada', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
+const SECS = [
+  ['producto', 'Cómo es su producto', [['duracion','Duración del aroma'],['especial','Qué lo hace especial'],['kits','Probadores / kits / regalo']]],
+  ['precios', 'Precios, promos y pagos', [['promos','Promos'],['pagos','Medios de pago'],['contraentrega','Contra entrega']]],
+  ['envios', 'Envíos', [['medellin','Medellín'],['fuera','Fuera de Medellín'],['cuando_paga','Cuándo paga']]],
+  ['cambios', 'Cambios y garantía', [['casos','Casos de cambio'],['dias','Días para avisar']]],
+  ['marca', 'Marca y clientas', [['asistente','Nombre y tono del asistente'],['clientas','Quiénes le compran'],['preguntas','Preguntas frecuentes'],['nunca','Nunca decir']]],
+  ['avisos', 'Avisos', [['numero_avisos','Número para avisos']]]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let auth = null, D = { clientes: [] }, abierta = null, msg = '';
+try { auth = sessionStorage.getItem('lc1_crm_auth'); } catch (e) {}
+
+async function llamar(ruta, body) {
+  const op = { headers: { Authorization: auth } };
+  if (body) { op.method = 'POST'; op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(body); }
+  const r = await fetch(B + ruta, op);
+  if (r.status === 401 || r.status === 403) throw new Error('clave');
+  if (!r.ok) throw new Error('red');
+  return r.json();
+}
+function login(err) {
+  $('salir').style.display = 'none';
+  $('app').innerHTML = `<form class="card login" id="f"><h1 class="serif" style="font-size:26px">Entrar al CRM</h1>
+    <label class="campo"><span>Usuario</span><input type="text" id="u" autocomplete="username"></label>
+    <label class="campo"><span>Contraseña</span><input type="password" id="c" autocomplete="current-password"></label>
+    ${err ? `<div class="err">${err}</div>` : ''}<button class="btn p" type="submit">Entrar</button></form>`;
+  $('f').onsubmit = async e => { e.preventDefault(); auth = 'Basic ' + btoa($('u').value + ':' + $('c').value); await cargar(true); };
+}
+async function cargar(desdeLogin) {
+  try { D = await llamar('portal-crm-datos'); try { sessionStorage.setItem('lc1_crm_auth', auth); } catch (e) {} $('salir').style.display = ''; pintar(); }
+  catch (e) { if (e.message === 'clave') { auth = null; login(desdeLogin ? 'Usuario o contraseña incorrectos.' : ''); } else $('app').innerHTML = '<div class="card">No pude cargar el CRM. Revisa el internet y recarga.</div>'; }
+}
+$('salir').onclick = () => { auth = null; try { sessionStorage.removeItem('lc1_crm_auth'); } catch (e) {} login(); };
+
+function avanceFicha(c) {
+  const f = c.ficha || {}; let n = 0;
+  if ((f.catalogo || []).some(x => x.nombre && x.precio) && (c.fotos || []).length) n++;
+  SECS.forEach(s => { if (s[2].every(q => String((f[s[0]] || {})[q[0]] || '').trim())) n++; });
+  return Math.round(n / 7 * 100);
+}
+function fecha(s) { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
+
+function pintar() {
+  if (abierta) return pintarDetalle();
+  const cs = D.clientes || [];
+  $('app').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><div class="lbl">LE CODE ONE</div><h1 class="serif">Tus clientes</h1></div>
+      <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
+    <div id="form"></div>
+    <div class="kpis">
+      <div class="card kpi"><div class="lbl">Clientes</div><b>${cs.length}</b></div>
+      <div class="card kpi"><div class="lbl">Llenando la ficha</div><b>${cs.filter(c => c.paso === 1).length}</b></div>
+      <div class="card kpi"><div class="lbl">Fichas por revisar</div><b>${cs.filter(c => c.paso === 2).length}</b></div>
+      <div class="card kpi"><div class="lbl">Ya vendiendo</div><b>${cs.filter(c => c.paso === 6).length}</b></div>
+    </div>
+    <div class="embudo">${PASOS.map((p, k) => { const l = cs.filter(c => c.paso === k + 1); return `<div class="col"><h3><span>${k + 1} · ${p}</span><span>${l.length}</span></h3>
+      ${l.map(c => { const a = avanceFicha(c); return `<button type="button" class="cli" data-id="${c.id}"><span class="n">${esc(c.negocio)}</span><span class="c">${esc(c.contacto || '')}</span>
+        ${c.paso === 1 ? `<span class="barra"><i style="width:${a}%"></i></span><span class="c">Ficha al ${a}% · visita ${fecha(c.ultima_visita)}</span>` : ''}
+        ${c.paso === 2 && c.enviada_en ? `<span><span class="chip v">Ficha recibida ${fecha(c.enviada_en)}</span></span>` : ''}</button>`; }).join('')}</div>`; }).join('')}</div>`;
+  document.querySelectorAll('.cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
+  $('nueva').onclick = () => {
+    $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
+      <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
+      <label class="campo"><span>Contacto</span><input type="text" id="con" placeholder="Ej: Estefany Yepez"></label>
+      <label class="campo"><span>Tipo</span><select id="tip"><option value="productos">Productos</option><option value="servicios">Servicios</option></select></label>
+      <div style="display:flex;gap:8px"><button type="button" class="btn s" id="cancel">Cancelar</button><button class="btn p" type="submit">Crear y sacar link</button></div></div></form>`;
+    $('cancel').onclick = () => $('form').innerHTML = '';
+    $('fn').onsubmit = async e => { e.preventDefault(); const neg = $('neg').value.trim(); if (!neg) return;
+      const r = await llamar('portal-crm-accion', { accion: 'crear', negocio: neg, contacto: $('con').value.trim(), tipo: $('tip').value });
+      D = await llamar('portal-crm-datos'); abierta = r.id; msg = 'Clienta creada. Copia el link y mándaselo 💛'; pintar(); };
+  };
+}
+
+function pintarDetalle() {
+  const c = (D.clientes || []).find(x => x.id === abierta); if (!c) { abierta = null; return pintar(); }
+  const f = c.ficha || {}, link = PORTAL + c.token;
+  const cat = (f.catalogo || []).filter(x => Object.values(x).some(v => String(v || '').trim()));
+  $('app').innerHTML = `<div class="det">
+    <div><button type="button" class="btn s mini" id="volver">← Todas las clientes</button></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div><div class="lbl">${esc(c.tipo || '')} · paso ${c.paso} de 6 · ${PASOS[c.paso - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a paso</span><select id="paso">${PASOS.map((p, k) => `<option value="${k + 1}" ${c.paso === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
+      ${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ficha</button>' : ''}</div></div>
+    ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
+    <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
+      <div style="font-size:12px;color:var(--gris);margin-top:8px">Ficha al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
+    <div class="card"><div class="lbl" style="margin-bottom:10px">Catálogo (${cat.length})</div>
+      ${cat.length ? `<div style="overflow-x:auto"><table><tr><th>Nombre</th><th>Presentación</th><th>Precio</th><th>Unidades</th><th>Aroma</th><th>Para</th></tr>${cat.map(x => `<tr><td>${esc(x.nombre)}</td><td>${esc(x.presentacion)}</td><td>${esc(x.precio)}</td><td>${esc(x.unidades)}</td><td>${esc(x.aroma)}</td><td>${esc(x.para)}</td></tr>`).join('')}</table></div>` : '<div class="vacio">Todavía nada</div>'}
+      ${f.notas_catalogo ? `<p class="qa"><span class="q">Notas</span><br><span class="r">${esc(f.notas_catalogo)}</span></p>` : ''}
+      <div class="lbl" style="margin:14px 0 10px">Fotos (${(c.fotos || []).length})</div>
+      ${(c.fotos || []).length ? `<div class="fotos">${c.fotos.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="${esc(x.nombre)}" loading="lazy"></a>`).join('')}</div>` : '<div class="vacio">Todavía no ha subido fotos</div>'}</div>
+    <div class="secs">${SECS.map(s => `<div class="card sec"><h4>${s[1]}</h4>${s[2].map(q => { const v = (f[s[0]] || {})[q[0]]; return `<p class="qa"><span class="q">${q[1]}</span><br><span class="r ${v ? '' : 'vacio'}">${v ? esc(v) : 'Sin responder'}</span></p>`; }).join('')}</div>`).join('')}</div>
+    <div class="card"><label class="campo"><span>Tus notas sobre esta clienta (ella no las ve)</span><textarea id="notas" rows="3">${esc(c.notas_paula)}</textarea></label>
+      <div style="margin-top:10px"><button type="button" class="btn p mini" id="gnotas">Guardar notas</button></div></div></div>`;
+  $('volver').onclick = () => { abierta = null; msg = ''; pintar(); };
+  $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg = 'Link copiado ✓'; } catch (e) { msg = 'Copia el link a mano'; } pintar(); };
+  $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
+  if ($('reabrir')) $('reabrir').onclick = async () => { await accion({ accion: 'reabrir_ficha', id: c.id }, 'Ficha reabierta: ella puede volver a editarla'); };
+  $('gnotas').onclick = async () => { await accion({ accion: 'notas', id: c.id, notas: $('notas').value }, 'Notas guardadas ✓'); };
+}
+async function accion(body, ok) {
+  try { await llamar('portal-crm-accion', body); D = await llamar('portal-crm-datos'); msg = ok; } catch (e) { msg = 'No se pudo guardar. Intenta de nuevo.'; }
+  pintar();
+}
+if (auth) cargar(); else login();
+setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llamar('portal-crm-datos').then(d => { D = d; pintar(); }).catch(() => {}); }, 60000);
+</script>
+</body>
+</html>
