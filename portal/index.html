@@ -101,6 +101,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-s
 </div></header>
 <div class="wrap"><main id="app"><div class="centro">Cargando tu portal…</div></main></div>
 
+<script src="../rubros.js"></script>
 <script>
 const API = 'https://q3uhvgat.rpcld.co/webhook/portal-cliente';
 const T = new URLSearchParams(location.search).get('c') || '';
@@ -111,9 +112,7 @@ const PASOS = [['Ficha','Cuéntanos todo de tu marca'],['Llamada','Videollamada 
 const SECS = [
   { k:'catalogo', t:'Tu catálogo', d:'Aquí va de una vez tu inventario: cada producto con su precio, presentación, cuántas unidades tienes hoy y su aroma. Sube una foto de cada uno. Así tu asistente sabe qué hay disponible y no vende lo que ya se agotó.' },
   { k:'producto', t:'Cómo es tu producto', d:'Lo que hace especial a tus productos, para que tu asistente los recomiende bien.', q:[
-    ['duracion','¿Cuánto dura el aroma en la piel?','Ej: 6 a 8 horas'],
-    ['especial','¿Qué lo hace especial?','Concentración, ingredientes, si es artesanal…'],
-    ['kits','¿Manejas probadores, kits o presentaciones para regalo?','']]},
+    ]},
   { k:'precios', t:'Precios, promos y pagos', d:'Cómo cobras y qué promociones tienes.', q:[
     ['promos','Promos o combos vigentes','Ej: 2 por…'],
     ['pagos','Medios de pago','Nequi, Bancolombia u otro, con el número y a nombre de quién'],
@@ -221,7 +220,7 @@ function pintarSeccion() {
         <b>Sube las fotos de tus productos</b><span>Una por producto, con fondo limpio y buena luz · Puedes elegir varias a la vez</span>
         <input type="file" id="archivos" multiple accept="image/*" aria-label="Subir fotos"></label>
       <div class="fotos" id="fotos"></div>
-      <div class="tabla"><div class="fila h"><span>Nombre</span><span>Presentación</span><span>Precio</span><span>Unidades en inventario</span><span>Aroma</span><span>Para</span><span></span></div>
+      <div class="tabla"><div class="fila h">${R.cols.map(c => `<span>${c[1]}</span>`).join('')}<span></span></div>
         <div id="filas"></div><button type="button" class="mas" id="mas">+ Agregar otro producto</button></div>
       <label class="campo"><span class="t">Notas</span><span class="e">Cualquier cosa que quieras contarnos: algo que se agotó, algo que viene en camino, un detalle especial…</span>
         <textarea data-k="notas_catalogo" rows="3">${esc(F.notas_catalogo)}</textarea></label>`;
@@ -255,10 +254,9 @@ function pintarSeccion() {
   if (ultima && confirmando) { $('noEnviar').onclick = () => { confirmando = false; pintarSeccion(); }; $('siEnviar').onclick = enviar; }
 }
 
-const COLS = ['nombre', 'presentacion', 'precio', 'unidades', 'aroma', 'para'];
-const PH = { nombre: 'Ej: Vainilla Rose', presentacion: '100 ml', precio: '$00.000', unidades: '8', aroma: 'Dulce, floral', para: 'Mujer' };
+let R = RUBROS.otro;
 function pintarFilas() {
-  $('filas').innerHTML = F.catalogo.map((f, i) => `<div class="fila">${COLS.map(c => `<input type="text" aria-label="${c} ${i + 1}" data-i="${i}" data-c="${c}" value="${esc(f[c])}" placeholder="${i === 0 ? PH[c] : ''}">`).join('')}
+  $('filas').innerHTML = F.catalogo.map((f, i) => `<div class="fila">${R.cols.map(c => `<input type="text" aria-label="${c[1]} ${i + 1}" data-i="${i}" data-c="${c[0]}" value="${esc(f[c[0]])}" placeholder="${i === 0 ? c[2] : ''}">`).join('')}
     <button type="button" class="quitar" data-i="${i}" aria-label="Quitar fila ${i + 1}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
   $('filas').querySelectorAll('input').forEach(x => x.oninput = () => { F.catalogo[+x.dataset.i][x.dataset.c] = x.value; guardarLuego(); });
   $('filas').querySelectorAll('.quitar').forEach(b => b.onclick = () => { F.catalogo.splice(+b.dataset.i, 1); if (!F.catalogo.length) F.catalogo.push({}); pintarFilas(); guardarLuego(); });
@@ -311,7 +309,11 @@ async function enviar() {
   try {
     const r = await api('leer');
     if (!r.ok) { $('app').innerHTML = '<div class="centro">No encontramos este link. Pídele a Paula tu link del portal 💛</div>'; return; }
-    C = r.cliente; F = C.ficha || {}; pintar();
+    C = r.cliente; F = C.ficha || {};
+    R = RUBROS[C.rubro] || RUBROS.otro;
+    SECS[0].d = 'Aquí va de una vez tu inventario: cada producto con su precio, cuántas unidades tienes hoy y ' + R.extra + '. Sube una foto de cada uno. Así tu asistente sabe qué hay disponible y no vende lo que ya se agotó.';
+    SECS[1].q = R.q;
+    pintar();
   } catch (e) { $('app').innerHTML = '<div class="centro">No pudimos cargar tu portal. Revisa tu internet y vuelve a abrir el link.</div>'; }
 })();
 </script>
