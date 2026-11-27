@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LE CODE ONE · Socia IA</title>
+<meta name="description" content="LE CODE ONE: tu socia en inteligencia artificial para vender más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../oscuro.css">
+<link rel="stylesheet" href="../crm-nuevo.css">
+<script src="../movimiento.js"></script>
+<style>
+.puerta{min-height:calc(100vh - 73px);display:flex;flex-direction:column;justify-content:center;gap:34px;padding:40px 0 60px}
+.puerta .gigante{font-size:clamp(56px,12vw,190px)}
+.botones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px}
+.boton-g{all:unset;cursor:pointer;position:relative;overflow:hidden;border-radius:28px;padding:28px 30px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--linea);background:var(--sup);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s}
+.boton-g::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#7A3B52,#E0628F);opacity:0;transition:opacity .45s}
+.boton-g.princ::before{opacity:1}
+.boton-g > *{position:relative}
+.boton-g:hover{transform:translateY(-6px);box-shadow:0 30px 70px -30px rgba(224,98,143,.6);border-color:#6B3A4E}
+.boton-g:hover::before{opacity:1}
+.boton-g small{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:#F2BFD1}
+.boton-g.princ small{color:#FFE3EC}
+.boton-g b{font-family:var(--f-gigante);font-size:clamp(30px,3.6vw,48px);letter-spacing:-.04em;color:#fff;line-height:1}
+.boton-g span{font-size:14px;color:var(--suave)}.boton-g.princ span,.boton-g:hover span{color:#FFE3EC}
+.capa{position:fixed;inset:0;background:rgba(6,3,5,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.capa.abierta{display:flex}
+.modal{width:100%;max-width:460px;max-height:92vh;overflow:auto;border-radius:26px;padding:30px;background:#140E11;border:1px solid var(--linea);box-shadow:0 40px 120px -40px rgba(224,98,143,.5)}
+.modal h2{margin:4px 0 6px;font-size:34px}
+.modal p{margin:0 0 18px;color:var(--suave);font-size:15px;line-height:1.5}
+.modal form{display:flex;flex-direction:column;gap:12px}
+.modal label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.modal input,.modal select{border:1px solid var(--linea-2);border-radius:12px;padding:12px 14px;font:inherit;width:100%}
+.modal .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal .cerrar{all:unset;cursor:pointer;float:right;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--suave);font-size:22px}
+.modal .error{color:#FF8A8A;font-size:14px;min-height:20px}
+.modal .cambio{font-size:14px;color:var(--suave);text-align:center;margin-top:4px}
+.modal .cambio button{all:unset;cursor:pointer;color:var(--vino);font-weight:600}
+.btn.p.ancho{display:block;width:100%;box-sizing:border-box;padding:14px}
+@media (max-width:640px){.botones{grid-template-columns:1fr}.modal .fila{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo"><div class="m">LC1</div><div><div class="k">LE CODE ONE</div><div class="n">Socia IA</div></div></div>
+  <button type="button" class="btn s mini" id="abrirEntrar">Iniciar sesión</button>
+</div></header>
+<div class="wrap"><main class="puerta">
+  <div>
+    <div class="eyebrow" style="font-family:var(--f-mono);font-size:13px;color:#F2BFD1"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#6FCF97;margin-right:8px;animation:twinkle 1.6s steps(1) infinite"></i>// LE CODE ONE · tu socia en inteligencia artificial</div>
+    <h1 class="gigante"><span class="escribe" style="--chars:11">LE CODE ONE</span></h1>
+    <div class="ruedan">Tu negocio vendiendo <span class="caja"><span class="lista"><span>24/7</span><span>con IA</span><span>sin parar</span><span>24/7</span></span></span></div>
+  </div>
+  <div class="botones">
+    <button type="button" class="boton-g princ" id="abrirSocia"><small>// SOY NUEVA</small><b>SOCIA IA</b><span>Crea tu cuenta y empieza tu ingreso</span></button>
+    <button type="button" class="boton-g" id="abrirEntrar2"><small>// YA TENGO CUENTA</small><b>Iniciar sesión</b><span>Entra a tu panel</span></button>
+  </div>
+  <div class="marquesina" aria-hidden="true"><div><span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tu asistente 24/7</span><b>✦</b><span>Tus ventas</span><b>✦</b><span>Tu panel</span><b>✦</b><span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tu asistente 24/7</span><b>✦</b><span>Tus ventas</span><b>✦</b><span>Tu panel</span><b>✦</b></div></div>
+</main></div>
+
+<div class="capa" id="capaSocia" role="dialog" aria-modal="true" aria-labelledby="tSocia"><div class="modal">
+  <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <div class="lbl">// SOCIA IA</div><h2 id="tSocia">Crea tu cuenta</h2>
+  <p>Con esta cuenta entras a tu panel cuando quieras y haces tu ingreso paso a paso.</p>
+  <form id="fSocia">
+    <div class="fila"><label>Tu nombre<input id="rNombre" autocomplete="name" required></label><label>Tu WhatsApp<input id="rWa" autocomplete="tel" inputmode="tel" required></label></div>
+    <label>Nombre de tu negocio<input id="rNegocio" autocomplete="organization" required></label>
+    <label>¿Qué vendes?<select id="rRubro"><option value="lociones">Lociones y perfumes</option><option value="ropa">Ropa</option><option value="zapatos">Zapatos</option><option value="otro" selected>Otro</option></select></label>
+    <label>Tu correo<input id="rEmail" type="email" autocomplete="email" required></label>
+    <label>Crea una contraseña (mínimo 8)<input id="rClave" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="error" id="eSocia" role="alert"></div>
+    <button class="btn p ancho" type="submit">Crear mi cuenta</button>
+    <div class="cambio">¿Ya tienes cuenta? <button type="button" data-ir="entrar">Inicia sesión</button></div>
+  </form>
+</div></div>
+
+<div class="capa" id="capaEntrar" role="dialog" aria-modal="true" aria-labelledby="tEntrar"><div class="modal">
+  <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <div class="lbl">// BIENVENIDA DE NUEVO</div><h2 id="tEntrar">Iniciar sesión</h2>
+  <p>Entra con tu correo y tu contraseña.</p>
+  <form id="fEntrar">
+    <label>Tu correo<input id="eEmail" type="email" autocomplete="email" required></label>
+    <label>Tu contraseña<input id="eClave" type="password" autocomplete="current-password" required></label>
+    <div class="error" id="eEntrar" role="alert"></div>
+    <button class="btn p ancho" type="submit">Entrar</button>
+    <div class="cambio">¿Eres nueva? <button type="button" data-ir="socia">Crea tu cuenta Socia IA</button></div>
+  </form>
+</div></div>
+
+<div class="cursor-lc1" aria-hidden="true"></div>
+<script>
+const API = 'https://q3uhvgat.rpcld.co/webhook/lc1-cuenta';
+const $ = id => document.getElementById(id);
+const ERR = { email: 'Ese correo no se ve bien.', clave_corta: 'La contraseña debe tener mínimo 8 caracteres.', faltan: 'Completa tu nombre y el de tu negocio.',
+  existe: 'Ya hay una cuenta con ese correo. Inicia sesión.', datos: 'Correo o contraseña incorrectos.', bloqueado: 'Demasiados intentos. Espera 15 minutos.' };
+async function api(d) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); return r.json(); }
+function ir(r) {
+  localStorage.setItem('lc1_sesion', r.sesion);
+  location.href = r.rol === 'admin' ? '../crm-nuevo/' : '../portal/';
+}
+function abrir(cual) { document.querySelectorAll('.capa').forEach(c => c.classList.remove('abierta')); const c = $(cual === 'socia' ? 'capaSocia' : 'capaEntrar'); c.classList.add('abierta'); c.querySelector('input').focus(); }
+$('abrirSocia').onclick = () => abrir('socia');
+$('abrirEntrar').onclick = $('abrirEntrar2').onclick = () => abrir('entrar');
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => abrir(b.dataset.ir));
+document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('.capa').classList.remove('abierta'));
+document.querySelectorAll('.capa').forEach(c => c.onclick = e => { if (e.target === c) c.classList.remove('abierta'); });
+addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.capa').forEach(c => c.classList.remove('abierta')); });
+
+$('fSocia').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true; b.textContent = 'Creando…'; $('eSocia').textContent = '';
+  try { const r = await api({ accion: 'registrar', nombre: $('rNombre').value, whatsapp: $('rWa').value, negocio: $('rNegocio').value, rubro: $('rRubro').value, email: $('rEmail').value, clave: $('rClave').value });
+    if (r.ok) return ir(r); $('eSocia').textContent = ERR[r.error] || 'No pude crear tu cuenta. Intenta de nuevo.'; }
+  catch (x) { $('eSocia').textContent = 'Revisa tu internet e intenta de nuevo.'; }
+  b.disabled = false; b.textContent = 'Crear mi cuenta'; };
+$('fEntrar').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true; b.textContent = 'Entrando…'; $('eEntrar').textContent = '';
+  try { const r = await api({ accion: 'entrar', email: $('eEmail').value, clave: $('eClave').value });
+    if (r.ok) return ir(r); $('eEntrar').textContent = ERR[r.error] || 'No pude entrar. Intenta de nuevo.'; }
+  catch (x) { $('eEntrar').textContent = 'Revisa tu internet e intenta de nuevo.'; }
+  b.disabled = false; b.textContent = 'Entrar'; };
+
+// Si ya tiene sesión abierta, entra directo
+(async () => { const s = localStorage.getItem('lc1_sesion'); if (!s) return;
+  try { const r = await api({ accion: 'yo', sesion: s }); if (r.ok) { r.sesion = s; ir(r); } else localStorage.removeItem('lc1_sesion'); } catch (x) {} })();
+
+(() => { const c = document.querySelector('.cursor-lc1'); if (!c || matchMedia('(pointer:coarse)').matches) return;
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+  addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; c.classList.toggle('grande', !!e.target.closest('button,a,input,select')); });
+  (function mover() { cx += (x - cx) * .2; cy += (y - cy) * .2; c.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`; requestAnimationFrame(mover); })();
+})();
+</script>
+</body>
+</html>
