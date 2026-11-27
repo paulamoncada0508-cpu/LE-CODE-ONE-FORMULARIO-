@@ -1,0 +1,61 @@
+/* LE CODE ONE · tema oscuro elegante (27-nov, pedido de Paula: "fondo oscuro elegante" para todo LE CODE ONE).
+   Se carga DESPUÉS del estilo de cada página y solo cambia colores. */
+:root{
+  --vino:#E7A3BC; --vino-2:#F2BFD1; --rosa:#E0628F; --rosa-cl:#2A1820; --fondo:#0E090B; --linea:#2C1E24; --linea-2:#3A2830;
+  --texto:#F4EAEE; --suave:#C7B1BA; --gris:#9E8791; --bloq:#7D6871; --verde:#6FCF97; --verde-cl:#12251B;
+  --sup:#161013; --sup2:#1D1419; --acento:#7A3B52;
+}
+html,body{background:var(--fondo)!important;color:var(--texto)}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(224,98,143,.10),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(122,59,82,.18),transparent 60%),var(--fondo)!important;background-attachment:fixed!important}
+header{background:rgba(14,9,11,.82)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)!important;position:sticky;top:0;z-index:5}
+.logo .m{background:linear-gradient(135deg,#7A3B52,#E0628F)!important;color:#fff!important}
+h1,h2,h3,.serif{color:var(--texto)}
+h1{letter-spacing:-.5px}
+/* superficies */
+.card,.bienvenida,.avance,aside,article,.listo,.cli,.blq,.gb,.leer,.mom,.obj div,.col,.kpi,.tabla,.foto,.arch,.dia,.hora,.chip,.tab,.btn.s,.subir,.paso,.pasos,.sec.act,.login{background:var(--sup)!important;border-color:var(--linea)!important;color:var(--texto)}
+.col{background:#120C0F!important}
+.cli:hover,.sec:hover{border-color:#5A3644!important}
+.bienvenida,.listo,.gb,.leer{box-shadow:0 30px 80px -40px rgba(224,98,143,.35)}
+input,textarea,select{background:var(--sup2)!important;border-color:var(--linea-2)!important;color:var(--texto)!important}
+input::placeholder,textarea::placeholder{color:#6E5A63}
+code{background:var(--sup2)!important;border-color:var(--linea)!important;color:var(--suave)}
+/* botones */
+.btn.p,.gran,.chip[aria-pressed=true],.hora[aria-pressed=true],.tab[aria-selected=true]{background:linear-gradient(135deg,#7A3B52,#E0628F)!important;color:#fff!important;border-color:transparent!important}
+.btn.p:hover,.gran:hover{filter:brightness(1.1)}
+.btn.s{color:var(--vino)!important}
+.gran{box-shadow:0 20px 60px -20px rgba(224,98,143,.6)}
+/* estados */
+.sec.act,.paso.act,.dia[aria-pressed=true]{background:#2A1820!important;border-color:#6B3A4E!important}
+.sec.ok .b,.paso.ok .b,.gpasos button.visto{background:#7A3B52!important;color:#fff!important}
+.sec .b,.paso .b,.gpasos button{background:#2A1D23!important;color:var(--gris)!important}
+.sec.act .b,.paso.act .b,.gpasos button[aria-current=true]{background:var(--rosa)!important;color:#fff!important}
+.barra,.ruta .bar.hoy{background:#2A1D23!important}
+.elegida,.ok{color:var(--verde)!important}
+.elegida{background:var(--verde-cl)!important}
+.aviso,.nota,.tip{background:#2A2112!important;border-color:#4A3A1C!important;color:#E9C77B!important}
+.confirmar{background:#2A1820!important;border-color:#6B3A4E!important}
+.haces{background:#20161A!important}
+.dile,.frases{border-left-color:var(--rosa)!important}
+.graf{border-color:#3A2830!important;background:#120C0F}
+/* semáforo y bloques de color */
+.luz.verde{background:#12251B!important;border-color:#1F4A33!important}
+.luz.amarillo{background:#2A2112!important;border-color:#4A3A1C!important}
+.luz.rojo{background:#2B1414!important;border-color:#5A2424!important}
+.luz p{color:var(--suave)!important}
+.dolor{background:#2A2112!important;border-color:#4A3A1C!important}
+.cierre{background:linear-gradient(135deg,#3A1A27,#7A3B52)!important}
+.chip.v{background:var(--verde-cl)!important;color:var(--verde)!important}
+.chip{color:var(--suave)!important}
+.vacio{color:#6E5A63!important}
+a{color:var(--vino)}
+/* estilos en línea comunes */
+[style*="background: #FFFFFF"],[style*="background:#FFFFFF"],[style*="background: #FAF6F7"],[style*="background:#FAF6F7"],[style*="background:#FDF7F9"]{background:var(--sup)!important}
+[style*="background:var(--rosa-cl)"],[style*="background: #FCE9EE"]{background:#2A1820!important}
+[style*="color:var(--vino)"]{color:var(--vino)!important}
+.g-mod div[style*="var(--vino)"]{background:linear-gradient(135deg,#7A3B52,#E0628F)!important}
+svg text[fill="#7A3B52"]{fill:#F2BFD1}
+svg text[fill="#6B5560"],svg text[fill="#8A6A77"]{fill:#9E8791}
+svg text[fill="#8A5A00"]{fill:#E9C77B}
+.g-perd .v,.ruta .n,.kpi b,.avance .v b,.cita{color:var(--vino-2)!important}
+.g-gap{color:#FF8A8A!important}
+::selection{background:#7A3B52;color:#fff}
