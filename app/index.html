@@ -110,7 +110,7 @@ const ERR = { email: 'Ese correo no se ve bien.', clave_corta: 'La contraseña d
 async function api(d) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); return r.json(); }
 function ir(r) {
   localStorage.setItem('lc1_sesion', r.sesion);
-  location.href = r.rol === 'admin' ? '../crm-nuevo/' : '../portal/';
+  location.href = r.destino ? r.destino : r.rol === 'admin' ? '../crm-nuevo/' : '../portal/';
 }
 function abrir(cual) { document.querySelectorAll('.capa').forEach(c => c.classList.remove('abierta')); const c = $(cual === 'socia' ? 'capaSocia' : 'capaEntrar'); c.classList.add('abierta'); c.querySelector('input').focus(); }
 $('abrirSocia').onclick = () => abrir('socia');
