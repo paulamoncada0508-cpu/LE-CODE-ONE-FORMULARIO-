@@ -120,7 +120,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-s
 <script src="../rubros.js"></script>
 <script>
 const API = 'https://q3uhvgat.rpcld.co/webhook/portal-cliente';
-const T = new URLSearchParams(location.search).get('c') || '';
+let T = new URLSearchParams(location.search).get('c') || '';
+const CUENTAS = 'https://q3uhvgat.rpcld.co/webhook/lc1-cuenta';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HORAS = ['10:00', '11:30', '14:00', '15:30'];
@@ -362,7 +363,15 @@ async function enviar() {
 }
 
 (async () => {
-  if (!/^[a-f0-9]{32}$/.test(T)) { $('app').innerHTML = '<div class="centro">Este link no está completo. Pídele a Paula tu link 💛</div>'; return; }
+  const ses = localStorage.getItem('lc1_sesion');
+  if (!/^[a-f0-9]{32}$/.test(T) && ses) {
+    try { const y = await (await fetch(CUENTAS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'yo', sesion: ses }) })).json();
+      if (y.ok && y.rol === 'admin') { location.href = '../crm-nuevo/'; return; }
+      if (y.ok && y.c) T = y.c; else localStorage.removeItem('lc1_sesion'); } catch (e) {}
+  }
+  if (!/^[a-f0-9]{32}$/.test(T)) { location.href = '../app/'; return; }
+  if (localStorage.getItem('lc1_sesion')) document.querySelector('.top').insertAdjacentHTML('beforeend', '<button type="button" class="btn s mini" id="salirP" style="margin-left:12px">Salir</button>');
+  if ($('salirP')) $('salirP').onclick = async () => { try { await fetch(CUENTAS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'salir', sesion: localStorage.getItem('lc1_sesion') }) }); } catch (e) {} localStorage.removeItem('lc1_sesion'); location.href = '../app/'; };
   try {
     const r = await api('leer');
     if (!r.ok) { $('app').innerHTML = '<div class="centro">No encontramos este link. Pídele a Paula tu link 💛</div>'; return; }
