@@ -166,7 +166,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
-const PASOS = ['Ingreso', 'Llamada', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
+const PASOS = ['Ingreso', 'Reunión', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
 const SECS = [
   ['negocio', 'Negocio y números', [['vende','Qué vende'],['precio_prom','Precio promedio'],['ventas_mes','Vende hoy al mes'],['canales','Le llegan ventas por']]],
   ['marca', 'Marca', [['logo','Logo y colores'],['brandbook','Brandbook']]],
@@ -217,16 +217,23 @@ function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
 let etapa = 0;
-const DESC = ['Están llenando su información', 'Hay que agendar o hacer la llamada', 'Leen y aceptan el acuerdo', 'Estamos armando su asistente', 'Lo están probando', 'Ya están vendiendo'];
-function cliHTML(c) { const a = avanceFicha(c); return `<button type="button" class="cli" data-id="${c.id}"><span class="n">${esc(c.negocio)}</span><span class="c">${esc(c.contacto || '')}</span>
-  ${c.paso === 1 ? `<span class="barra"><i style="width:${a}%"></i></span><span class="c">Ingreso al ${a}% · visita ${fecha(c.ultima_visita)}</span>` : ''}
-  ${c.paso === 2 && c.llamada_en ? `<span><span class="chip v">📞 ${cita(c.llamada_en)}</span></span>` : ''}
-  ${c.paso === 2 && !c.llamada_en && c.enviada_en ? `<span><span class="chip v">✓ Ingreso completo · agenda su llamada</span></span>` : ''}</button>`; }
+const COLOR = ['#E0628F', '#E0B45C', '#9C8CF5', '#5AAEE8', '#F08A4B', '#6FCF97'];
+function estadoCli(c) {
+  if (c.paso === 1) return c.enviada_en ? ['lista', 'Ingreso completo ✓'] : ['proceso', 'Llenando · ' + avanceFicha(c) + '%'];
+  if (c.paso === 2) return c.llamada_en ? ['proceso', 'Reunión: ' + cita(c.llamada_en)] : ['proceso', 'Falta agendar la reunión'];
+  if (c.paso === 6) return ['lista', 'Activa ✓'];
+  return ['proceso', 'En proceso'];
+}
+const DESC = ['Están llenando su información', 'Reunión frente a frente: plan y conexiones', 'Leen y aceptan el acuerdo', 'Estamos armando su asistente', 'Lo están probando', 'Ya están vendiendo'];
+function cliHTML(c) { const [e, t] = estadoCli(c);
+  return `<button type="button" class="fila-cli" data-id="${c.id}" style="--c:${COLOR[c.paso - 1]}">
+    <span class="fc-n">${esc(c.negocio)}</span><span class="fc-c">${esc(c.contacto || '')}</span>
+    <span class="fc-e ${e}">${esc(t)}</span><span class="fc-f" aria-hidden="true">→</span></button>`; }
 function etapaHTML(cs) { const l = cs.filter(c => c.paso === etapa);
   return `<section class="etapa-det"><button type="button" class="btn s mini" id="volverEtapa">← Todas las etapas</button>
-    <div class="lbl" style="margin-top:18px">// etapa 0${etapa}</div><h2 class="gigante" style="font-size:clamp(44px,7vw,104px)">${PASOS[etapa - 1]}</h2>
+    <div class="lbl" style="margin-top:18px;color:${COLOR[etapa - 1]}!important">● etapa 0${etapa}</div><h2 class="gigante" style="font-size:clamp(44px,7vw,104px)">${PASOS[etapa - 1]}</h2>
     <p style="color:var(--suave);font-size:18px;margin:6px 0 22px">${DESC[etapa - 1]} · ${l.length} ${l.length === 1 ? 'clienta' : 'clientas'}</p>
-    ${l.length ? `<div class="clis">${l.map(cliHTML).join('')}</div>` : '<div class="card" style="color:var(--suave)">No hay clientas en esta etapa todavía.</div>'}</section>`; }
+    ${l.length ? `<div class="lista-cli"><div class="fila-cab"><span>Negocio</span><span>Contacto</span><span>Estado</span><span></span></div>${l.map(cliHTML).join('')}</div>` : '<div class="card" style="color:var(--suave)">No hay clientas en esta etapa todavía.</div>'}</section>`; }
 function pintar() {
   if (abierta) return pintarDetalle();
   const cs = D.clientes || [];
@@ -237,11 +244,11 @@ function pintar() {
       <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     <div id="form"></div>
     ${etapa ? etapaHTML(cs) : `<div class="etapas">${PASOS.map((p, k) => { const n = cs.filter(c => c.paso === k + 1).length;
-      return `<button type="button" class="etapa cortina" style="transition-delay:${k * 80}ms" data-etapa="${k + 1}"><span class="en">0${k + 1}</span><span class="et">${p}</span><span class="ec">${n} ${n === 1 ? 'clienta' : 'clientas'}</span><span class="ea" aria-hidden="true">→</span></button>`; }).join('')}</div>`}`;
+      return `<button type="button" class="etapa cortina" data-etapa="${k + 1}" style="--c:${COLOR[k]};transition-delay:${k * 80}ms"><span class="en"><i style="background:${COLOR[k]}"></i>0${k + 1}</span><span class="et">${p}</span><span class="ec">${n} ${n === 1 ? 'clienta' : 'clientas'}</span><span class="ea" aria-hidden="true">→</span></button>`; }).join('')}</div>`}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
-  document.querySelectorAll('.cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
@@ -339,7 +346,7 @@ function pintarDetalle() {
       <label class="campo" style="min-width:170px"><span>Qué vende</span><select id="rubro">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}" ${c.rubro === k ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
       ${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ingreso</button>' : ''}</div></div>
     ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
-    <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
+    <div class="card"><div class="lbl" style="margin-bottom:8px">Link directo de su panel <span style="text-transform:none;letter-spacing:0">(por si no ha creado su cuenta)</span></div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Llamada agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
     <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Guion de la llamada</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
