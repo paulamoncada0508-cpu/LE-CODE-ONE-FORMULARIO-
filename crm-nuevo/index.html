@@ -183,26 +183,20 @@ let auth = null, D = { clientes: [] }, abierta = null, msg = '';
 try { auth = sessionStorage.getItem('lc1_crm_auth'); } catch (e) {}
 
 async function llamar(ruta, body) {
-  const op = { headers: { Authorization: auth } };
-  if (body) { op.method = 'POST'; op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(body); }
-  const r = await fetch(B + ruta, op);
-  if (r.status === 401 || r.status === 403) throw new Error('clave');
+  const ses = localStorage.getItem('lc1_sesion'); if (!ses) throw new Error('clave');
+  const d = ruta === 'portal-crm-datos' ? { accion: 'crm_datos', sesion: ses } : { accion: 'crm_accion', sesion: ses, datos: body || {} };
+  const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
   if (!r.ok) throw new Error('red');
-  return r.json();
+  const j = await r.json();
+  if (j.ok === false && (j.error === 'sesion' || j.error === 'no_admin')) throw new Error('clave');
+  return j;
 }
-function login(err) {
-  $('salir').style.display = 'none';
-  $('app').innerHTML = `<div class="login-g"><div class="fondo" aria-hidden="true">CRM</div><form class="card login" id="f"><div class="lbl" style="margin-bottom:4px">// LE CODE ONE</div><h1 class="serif" style="font-size:34px;margin:0 0 6px">Entrar</h1>
-    <label class="campo"><span>Usuario</span><input type="text" id="u" autocomplete="username"></label>
-    <label class="campo"><span>Contraseña</span><input type="password" id="c" autocomplete="current-password"></label>
-    ${err ? `<div class="err">${err}</div>` : ''}<button class="btn p" type="submit">Entrar</button></form></div>`;
-  $('f').onsubmit = async e => { e.preventDefault(); auth = 'Basic ' + btoa($('u').value + ':' + $('c').value); await cargar(true); };
-}
+function login() { localStorage.removeItem('lc1_sesion'); location.href = '../app/'; }
 async function cargar(desdeLogin) {
-  try { D = await llamar('portal-crm-datos'); try { sessionStorage.setItem('lc1_crm_auth', auth); } catch (e) {} $('salir').style.display = ''; pintar(); }
+  try { D = await llamar('portal-crm-datos'); auth = 'sesion'; $('salir').style.display = ''; pintar(); }
   catch (e) { if (e.message === 'clave') { auth = null; login(desdeLogin ? 'Usuario o contraseña incorrectos.' : ''); } else $('app').innerHTML = '<div class="card">No pude cargar el CRM. Revisa el internet y recarga.</div>'; }
 }
-$('salir').onclick = () => { auth = null; try { sessionStorage.removeItem('lc1_crm_auth'); } catch (e) {} login(); };
+$('salir').onclick = async () => { try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'salir', sesion: localStorage.getItem('lc1_sesion') }) }); } catch (e) {} login(); };
 
 function avanceFicha(c) {
   const f = c.ficha || {}; let n = 0; const v = (s, k) => [].concat((f[s] || {})[k] || []).join('').trim();
@@ -237,12 +231,10 @@ function pintar() {
   if (abierta) return pintarDetalle();
   const cs = D.clientes || [];
   $('app').innerHTML = `
-    <section class="hero-crm">
-      <div class="eyebrow"><i></i>// LE CODE ONE · CRM de clientes · ${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-      <h1 class="gigante"><span class="escribe" style="--chars:${saludo().length}">${saludo()}</span></h1>
-      <div class="ruedan">Hoy tu sistema trabaja en <span class="caja"><span class="lista"><span>tus clientas</span><span>tus llamadas</span><span>tus ventas</span><span>tus clientas</span></span></span></div>
-      <div class="acciones"><button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
-    </section>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:8px">
+      <div><div class="lbl">// ${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+        <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)"><span class="escribe" style="--chars:${saludo().length}">${saludo()}</span></h1></div>
+      <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     <div id="form"></div>
     ${etapa ? etapaHTML(cs) : `<div class="etapas">${PASOS.map((p, k) => { const n = cs.filter(c => c.paso === k + 1).length;
       return `<button type="button" class="etapa cortina" style="transition-delay:${k * 80}ms" data-etapa="${k + 1}"><span class="en">0${k + 1}</span><span class="et">${p}</span><span class="ec">${n} ${n === 1 ? 'clienta' : 'clientas'}</span><span class="ea" aria-hidden="true">→</span></button>`; }).join('')}</div>`}`;
@@ -380,7 +372,7 @@ async function accion(body, ok) {
   try { await llamar('portal-crm-accion', body); D = await llamar('portal-crm-datos'); msg = ok; } catch (e) { msg = 'No se pudo guardar. Intenta de nuevo.'; }
   pintar();
 }
-if (auth) cargar(); else login();
+$('app').innerHTML = '<div style="min-height:50vh;display:flex;align-items:center;justify-content:center;color:var(--suave)">Cargando tu CRM…</div>'; cargar();
 setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llamar('portal-crm-datos').then(d => { D = d; pintar(); }).catch(() => {}); }, 60000);
 </script>
 <div class="cursor-lc1" aria-hidden="true"></div>
