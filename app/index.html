@@ -67,8 +67,9 @@ body{margin:0;font-family:Inter,sans-serif}
   </div>
   <div class="botones">
     <button type="button" class="boton-g princ" id="abrirSocia"><small>// SOY NUEVA</small><b>SOCIA IA</b><span>Crea tu cuenta y empieza tu ingreso</span></button>
-    <button type="button" class="boton-g" id="abrirEntrar2"><small>// YA TENGO CUENTA</small><b>Ya soy socia</b><span>Entra a tu panel</span></button>
+    <button type="button" class="boton-g" id="abrirEntrar2"><small>// YA TENGO CUENTA</small><b>Iniciar sesión</b><span>Ya soy socia · entra a tu panel</span></button>
   </div>
+  <div id="yaDentro" style="display:none;font-size:15px;color:var(--suave)"></div>
   <div class="marquesina" aria-hidden="true"><div><span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tu asistente 24/7</span><b>✦</b><span>Tus ventas</span><b>✦</b><span>Tu panel</span><b>✦</b><span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tu asistente 24/7</span><b>✦</b><span>Tus ventas</span><b>✦</b><span>Tu panel</span><b>✦</b></div></div>
 </main></div>
 
@@ -136,10 +137,10 @@ $('fEntrar').onsubmit = async e => { e.preventDefault(); const b = e.submitter; 
   try { const r = await api({ accion: 'yo', sesion: s });
     if (!r.ok) { localStorage.removeItem('lc1_sesion'); return; }
     r.sesion = s;
-    const b = $('abrirEntrar2'); b.querySelector('small').textContent = '// YA ENTRASTE COMO'; b.querySelector('b').textContent = r.nombre || 'Tu cuenta'; b.querySelector('span').textContent = 'Toca para ir a tu panel →';
-    b.onclick = () => ir(r);
-    $('abrirEntrar').textContent = 'Cerrar sesión';
-    $('abrirEntrar').onclick = async () => { try { await api({ accion: 'salir', sesion: s }); } catch (x) {} localStorage.removeItem('lc1_sesion'); location.reload(); };
+    const y = $('yaDentro'); y.style.display = 'block';
+    y.innerHTML = `Ya entraste como <b style="color:#fff">${(r.nombre || 'tu cuenta').replace(/[<>&]/g, '')}</b> · <button type="button" id="irPanel" style="all:unset;cursor:pointer;color:#E7A3BC;font-weight:600">Ir a tu panel →</button> · <button type="button" id="salirYa" style="all:unset;cursor:pointer;color:#E7A3BC;font-weight:600">Cerrar sesión</button>`;
+    $('irPanel').onclick = () => ir(r);
+    $('salirYa').onclick = async () => { try { await api({ accion: 'salir', sesion: s }); } catch (x) {} localStorage.removeItem('lc1_sesion'); location.reload(); };
   } catch (x) {} })();
 
 (() => { const c = document.querySelector('.cursor-lc1'); if (!c || matchMedia('(pointer:coarse)').matches) return;
