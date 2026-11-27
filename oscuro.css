@@ -79,3 +79,4 @@ body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1
 .barra i{background:linear-gradient(90deg,#7A3B52,#E0628F,#F2BFD1)!important;background-size:200% 100%!important;animation:mvBrillo 4s linear infinite}
 h1.serif{background:linear-gradient(120deg,#FFFFFF 30%,#F2BFD1 60%,#E0628F 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @media (prefers-reduced-motion:reduce){.mv{opacity:1!important;transform:none!important}*{animation:none!important;transition:none!important}}
+html{background:#0E090B!important;min-height:100%}body{min-height:100vh}
