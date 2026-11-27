@@ -127,6 +127,20 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .leer .ver{display:inline-block;font-size:13px;font-weight:700;color:var(--rosa);background:var(--rosa-cl);border-radius:999px;padding:4px 12px;margin:0 0 10px}
 .leer .tip{display:block;font-size:15px;font-style:italic;color:#8A5A00;margin-top:6px;line-height:1.5}
 @media (max-width:640px){.leer{padding:24px 20px}.leer p{font-size:18px}}
+
+.guion{display:flex;flex-direction:column;gap:18px;max-width:900px;margin:0 auto;width:100%}
+.gb{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:28px 32px;display:flex;flex-direction:column;gap:14px}
+.gb .num{font-size:12px;font-weight:700;color:var(--rosa);text-transform:uppercase;letter-spacing:1px}
+.gb h3{margin:0;font-family:Fraunces,serif;font-size:26px}
+.gb .haces{background:#F6EEF1;border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.6}
+.gb .haces b{color:var(--vino)}
+.gb .dile-l{font-size:13px;font-weight:700;color:var(--vino);text-transform:uppercase;letter-spacing:1px}
+.gb .dile{font-size:21px;line-height:1.8;border-left:4px solid var(--rosa);padding-left:18px}
+.gb .graf{border:1px dashed #E7C9D4;border-radius:16px;padding:18px}
+.gb .graf .lbl{margin-bottom:10px}
+.g-panel{display:flex;flex-wrap:wrap;gap:8px}.g-panel span{background:var(--rosa-cl);color:var(--vino);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.g-con{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.g-con div{border:1.5px solid var(--linea);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center}.g-con i{width:22px;height:22px;border-radius:50%;background:#F3E6EB;flex:none}
+@media (max-width:640px){.gb{padding:20px}.gb .dile{font-size:18px}}
 </style>
 </head>
 <body>
@@ -257,6 +271,8 @@ function grafica(tipo, I, c) {
       ${R.map((r, k) => `<circle cx="${x(k)}" cy="${y(r.ventas)}" r="7" fill="${k ? '#D4537E' : '#9C8590'}"/><text x="${x(k)}" y="${y(r.ventas) - 16}" text-anchor="middle" font-size="16" font-weight="700" fill="#7A3B52" font-family="Inter">${r.ventas}</text>
         <text x="${x(k)}" y="${H - 14}" text-anchor="middle" font-size="12" fill="#6B5560" font-family="Inter">${esc(String(r.etapa).split(' · ')[0])}</text>`).join('')}
     </svg><div style="text-align:center;font-size:13px;color:var(--suave)">Ventas al mes · de ${pesos(R[0].ingreso)} a ${pesos(R[R.length - 1].ingreso)} al mes</div>`; }
+  if (tipo === 'panel') return `<div class="g-panel"><span>Mi plan</span><span>Contenido para aprobar</span><span>Pedidos</span><span>Reportes</span><span>Conexiones</span><span>Mi ingreso</span></div>`;
+  if (tipo === 'conexiones') return `<div class="g-con">${['Portafolio de Meta (nos agrega como socia)', 'Instagram y Facebook', 'Cuenta publicitaria', 'Google (ficha y reseñas)', 'WhatsApp del asistente (lo ponemos nosotras)', 'Tarjeta de pauta (la pone ella)'].map(t => `<div><i></i>${t}</div>`).join('')}</div><div style="margin-top:8px;font-size:13px;color:var(--suave)">Cada casilla se pone verde cuando queda conectada.</div>`;
   if (tipo === 'plan') return `<div class="g-plan">${(I.que_haremos || []).map(q => `<div><b>${esc(q.cuando)}</b><span>${esc(q.que)}</span></div>`).join('')}</div>`;
   if (tipo === 'modelo') return `<div class="g-mod"><div style="background:var(--rosa-cl)"><h4>Tú pones</h4>Tu producto<br>Tu aprobación<br>La pauta, cuando arranque</div><div style="background:var(--vino);color:#fff"><h4>Nosotras ponemos</h4>Tu asistente 24/7<br>Bases y contenido<br>Campañas y reportes</div></div>
     <div style="margin-top:12px;text-align:center;font-weight:700;color:var(--vino)">Sin pago de entrada · Ganamos cuando tú vendes</div>`;
@@ -267,13 +283,17 @@ const VER = {"semaforo": "Muéstrale el semáforo", "perdida": "Muéstrale lo qu
 function speechHTML(I, c) {
   if (!I || !(I.speech || []).length) return `<div class="card"><h3 style="margin:0 0 6px;color:var(--vino)">Todavía no hay speech</h3><p style="margin:0;color:var(--suave)">Se arma solo cuando la clienta confirma su llamada.</p></div>`;
   return `<div class="sp ${compartir ? 'compartir' : ''}">
-    <div class="sp-bar"><span style="font-size:14px;color:var(--suave)">${compartir ? 'Modo pantalla compartida: ella solo ve las gráficas.' : 'Léelo de corrido. Cuando veas 📊, comparte pantalla y muéstrale esa gráfica.'}</span>
+    <div class="sp-bar"><span style="font-size:14px;color:var(--suave)">${compartir ? 'Modo pantalla compartida: ella solo ve las gráficas.' : 'Tu guion de la llamada: lo que haces, lo que le dices tal cual y la gráfica de cada parte.'}</span>
       <button type="button" class="btn ${compartir ? 'p' : 's'} mini" id="compartir">${compartir ? 'Mostrar mi guion' : '🖥️ Ver las gráficas para compartir'}</button></div>
-    ${!compartir ? `<div class="leer">${I.speech.map(b => `${VER[b.grafica] ? `<span class="ver">📊 ${VER[b.grafica]}</span>` : ''}<p>${esc(b.texto)}${b.nota ? `<span class="tip">(${esc(b.nota)})</span>` : ''}</p>`).join('')}</div>` : ''}
+    ${!compartir ? `<div class="guion">${I.speech.map((b, k) => { const g = grafica(b.grafica, I, c); return `<section class="gb"><div class="num">Parte ${k + 1} de ${I.speech.length}</div><h3>${esc(b.titulo)}</h3>
+      ${b.haces ? `<div class="haces"><b>👉 Qué haces:</b> ${esc(b.haces)}</div>` : ''}
+      <div class="dile-l">🗣️ Dile tal cual</div><div class="dile">${esc(b.dile || b.texto)}</div>
+      ${b.nota ? `<div class="nota">💡 ${esc(b.nota)}</div>` : ''}
+      ${g ? `<div class="graf"><div class="lbl">📊 La gráfica que le muestras</div>${g}</div>` : ''}</section>`; }).join('')}</div>` : ''}
     ${!compartir ? '' : I.speech.map((b, k) => { const g = grafica(b.grafica, I, c); return `<section class="blq ${g ? '' : 'solo'}">
-      <div><div class="num">${k + 1} de ${I.speech.length}</div><h3>${esc(b.titulo)}</h3><div class="dice">${esc(b.texto)}</div>${b.nota ? `<div class="nota">💡 ${esc(b.nota)}</div>` : ''}</div>
+      <div><div class="num">${k + 1} de ${I.speech.length}</div><h3>${esc(b.titulo)}</h3><div class="dice">${esc(b.dile || b.texto)}</div>${b.nota ? `<div class="nota">💡 ${esc(b.nota)}</div>` : ''}</div>
       ${g ? `<div>${g}</div>` : ''}</section>`; }).join('')}
-    ${(I.objeciones || []).length && !compartir ? `<div class="card"><h3 style="margin:0 0 10px;color:var(--vino)">Si te dice…</h3><div class="obj">${I.objeciones.map(o => `<div><b>“${esc(o.objecion)}”</b><br>${esc(o.respuesta)}</div>`).join('')}</div></div>` : ''}
+    ${(I.objeciones || []).length && !compartir ? `<div class="card"><h3 style="margin:0 0 10px;color:var(--vino)">Si te pregunta o duda…</h3><div class="obj">${I.objeciones.map(o => `<div><b>“${esc(o.objecion)}”</b><br>${esc(o.respuesta)}</div>`).join('')}</div></div>` : ''}
   </div>`;
 }
 let vistaDet = 'speech';
@@ -297,7 +317,7 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Llamada agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
-    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Speech de venta</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
+    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Guion de la llamada</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
     ${vistaDet === 'speech' ? speechHTML(c.informe, c) : vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
