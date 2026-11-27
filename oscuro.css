@@ -59,3 +59,23 @@ svg text[fill="#8A5A00"]{fill:#E9C77B}
 .g-perd .v,.ruta .n,.kpi b,.avance .v b,.cita{color:var(--vino-2)!important}
 .g-gap{color:#FF8A8A!important}
 ::selection{background:#7A3B52;color:#fff}
+
+/* ===== Movimiento (va con movimiento.js) ===== */
+@keyframes mvBrillo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes mvFlota{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,20px)}}
+@keyframes mvLuz{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(220%) skewX(-20deg)}}
+@keyframes mvCrece{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes mvPulso{0%,100%{box-shadow:0 0 0 0 rgba(224,98,143,.45)}50%{box-shadow:0 0 0 8px rgba(224,98,143,0)}}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;background:radial-gradient(500px 400px at 75% 20%,rgba(224,98,143,.13),transparent 70%),radial-gradient(600px 450px at 15% 70%,rgba(122,59,82,.20),transparent 70%);animation:mvFlota 18s ease-in-out infinite}
+.mv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--mv-d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--mv-d,0ms)}
+.mv.mv-in{opacity:1;transform:none}
+.mv-crece{transform-origin:bottom;animation:mvCrece .9s cubic-bezier(.2,.7,.2,1) both .15s}
+.btn.p,.gran,.tab[aria-selected=true]{background-size:200% 200%!important;animation:mvBrillo 6s ease infinite;position:relative;overflow:hidden}
+.gran::after,.btn.p::after{content:"";position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:mvLuz 3.8s ease-in-out infinite;pointer-events:none}
+.btn,.gran,.chip,.dia,.hora,.cli,.sec,.tab,.gpasos button{transition:transform .25s ease,box-shadow .25s ease,background .25s ease,border-color .25s ease,filter .25s ease}
+.btn:hover,.gran:hover,.chip:hover,.dia:hover,.hora:hover,.tab:hover{transform:translateY(-2px)}
+.cli:hover,.card:hover,.gb:hover,.luz:hover{box-shadow:0 18px 50px -25px rgba(224,98,143,.45)}
+.gpasos button[aria-current=true],.sec.act .b,.paso.act .b{animation:mvPulso 2.2s ease-out infinite}
+.barra i{background:linear-gradient(90deg,#7A3B52,#E0628F,#F2BFD1)!important;background-size:200% 100%!important;animation:mvBrillo 4s linear infinite}
+h1.serif{background:linear-gradient(120deg,#FFFFFF 30%,#F2BFD1 60%,#E0628F 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (prefers-reduced-motion:reduce){.mv{opacity:1!important;transform:none!important}*{animation:none!important;transition:none!important}}
