@@ -91,9 +91,9 @@ body{margin:0;font-family:Inter,sans-serif}
 <div class="capa" id="capaEntrar" role="dialog" aria-modal="true" aria-labelledby="tEntrar"><div class="modal">
   <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button>
   <div class="lbl">// BIENVENIDA DE NUEVO</div><h2 id="tEntrar">Iniciar sesión</h2>
-  <p>Entra con tu correo y tu contraseña.</p>
+  <p>Entra con tu correo (o tu usuario) y tu contraseña.</p>
   <form id="fEntrar">
-    <label>Tu correo<input id="eEmail" type="email" autocomplete="email" required></label>
+    <label>Tu correo o usuario<input id="eEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label>Tu contraseña<input id="eClave" type="password" autocomplete="current-password" required></label>
     <div class="error" id="eEntrar" role="alert"></div>
     <button class="btn p ancho" type="submit">Entrar</button>
