@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Belle Lashes — Panel</title>
+<style>
+  * { box-sizing: border-box; }
+  html {
+    /* tamaño base que escala con el ancho real de la ventana, con topes min/max */
+    font-size: clamp(14px, 1vw + 8px, 20px);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0 auto;
+    background: #f5f0eb;
+    color: #3a2f2a;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: #d98ca0;
+    color: white;
+    padding: 1rem 1.25rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  #app {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  #lista {
+    width: 20rem;
+    flex-shrink: 0;
+    background: white;
+    border-right: 1px solid #eadfd6;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #buscador-caja {
+    padding: 0.65rem;
+    border-bottom: 1px solid #eadfd6;
+    flex-shrink: 0;
+  }
+  #buscador {
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #ddd;
+    border-radius: 1.25rem;
+    font-size: 16px;
+  }
+  #contactos {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  #sin-resultados {
+    padding: 1.25rem;
+    color: #999;
+    text-align: center;
+    font-size: 0.9em;
+  }
+  .contacto {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #f0e8e0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .contacto:hover, .contacto.activo {
+    background: #fbeef2;
+  }
+  .info-contacto {
+    min-width: 0;
+    flex: 1;
+  }
+  .contacto .nombre {
+    font-weight: 600;
+    font-size: 0.95em;
+    overflow-wrap: anywhere;
+  }
+  .contacto .telefono {
+    font-size: 0.8em;
+    color: #777;
+  }
+  .contacto .preview {
+    font-size: 0.85em;
+    color: #777;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .badge {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+  .badge-pendiente { background: #c0392b; }
+  .badge-respondido { background: #27ae60; }
+  .badge-especial { background: #f1c40f; }
+  .contacto .nota-especial {
+    font-size: 0.78em;
+    color: #8a6700;
+    margin-top: 2px;
+  }
+  #conversacion {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  #cabecera-chat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    background: white;
+    border-bottom: 1px solid #eadfd6;
+    flex-shrink: 0;
+  }
+  #volver {
+    display: none;
+    background: none;
+    border: none;
+    color: #a85a70;
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: 0.4rem 0.6rem 0.4rem 0;
+    cursor: pointer;
+  }
+  #bot {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 0.45rem 0.8rem;
+    border-radius: 1.25rem;
+    border: 1px solid #27ae60;
+    background: white;
+    color: #1b7a43;
+    font-weight: 600;
+    font-size: 0.85em;
+    cursor: pointer;
+  }
+  #bot.pausado {
+    border-color: #b58900;
+    background: #fff4d6;
+    color: #6b5200;
+  }
+  #bot:disabled { opacity: 0.6; cursor: not-allowed; }
+  .contacto .nota-pausa {
+    font-size: 0.78em;
+    color: #6b5200;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  #cabecera-nombre { font-weight: 600; overflow-wrap: anywhere; }
+  #cabecera-telefono { font-size: 0.8em; color: #777; }
+  #hilo {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem;
+    min-height: 0;
+  }
+  .burbuja {
+    max-width: 60%;
+    width: fit-content;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.9rem;
+    margin-bottom: 0.65rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.95em;
+    line-height: 1.4;
+  }
+  .entrante {
+    background: white;
+    border: 1px solid #eadfd6;
+    margin-right: auto;
+  }
+  .saliente {
+    background: #a85a70;
+    color: white;
+    margin-left: auto;
+  }
+  .automatico {
+    font-size: 0.72em;
+    font-weight: 600;
+    opacity: 0.85;
+    margin-bottom: 3px;
+  }
+  .hora {
+    font-size: 0.7em;
+    opacity: 0.75;
+    margin-top: 4px;
+  }
+  #pie-chat {
+    background: white;
+    border-top: 1px solid #eadfd6;
+    flex-shrink: 0;
+  }
+  #responder {
+    display: flex;
+    padding: 0.9rem 0.9rem 0.25rem;
+  }
+  #texto {
+    flex: 1;
+    min-width: 0;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #ddd;
+    border-radius: 1.25rem;
+    font-size: 16px;
+  }
+  #enviar {
+    margin-left: 0.65rem;
+    padding: 0.65rem 1.25rem;
+    background: #a85a70;
+    color: white;
+    border: none;
+    border-radius: 1.25rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  #enviar:disabled { opacity: 0.5; cursor: not-allowed; }
+  #vacio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #777;
+  }
+  #estado {
+    font-size: 0.8em;
+    min-height: 1.5rem;
+    padding: 0.25rem 1rem 0.4rem;
+  }
+  #sin-conexion {
+    display: none;
+    background: #fff4d6;
+    color: #6b5200;
+    font-size: 0.85em;
+    padding: 0.4rem 1rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  #ficha-btn {
+    flex-shrink: 0;
+    padding: 0.45rem 0.8rem;
+    border-radius: 1.25rem;
+    border: 1px solid #a85a70;
+    background: white;
+    color: #a85a70;
+    font-weight: 600;
+    font-size: 0.85em;
+    cursor: pointer;
+  }
+  #ficha-btn[aria-expanded="true"] { background: #a85a70; color: white; }
+  #ficha {
+    flex-shrink: 0;
+    max-height: 55%;
+    overflow-y: auto;
+    background: #fdfaf7;
+    border-bottom: 1px solid #eadfd6;
+    padding: 0.75rem 1rem;
+  }
+  .ficha-titulo { font-weight: 600; font-size: 0.85em; margin: 0.25rem 0 0.4rem; }
+  .ficha-titulo.segundo { margin-top: 0.9rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 3px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid #c9b9ad;
+    border-radius: 1rem;
+    background: white;
+    font-size: 0.75em;
+    overflow-wrap: anywhere;
+  }
+  .chip-quitar {
+    background: none;
+    border: none;
+    color: #9c2b20;
+    font-size: 1.1em;
+    line-height: 1;
+    padding: 0.2rem 0.3rem;
+    cursor: pointer;
+  }
+  .sin-datos { font-size: 0.8em; color: #6b5d55; }
+  .form-ficha { display: flex; gap: 0.4rem; margin-top: 0.5rem; align-items: flex-start; }
+  .form-ficha input, .form-ficha textarea {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .form-ficha button {
+    padding: 0.5rem 0.75rem;
+    background: #a85a70;
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .form-ficha button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .nota {
+    background: white;
+    border: 1px solid #eadfd6;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    margin-top: 0.5rem;
+    font-size: 0.88em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .nota-fecha { font-size: 0.78em; color: #6b5d55; margin-top: 3px; }
+  #ficha-estado { font-size: 0.8em; min-height: 1.2rem; margin-top: 0.4rem; color: #6b5d55; }
+  #ficha-estado.error { color: #9c2b20; }
+
+  #pestanas {
+    display: none;
+    background: white;
+    border-bottom: 1px solid #eadfd6;
+    flex-shrink: 0;
+  }
+  .pestana {
+    flex: 1;
+    max-width: 14rem;
+    padding: 0.7rem 1rem;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #6b5d55;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pestana[aria-selected="true"] {
+    color: #a85a70;
+    border-bottom-color: #a85a70;
+  }
+  #embudo {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #embudo-aviso {
+    flex-shrink: 0;
+    font-size: 0.85em;
+    padding: 0.5rem 1rem;
+    color: #6b5d55;
+  }
+  #embudo-aviso.error { background: #fbebeb; color: #9c2b20; }
+  #tablero {
+    flex: 1;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0 0.75rem 0.75rem;
+    overflow-x: auto;
+    min-height: 0;
+  }
+  .columna {
+    flex: 1 1 0;
+    /* Sin este mínimo, un mensaje largo ensancha la columna y saca las otras de la pantalla */
+    min-width: 13rem;
+    display: flex;
+    flex-direction: column;
+    background: #ece4dc;
+    border-radius: 0.6rem;
+    min-height: 0;
+  }
+  .columna.encima { outline: 2px solid #a85a70; outline-offset: -2px; }
+  .columna-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .columna-punto {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .columna-nombre { flex: 1; }
+  .columna-total { font-size: 0.85em; color: #6b5d55; }
+  .columna-tarjetas {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 0.5rem 0.5rem;
+    min-height: 3rem;
+  }
+  .tarjeta {
+    background: white;
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    margin-bottom: 0.5rem;
+    cursor: grab;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .tarjeta.moviendo { opacity: 0.5; }
+  .tarjeta-nombre {
+    font-weight: 600;
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+  }
+  .tarjeta-nombre:hover { text-decoration: underline; }
+  .tarjeta-telefono { font-size: 0.78em; color: #6b5d55; }
+  .tarjeta-preview {
+    font-size: 0.82em;
+    color: #6b5d55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .tarjeta-pie { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.45rem; }
+  .tarjeta-mover {
+    flex: 1;
+    min-width: 0;
+    padding: 0.3rem;
+    border: 1px solid #ddd;
+    border-radius: 0.4rem;
+    background: white;
+    font-size: 16px;
+  }
+  .tarjeta-marca { font-size: 0.72em; color: #6b5d55; white-space: nowrap; }
+  .tarjeta-acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.45rem; }
+  .tarjeta-accion {
+    padding: 0.3rem 0.65rem;
+    border: 1px solid #a85a70;
+    border-radius: 1rem;
+    background: white;
+    color: #a85a70;
+    font-weight: 600;
+    font-size: 0.78em;
+    cursor: pointer;
+  }
+  .tarjeta-accion:hover { background: #fbeef2; }
+  .tarjeta .nota-pausa { font-size: 0.75em; color: #6b5200; font-weight: 600; }
+
+  /* Celular: una sola columna; la lista y el chat se turnan la pantalla */
+  @media (max-width: 760px) {
+    .pestana { max-width: none; }
+    .columna { flex: 0 0 85%; min-width: 0; }
+    header { padding: 0.75rem 1rem; font-size: 1.1rem; }
+    #lista { width: 100%; border-right: none; }
+    #conversacion { display: none; }
+    #app.ver-chat #lista { display: none; }
+    #app.ver-chat #conversacion { display: flex; }
+    #volver { display: block; }
+    #hilo { padding: 0.9rem; }
+    .burbuja { max-width: 85%; }
+    #responder { padding: 0.65rem 0.65rem 0.25rem; }
+    #enviar { padding: 0.65rem 1rem; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../lbl-oscuro.css">
+<title>Le Belle Lashes · LE CODE ONE</title>
+</head>
+<body>
+<header>🌸 Le Belle Lashes</header>
+<div id="sin-conexion">Sin conexión. Mostrando la última información recibida.</div>
+<nav id="pestanas" role="tablist" aria-label="Secciones del panel">
+  <button class="pestana" id="pestana-conversaciones" role="tab" aria-selected="true">Conversaciones</button>
+  <button class="pestana" id="pestana-embudo" role="tab" aria-selected="false">Embudo</button>
+</nav>
+
+<div id="login" style="max-width:20rem;width:calc(100% - 2rem);margin:4rem auto;background:white;padding:1.5rem;border-radius:0.75rem;box-shadow:0 2px 10px rgba(0,0,0,0.08);font-size:1rem;">
+  <div style="font-weight:600;margin-bottom:0.9rem;">Entrar al panel</div>
+  <input id="loginUser" type="text" placeholder="Usuario" aria-label="Usuario" style="width:100%;padding:0.65rem;margin-bottom:0.65rem;border:1px solid #ddd;border-radius:0.5rem;font-size:16px;" autocapitalize="off" autocorrect="off">
+  <input id="loginPass" type="password" placeholder="Contraseña" aria-label="Contraseña" style="width:100%;padding:0.65rem;margin-bottom:0.65rem;border:1px solid #ddd;border-radius:0.5rem;font-size:16px;">
+  <button id="loginBtn" style="width:100%;padding:0.65rem;background:#a85a70;color:white;border:none;border-radius:0.5rem;font-weight:600;cursor:pointer;font-size:1rem;">Entrar</button>
+  <div id="loginError" style="color:#c0392b;font-size:0.85em;margin-top:0.5rem;"></div>
+</div>
+
+<div id="app" style="display:none;">
+  <div id="lista">
+    <div id="buscador-caja">
+      <input id="buscador" type="search" placeholder="Buscar nombre, número o mensaje" aria-label="Buscar conversación">
+    </div>
+    <div id="contactos"></div>
+  </div>
+  <div id="conversacion">
+    <div id="vacio">Selecciona una conversación</div>
+  </div>
+</div>
+
+<div id="embudo">
+  <div id="embudo-aviso"></div>
+  <div id="tablero"></div>
+</div>
+
+<script>
+const WEBHOOK_MENSAJES = "https://q3uhvgat.rpcld.co/webhook/le-code-one-obtener-mensajes-lbl";
+const WEBHOOK_RESPONDER = "https://q3uhvgat.rpcld.co/webhook/le-code-one-enviar-mensaje-asesor-lbl";
+const WEBHOOK_ESTADOS = "https://q3uhvgat.rpcld.co/webhook/le-code-one-estados-pendientes-lbl";
+const WEBHOOK_FOTO = "https://q3uhvgat.rpcld.co/webhook/le-code-one-obtener-foto-lbl";
+const WEBHOOK_VER_PAUSAS = "https://q3uhvgat.rpcld.co/webhook/le-code-one-ver-pausas-lbl";
+const WEBHOOK_CAMBIAR_PAUSA = "https://q3uhvgat.rpcld.co/webhook/le-code-one-cambiar-pausa-lbl";
+const WEBHOOK_VER_EMBUDO = "https://q3uhvgat.rpcld.co/webhook/le-code-one-ver-embudo-lbl";
+const WEBHOOK_MOVER_ETAPA = "https://q3uhvgat.rpcld.co/webhook/le-code-one-mover-etapa-lbl";
+const WEBHOOK_FICHA = "https://q3uhvgat.rpcld.co/webhook/le-code-one-ficha-lbl";
+// Señales de interés: la clienta pregunta por servicios, precios o disponibilidad
+const SENAL_INTERES = /precio|cu[aá]nto|cuesta|valor|\bsets?\b|\b[1-6]d\b|agend|\bcita\b|disponib|horario|promo|domicilio|pesta[nñ]/i;
+
+let authHeader = sessionStorage.getItem('lbl_panel_auth') || '';
+let contactos = {};
+let telefonoActivo = null;
+let pendientesEspeciales = {};
+let textoBusqueda = '';
+let firmaHilo = '';
+let intervalo = null;
+let pausados = new Set();
+// Si no se pudo leer la pausa, el panel no debe afirmar que el bot está activo
+let pausasConocidas = false;
+let cambiandoPausa = false;
+let vistaActual = 'conversaciones';
+let etapasEmbudo = null;
+let etapasGuardadas = new Map();
+let contactosConCita = new Set();
+let embudoConError = false;
+let telefonoArrastrado = null;
+let firmaEmbudo = '';
+let etiquetasDisponibles = [];
+let etiquetasPorContacto = new Map();
+// Cada cambio tuyo sube su versión: una lectura que salió antes del cambio llega atrasada y se descarta
+let versionPausas = 0;
+let versionEmbudo = 0;
+let versionEtiquetas = 0;
+
+document.getElementById('pestana-conversaciones').onclick = () => activarVista('conversaciones');
+document.getElementById('pestana-embudo').onclick = () => activarVista('embudo');
+
+document.getElementById('loginBtn').onclick = async () => {
+  const user = document.getElementById('loginUser').value;
+  const pass = document.getElementById('loginPass').value;
+  const intento = 'Basic ' + btoa(user + ':' + pass);
+  const error = document.getElementById('loginError');
+  error.textContent = 'Entrando...';
+  try {
+    const res = await fetch(WEBHOOK_MENSAJES, { headers: { Authorization: intento } });
+    if (res.ok) {
+      authHeader = intento;
+      sessionStorage.setItem('lbl_panel_auth', authHeader);
+      document.getElementById('loginPass').value = '';
+      error.textContent = '';
+      mostrarPanel();
+      iniciar();
+    } else if (res.status === 401 || res.status === 403) {
+      error.textContent = 'Usuario o contraseña incorrectos.';
+    } else {
+      error.textContent = 'El sistema no respondió bien. Intenta de nuevo en un momento.';
+    }
+  } catch (e) {
+    error.textContent = 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+  }
+};
+document.getElementById('loginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
+
+document.getElementById('buscador').addEventListener('input', (e) => {
+  textoBusqueda = e.target.value;
+  pintarLista();
+});
+
+// El botón "atrás" del celular vuelve a la lista en vez de salir del panel
+window.addEventListener('popstate', () => { cerrarChat(); });
+
+function avisoConexion(hayProblema) {
+  document.getElementById('sin-conexion').style.display = hayProblema ? 'block' : 'none';
+}
+
+function cerrarSesion() {
+  clearInterval(intervalo);
+  intervalo = null;
+  authHeader = '';
+  sessionStorage.removeItem('lbl_panel_auth');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('embudo').style.display = 'none';
+  document.getElementById('pestanas').style.display = 'none';
+  document.getElementById('login').style.display = 'block';
+  document.getElementById('loginError').textContent = 'Sesión vencida, entra de nuevo.';
+}
+
+async function cargar() {
+  let res;
+  try {
+    res = await fetch(WEBHOOK_MENSAJES, { headers: { Authorization: authHeader } });
+  } catch (e) {
+    avisoConexion(true);
+    return;
+  }
+  if (res.status === 401 || res.status === 403) {
+    cerrarSesion();
+    return;
+  }
+  if (!res.ok) {
+    // un fallo temporal del servidor no debe sacarte del panel
+    avisoConexion(true);
+    return;
+  }
+  avisoConexion(false);
+  const rows = await res.json();
+  contactos = agruparContactos(rows);
+
+  try {
+    const resEstados = await fetch(WEBHOOK_ESTADOS, { headers: { Authorization: authHeader } });
+    const crudo = resEstados.ok ? await resEstados.json() : {};
+    // normalizamos por si el telefono quedo guardado con o sin indicativo 57 en distintas tablas
+    pendientesEspeciales = {};
+    for (const tel in crudo) pendientesEspeciales[normalizarTelefono(tel)] = crudo[tel];
+  } catch (e) {
+    pendientesEspeciales = {};
+  }
+
+  await cargarPausas();
+  await cargarEtiquetas();
+
+  pintarLista();
+  if (telefonoActivo && contactos[telefonoActivo]) pintarMensajes(telefonoActivo);
+  if (vistaActual === 'embudo') await cargarEmbudo();
+}
+
+async function llamarFicha(cuerpo) {
+  const res = await fetch(WEBHOOK_FICHA, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+    body: JSON.stringify(cuerpo)
+  });
+  if (!res.ok) throw new Error('sin cambio');
+  return res.json();
+}
+
+async function cargarEtiquetas() {
+  const version = versionEtiquetas;
+  try {
+    const datos = await llamarFicha({ accion: 'resumen' });
+    if (version !== versionEtiquetas) return;
+    etiquetasDisponibles = datos.etiquetas;
+    etiquetasPorContacto = new Map(datos.asignadas.map((a) => [claveContacto(a.telefono), a.etiquetas]));
+  } catch (e) {
+    // Sin este dato el panel sigue funcionando con lo último que recibió
+  }
+}
+
+function etiquetasDe(tel) {
+  return etiquetasPorContacto.get(claveContacto(tel)) || [];
+}
+
+function chipsDe(tel) {
+  const lista = etiquetasDe(tel);
+  if (lista.length === 0) return '';
+  return `<div class="chips">${lista.map((n) => `<span class="chip">${escapeHtml(n)}</span>`).join('')}</div>`;
+}
+
+function pintarFicha(tel, datos) {
+  const zonaEtiquetas = document.getElementById('ficha-etiquetas');
+  const zonaNotas = document.getElementById('ficha-notas');
+  if (!zonaEtiquetas || telefonoActivo !== tel) return;
+  zonaEtiquetas.innerHTML = datos.etiquetas.length
+    ? `<div class="chips">${datos.etiquetas.map((n) => `<span class="chip">${escapeHtml(n)}<button class="chip-quitar" type="button" aria-label="Quitar etiqueta ${escapeHtml(n)}" data-etiqueta="${escapeHtml(n)}">×</button></span>`).join('')}</div>`
+    : '<div class="sin-datos">Sin etiquetas.</div>';
+  zonaEtiquetas.querySelectorAll('.chip-quitar').forEach((b) => {
+    b.onclick = () => accionFicha(tel, { accion: 'quitar_etiqueta', valor: b.dataset.etiqueta });
+  });
+  zonaNotas.innerHTML = datos.notas.length
+    ? datos.notas.map((n) => `<div class="nota">${escapeHtml(n.texto)}<div class="nota-fecha">${new Date(n.creado_at).toLocaleString('es-CO', { timeZone: 'America/Bogota' })}</div></div>`).join('')
+    : '<div class="sin-datos">Sin notas.</div>';
+  document.getElementById('lista-etiquetas').innerHTML = etiquetasDisponibles
+    .filter((e) => !datos.etiquetas.includes(e.nombre))
+    .map((e) => `<option value="${escapeHtml(e.nombre)}"></option>`).join('');
+}
+
+async function abrirFicha(tel) {
+  const ficha = document.getElementById('ficha');
+  const boton = document.getElementById('ficha-btn');
+  const abrir = ficha.hidden;
+  ficha.hidden = !abrir;
+  boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if (!abrir) return;
+  const estado = document.getElementById('ficha-estado');
+  estado.className = '';
+  estado.textContent = 'Cargando...';
+  try {
+    const datos = await llamarFicha({ accion: 'ver', telefono: tel });
+    if (telefonoActivo !== tel) return;
+    pintarFicha(tel, datos);
+    estado.textContent = '';
+  } catch (e) {
+    if (telefonoActivo !== tel) return;
+    estado.className = 'error';
+    estado.textContent = 'No se pudo cargar la ficha. Cierra y abre de nuevo.';
+  }
+}
+
+// Devuelve true si se guardó, para que el formulario sepa si puede limpiar el texto
+async function accionFicha(tel, datos) {
+  const estado = document.getElementById('ficha-estado');
+  const nombre = contactos[tel].nombre === tel ? '' : contactos[tel].nombre;
+  estado.className = '';
+  estado.textContent = 'Guardando...';
+  versionEtiquetas++;
+  try {
+    const r = await llamarFicha({ ...datos, telefono: tel, nombre });
+    versionEtiquetas++;
+    etiquetasPorContacto.set(claveContacto(tel), r.etiquetas);
+    if (datos.accion === 'poner_etiqueta') await cargarEtiquetas();
+    pintarFicha(tel, r);
+    pintarLista();
+    if (telefonoActivo === tel) estado.textContent = 'Guardado ✓';
+    return true;
+  } catch (e) {
+    if (telefonoActivo === tel) {
+      estado.className = 'error';
+      estado.textContent = 'No se pudo guardar. Tu texto sigue en la caja.';
+    }
+    return false;
+  }
+}
+
+function conectarFormulario(formId, campoId, accion, tel) {
+  const form = document.getElementById(formId);
+  const campo = document.getElementById(campoId);
+  const boton = form.querySelector('button');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const valor = campo.value.trim();
+    if (!valor || boton.disabled) return;
+    boton.disabled = true;
+    const guardado = await accionFicha(tel, { accion, valor });
+    boton.disabled = false;
+    if (guardado) campo.value = '';
+  };
+}
+
+function mostrarPanel() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('pestanas').style.display = 'flex';
+  activarVista(vistaActual);
+}
+
+function activarVista(vista) {
+  vistaActual = vista;
+  document.getElementById('app').style.display = vista === 'conversaciones' ? 'flex' : 'none';
+  document.getElementById('embudo').style.display = vista === 'embudo' ? 'flex' : 'none';
+  document.getElementById('pestana-conversaciones').setAttribute('aria-selected', vista === 'conversaciones');
+  document.getElementById('pestana-embudo').setAttribute('aria-selected', vista === 'embudo');
+  if (vista === 'embudo') {
+    firmaEmbudo = '';
+    pintarEmbudo();
+    cargarEmbudo();
+  }
+}
+
+async function cargarEmbudo() {
+  const version = versionEmbudo;
+  try {
+    const res = await fetch(WEBHOOK_VER_EMBUDO, { headers: { Authorization: authHeader } });
+    if (!res.ok) throw new Error('sin datos');
+    const datos = await res.json();
+    if (version !== versionEmbudo) return;
+    etapasEmbudo = datos.etapas;
+    etapasGuardadas = new Map(datos.contactos.map((c) => [claveContacto(c.telefono), c]));
+    contactosConCita = new Set(datos.citas.map(claveContacto));
+    embudoConError = false;
+  } catch (e) {
+    if (version !== versionEmbudo) return;
+    embudoConError = true;
+  }
+  pintarEmbudo();
+}
+
+function hayEtapa(nombre) {
+  return etapasEmbudo.some((e) => e.nombre === nombre);
+}
+
+// Tu decisión manda. Si no hay decisión tuya, se deduce de la cita y de lo que escribió.
+function etapaDe(tel, c) {
+  const clave = claveContacto(tel);
+  const guardada = etapasGuardadas.get(clave);
+  const entrantes = c.mensajes.filter((m) => m.direccion === 'entrante');
+  if (guardada && guardada.etapa && hayEtapa(guardada.etapa)) {
+    const ultima = entrantes.at(-1);
+    const volvio = guardada.etapa === 'Perdido' && ultima && guardada.cambiada && Date.parse(ultima.creado_en) > Date.parse(guardada.cambiada);
+    if (!volvio) return guardada.etapa;
+    return hayEtapa('Interesado') ? 'Interesado' : guardada.etapa;
+  }
+  if (contactosConCita.has(clave) && hayEtapa('Agendó')) return 'Agendó';
+  if (hayEtapa('Interesado') && entrantes.some((m) => SENAL_INTERES.test(m.mensaje || ''))) return 'Interesado';
+  return etapasEmbudo[0].nombre;
+}
+
+function pintarEmbudo() {
+  const aviso = document.getElementById('embudo-aviso');
+  const tablero = document.getElementById('tablero');
+  aviso.className = embudoConError ? 'error' : '';
+  if (!etapasEmbudo) {
+    aviso.textContent = embudoConError ? 'No se pudo cargar el embudo. Se intentará de nuevo.' : 'Cargando el embudo...';
+    return;
+  }
+  if (!embudoConError && !aviso.dataset.mensaje) aviso.textContent = 'Arrastra una tarjeta o usa la lista para cambiar la etapa. Toca un nombre para abrir el chat.';
+  if (embudoConError) {
+    // Al recuperarse vuelve la ayuda normal, no este aviso
+    delete aviso.dataset.mensaje;
+    aviso.textContent = 'No se pudo actualizar el embudo. Mostrando la última información.';
+  }
+  // No se redibuja en medio de un arrastre ni con una lista abierta
+  if (telefonoArrastrado || (document.activeElement && document.activeElement.classList.contains('tarjeta-mover'))) return;
+
+  const grupos = new Map(etapasEmbudo.map((e) => [e.nombre, []]));
+  const telefonos = Object.keys(contactos).sort((a, b) => contactos[b].mensajes.at(-1).creado_en.localeCompare(contactos[a].mensajes.at(-1).creado_en));
+  for (const tel of telefonos) grupos.get(etapaDe(tel, contactos[tel])).push(tel);
+
+  const firma = JSON.stringify([...grupos].map(([n, t]) => [n, t.map((x) => [x, contactos[x].nombre, contactos[x].mensajes.at(-1).creado_en, etiquetasDe(x), pausasConocidas && pausados.has(claveContacto(x))])]));
+  if (firma === firmaEmbudo) return;
+  firmaEmbudo = firma;
+  const posicion = tablero.scrollLeft;
+  const posiciones = {};
+  tablero.querySelectorAll('.columna').forEach((col) => { posiciones[col.dataset.etapa] = col.querySelector('.columna-tarjetas').scrollTop; });
+  tablero.innerHTML = '';
+  for (const etapa of etapasEmbudo) tablero.appendChild(crearColumna(etapa, grupos.get(etapa.nombre)));
+  tablero.scrollLeft = posicion;
+  tablero.querySelectorAll('.columna').forEach((col) => { col.querySelector('.columna-tarjetas').scrollTop = posiciones[col.dataset.etapa] || 0; });
+}
+
+function crearColumna(etapa, telefonos) {
+  const col = document.createElement('section');
+  col.className = 'columna';
+  col.dataset.etapa = etapa.nombre;
+  col.innerHTML = `
+    <div class="columna-titulo">
+      <span class="columna-punto" style="background:${/^#[0-9a-fA-F]{3,8}$/.test(etapa.color || '') ? etapa.color : '#94a3b8'}"></span>
+      <span class="columna-nombre">${escapeHtml(etapa.nombre)}</span>
+      <span class="columna-total">${telefonos.length}</span>
+    </div>
+    <div class="columna-tarjetas"></div>
+  `;
+  const zona = col.querySelector('.columna-tarjetas');
+  for (const tel of telefonos) zona.appendChild(crearTarjeta(tel, etapa.nombre));
+  col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('encima'); });
+  col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('encima'); });
+  col.addEventListener('drop', (e) => {
+    e.preventDefault();
+    col.classList.remove('encima');
+    const tel = e.dataTransfer.getData('text/plain');
+    telefonoArrastrado = null;
+    if (contactos[tel]) moverEtapa(tel, etapa.nombre);
+  });
+  return col;
+}
+
+function crearTarjeta(tel, etapaActual) {
+  const c = contactos[tel];
+  const t = document.createElement('article');
+  t.className = 'tarjeta';
+  t.draggable = true;
+  const guardada = etapasGuardadas.get(claveContacto(tel));
+  const opciones = etapasEmbudo.map((e) => `<option value="${escapeHtml(e.nombre)}"${e.nombre === etapaActual ? ' selected' : ''}>${escapeHtml(e.nombre)}</option>`).join('');
+  t.innerHTML = `
+    <button class="tarjeta-nombre" type="button">${escapeHtml(c.nombre)}</button>
+    <div class="tarjeta-telefono">${escapeHtml(tel)}</div>
+    <div class="tarjeta-preview">${escapeHtml(textoVisible(c.mensajes.at(-1).mensaje))}</div>
+    ${chipsDe(tel)}
+    <div class="tarjeta-pie">
+      <select class="tarjeta-mover" aria-label="Cambiar etapa">${opciones}</select>
+      ${guardada ? '<span class="tarjeta-marca">A mano</span>' : ''}
+    </div>
+    <div class="tarjeta-acciones">
+      <button class="tarjeta-accion tarjeta-chat" type="button">Ver chat</button>
+      <button class="tarjeta-accion tarjeta-ficha" type="button">Ficha</button>
+      ${pausasConocidas && pausados.has(claveContacto(tel)) ? '<span class="nota-pausa">Bot pausado</span>' : ''}
+    </div>
+  `;
+  const irAlChat = () => {
+    activarVista('conversaciones');
+    abrirChat(tel);
+  };
+  t.querySelector('.tarjeta-nombre').onclick = irAlChat;
+  t.querySelector('.tarjeta-chat').onclick = irAlChat;
+  t.querySelector('.tarjeta-ficha').onclick = () => {
+    irAlChat();
+    abrirFicha(tel);
+  };
+  const lista = t.querySelector('.tarjeta-mover');
+  lista.onchange = () => { lista.blur(); moverEtapa(tel, lista.value); };
+  t.addEventListener('dragstart', (e) => {
+    telefonoArrastrado = tel;
+    e.dataTransfer.setData('text/plain', tel);
+    t.classList.add('moviendo');
+  });
+  t.addEventListener('dragend', () => {
+    telefonoArrastrado = null;
+    t.classList.remove('moviendo');
+    pintarEmbudo();
+  });
+  return t;
+}
+
+async function moverEtapa(tel, etapa) {
+  const clave = claveContacto(tel);
+  const anterior = etapasGuardadas.get(clave);
+  const aviso = document.getElementById('embudo-aviso');
+  if (etapaDe(tel, contactos[tel]) === etapa) { pintarEmbudo(); return; }
+  // Se muestra de una vez; si no se guarda, vuelve a su lugar
+  versionEmbudo++;
+  etapasGuardadas.set(clave, { telefono: tel, etapa, cambiada: new Date().toISOString() });
+  firmaEmbudo = '';
+  pintarEmbudo();
+  try {
+    const res = await fetch(WEBHOOK_MOVER_ETAPA, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+      body: JSON.stringify({ telefono: tel, etapa, nombre: contactos[tel].nombre === tel ? '' : contactos[tel].nombre })
+    });
+    versionEmbudo++;
+    if (!res.ok) throw new Error('sin cambio');
+    aviso.className = '';
+    aviso.textContent = `${contactos[tel].nombre} pasó a ${etapa}.`;
+    aviso.dataset.mensaje = '1';
+  } catch (e) {
+    if (anterior) etapasGuardadas.set(clave, anterior);
+    else etapasGuardadas.delete(clave);
+    firmaEmbudo = '';
+    pintarEmbudo();
+    aviso.className = 'error';
+    aviso.textContent = 'No se pudo guardar el cambio. La clienta sigue en su etapa.';
+    aviso.dataset.mensaje = '1';
+  }
+}
+
+// El mismo celular puede estar guardado con y sin 57: en pantalla es una sola conversación.
+// Solo se une al mostrar; los mensajes guardados no se tocan.
+function telefonoCompleto(tel) {
+  const limpio = String(tel || '').trim();
+  if (/[A-Za-z]/.test(limpio)) return limpio;
+  const digitos = limpio.replace(/\D/g, '');
+  return /^3\d{9}$/.test(digitos) ? '57' + digitos : digitos;
+}
+
+function agruparContactos(filas) {
+  const ordenadas = [...filas].sort((a, b) => a.creado_en.localeCompare(b.creado_en));
+  const grupos = {};
+  for (const r of ordenadas) {
+    const tel = telefonoCompleto(r.telefono);
+    if (!grupos[tel]) grupos[tel] = { nombre: tel, mensajes: [] };
+    // Un nombre real gana sobre uno que solo repite el número
+    const nombre = (r.nombre_contacto || '').trim();
+    if (nombre && (!/^\+?\d+$/.test(nombre) || /^\+?\d+$/.test(grupos[tel].nombre))) grupos[tel].nombre = nombre;
+    grupos[tel].mensajes.push(r);
+  }
+  return grupos;
+}
+
+async function cargarPausas() {
+  const version = versionPausas;
+  try {
+    const res = await fetch(WEBHOOK_VER_PAUSAS, { headers: { Authorization: authHeader } });
+    if (!res.ok) throw new Error('sin datos');
+    const datos = await res.json();
+    if (version !== versionPausas) return;
+    pausados = new Set(datos.pausados.map((p) => claveContacto(p.telefono)));
+    pausasConocidas = true;
+  } catch (e) {
+    if (version === versionPausas) pausasConocidas = false;
+  }
+}
+
+// Los números se comparan sin indicativo; los IDs especiales (CO.xxxxx) se comparan completos
+function claveContacto(tel) {
+  return /[A-Za-z]/.test(tel || '') ? tel : normalizarTelefono(tel);
+}
+
+function actualizarBotonBot(tel) {
+  const b = document.getElementById('bot');
+  if (!b) return;
+  if (!pausasConocidas) {
+    b.textContent = 'Bot: sin datos';
+    b.className = '';
+    b.title = 'No se pudo consultar si el bot está pausado';
+    b.disabled = true;
+    return;
+  }
+  const pausado = pausados.has(claveContacto(tel));
+  b.textContent = pausado ? 'Bot pausado' : 'Bot activo';
+  b.className = pausado ? 'pausado' : '';
+  b.title = pausado ? 'Clic para reactivar el bot con esta clienta' : 'Clic para pausar el bot con esta clienta';
+  b.setAttribute('aria-pressed', pausado ? 'true' : 'false');
+  b.disabled = cambiandoPausa;
+}
+
+async function cambiarPausa(tel) {
+  if (cambiandoPausa || !pausasConocidas) return;
+  const pausar = !pausados.has(claveContacto(tel));
+  const estado = document.getElementById('estado');
+  cambiandoPausa = true;
+  versionPausas++;
+  actualizarBotonBot(tel);
+  estado.textContent = pausar ? 'Pausando el bot...' : 'Reactivando el bot...';
+  try {
+    const res = await fetch(WEBHOOK_CAMBIAR_PAUSA, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+      body: JSON.stringify({ telefono: tel, pausado: pausar })
+    });
+    versionPausas++;
+    if (!res.ok) throw new Error('sin cambio');
+    if (pausar) pausados.add(claveContacto(tel));
+    else pausados.delete(claveContacto(tel));
+    if (telefonoActivo === tel) {
+      estado.textContent = pausar
+        ? 'Bot pausado: no le responderá hasta que lo reactives.'
+        : 'Bot reactivado: volverá a responderle.';
+    }
+  } catch (e) {
+    if (telefonoActivo === tel) estado.textContent = 'No se pudo cambiar. El bot sigue como estaba.';
+  }
+  cambiandoPausa = false;
+  actualizarBotonBot(tel);
+  pintarLista();
+}
+
+function coincideBusqueda(tel, c) {
+  const q = textoBusqueda.trim().toLowerCase();
+  if (!q) return true;
+  if ((c.nombre || '').toLowerCase().includes(q)) return true;
+  const digitos = q.replace(/\D/g, '');
+  if (digitos && tel.replace(/\D/g, '').includes(digitos)) return true;
+  if (tel.toLowerCase().includes(q)) return true;
+  if (etiquetasDe(tel).some((n) => n.toLowerCase().includes(q))) return true;
+  return c.mensajes.some((m) => (m.mensaje || '').toLowerCase().includes(q));
+}
+
+function pintarLista() {
+  const lista = document.getElementById('contactos');
+  const posicion = lista.scrollTop;
+  lista.innerHTML = '';
+  const telefonos = Object.keys(contactos)
+    .filter((tel) => coincideBusqueda(tel, contactos[tel]))
+    .sort((a, b) => {
+      const ua = contactos[a].mensajes.at(-1).creado_en;
+      const ub = contactos[b].mensajes.at(-1).creado_en;
+      return ub.localeCompare(ua);
+    });
+  if (telefonos.length === 0) {
+    lista.innerHTML = `<div id="sin-resultados">${textoBusqueda.trim() ? 'No hay conversaciones con esa búsqueda.' : 'Todavía no hay conversaciones.'}</div>`;
+    return;
+  }
+  for (const tel of telefonos) {
+    const c = contactos[tel];
+    const ultimo = c.mensajes.at(-1);
+    const div = document.createElement('div');
+    div.className = 'contacto' + (tel === telefonoActivo ? ' activo' : '');
+    const pendiente = ultimo.direccion === 'entrante';
+    const especial = pendientesEspeciales[normalizarTelefono(tel)];
+    let badgeClass = pendiente ? 'badge-pendiente' : 'badge-respondido';
+    if (!pendiente && especial) badgeClass = 'badge-especial';
+    const tituloBadge = especial ? escapeHtml(especial.join(' · ')) : '';
+    const badge = `<span class="badge ${badgeClass}" title="${tituloBadge}"></span>`;
+    const notaEspecial = (!pendiente && especial)
+      ? `<div class="nota-especial">⏳ ${escapeHtml(especial.join(' · '))}</div>`
+      : '';
+    const notaPausa = pausasConocidas && pausados.has(claveContacto(tel))
+      ? '<div class="nota-pausa">Bot pausado</div>'
+      : '';
+    div.innerHTML = `
+      <div class="info-contacto">
+        <div class="nombre">${escapeHtml(c.nombre)}</div>
+        <div class="telefono">${escapeHtml(tel)}</div>
+        <div class="preview">${ultimo.direccion === 'saliente' ? '↩ ' : ''}${escapeHtml(textoVisible(ultimo.mensaje))}</div>
+        ${notaPausa}
+        ${notaEspecial}
+        ${chipsDe(tel)}
+      </div>
+      ${badge}
+    `;
+    div.onclick = () => abrirChat(tel);
+    lista.appendChild(div);
+  }
+  lista.scrollTop = posicion;
+}
+
+function textoVisible(mensaje) {
+  return (mensaje || '').replace(/\s*\[(FOTO_ID|AUDIO_ID):[^\]]+\]/g, '').trim() || '📎 Archivo';
+}
+
+function abrirChat(tel) {
+  const yaEnChat = document.getElementById('app').classList.contains('ver-chat');
+  telefonoActivo = tel;
+  firmaHilo = '';
+  document.getElementById('app').classList.add('ver-chat');
+  if (!yaEnChat) history.pushState({ chat: true }, '');
+  pintarLista();
+  construirChat(tel);
+  pintarMensajes(tel);
+}
+
+function cerrarChat() {
+  telefonoActivo = null;
+  firmaHilo = '';
+  document.getElementById('app').classList.remove('ver-chat');
+  document.getElementById('conversacion').innerHTML = '<div id="vacio">Selecciona una conversación</div>';
+  pintarLista();
+}
+
+// La caja de texto se crea una sola vez por chat: refrescar no borra lo que escribes
+function construirChat(tel) {
+  const cont = document.getElementById('conversacion');
+  const c = contactos[tel];
+  cont.innerHTML = `
+    <div id="cabecera-chat">
+      <button id="volver" aria-label="Volver a la lista">←</button>
+      <div style="min-width:0;">
+        <div id="cabecera-nombre">${escapeHtml(c.nombre)}</div>
+        <div id="cabecera-telefono">${escapeHtml(tel)}</div>
+      </div>
+      <button id="bot" type="button"></button>
+      <button id="ficha-btn" type="button" aria-expanded="false" aria-controls="ficha">Ficha</button>
+    </div>
+    <section id="ficha" hidden>
+      <div class="ficha-titulo">Etiquetas</div>
+      <div id="ficha-etiquetas"></div>
+      <form id="form-etiqueta" class="form-ficha">
+        <input id="nueva-etiqueta" list="lista-etiquetas" maxlength="40" placeholder="Agregar etiqueta" aria-label="Agregar etiqueta" autocomplete="off">
+        <datalist id="lista-etiquetas"></datalist>
+        <button type="submit">Agregar</button>
+      </form>
+      <div class="ficha-titulo segundo">Notas internas</div>
+      <form id="form-nota" class="form-ficha">
+        <textarea id="nueva-nota" rows="2" maxlength="2000" placeholder="La clienta no ve estas notas" aria-label="Nueva nota interna"></textarea>
+        <button type="submit">Guardar</button>
+      </form>
+      <div id="ficha-notas"></div>
+      <div id="ficha-estado" role="status"></div>
+    </section>
+    <div id="hilo"></div>
+    <div id="pie-chat">
+      <div id="responder">
+        <input id="texto" type="text" placeholder="Escribe una respuesta..." aria-label="Escribe una respuesta" />
+        <button id="enviar">Enviar</button>
+      </div>
+      <div id="estado"></div>
+    </div>
+  `;
+  document.getElementById('volver').onclick = () => history.back();
+  document.getElementById('bot').onclick = () => cambiarPausa(tel);
+  document.getElementById('ficha-btn').onclick = () => abrirFicha(tel);
+  conectarFormulario('form-etiqueta', 'nueva-etiqueta', 'poner_etiqueta', tel);
+  conectarFormulario('form-nota', 'nueva-nota', 'nota', tel);
+  actualizarBotonBot(tel);
+
+  const btn = document.getElementById('enviar');
+  const input = document.getElementById('texto');
+  const estado = document.getElementById('estado');
+  btn.onclick = async () => {
+    const texto = input.value.trim();
+    if (!texto || btn.disabled) return;
+    btn.disabled = true;
+    estado.textContent = 'Enviando...';
+    try {
+      const res = await fetch(WEBHOOK_RESPONDER, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        body: JSON.stringify({ telefono: tel, mensaje: texto })
+      });
+      if (res.ok) {
+        estado.textContent = 'Enviado ✓';
+        input.value = '';
+        setTimeout(cargar, 1500);
+      } else if (res.status === 401 || res.status === 403) {
+        estado.textContent = 'Tu sesión venció. Tu mensaje no se envió.';
+      } else {
+        // el texto se conserva para poder reintentar
+        estado.textContent = 'Error al enviar. Tu mensaje sigue en la caja.';
+      }
+    } catch (e) {
+      estado.textContent = 'Error de conexión. Tu mensaje sigue en la caja.';
+    }
+    btn.disabled = false;
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter') btn.click(); };
+}
+
+// Solo se redibuja si cambió algo, así no saltas de lugar ni recargas fotos y audios
+function pintarMensajes(tel) {
+  const hilo = document.getElementById('hilo');
+  if (!hilo) return;
+  const c = contactos[tel];
+  document.getElementById('cabecera-nombre').textContent = c.nombre;
+  actualizarBotonBot(tel);
+  const firma = c.mensajes.map((m) => `${m.id ?? ''}|${m.creado_en}|${m.direccion}|${m.mensaje ?? ''}`).join('\n');
+  if (firma === firmaHilo) return;
+  const primeraVez = firmaHilo === '';
+  const estabaAbajo = hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 80;
+  const posicion = hilo.scrollTop;
+  firmaHilo = firma;
+  hilo.innerHTML = '';
+  for (const m of c.mensajes) {
+    const b = document.createElement('div');
+    b.className = 'burbuja ' + (m.direccion === 'saliente' ? 'saliente' : 'entrante');
+    const marcaAuto = m.es_seguimiento_automatico === true ? '<div class="automatico">Seguimiento automático</div>' : '';
+    const horaHtml = `<div class="hora">${new Date(m.creado_en).toLocaleString('es-CO', { timeZone: 'America/Bogota' })}</div>`;
+    const fotoMatch = (m.mensaje || '').match(/\[FOTO_ID:([^\]]+)\]/);
+    const audioMatch = (m.mensaje || '').match(/\[AUDIO_ID:([^\]]+)\]/);
+    if (fotoMatch) {
+      const textoSinMarca = m.mensaje.replace(/\s*\[FOTO_ID:[^\]]+\]/, '');
+      b.innerHTML = `${marcaAuto}${escapeHtml(textoSinMarca)}<div class="foto-cargando">Cargando foto...</div>${horaHtml}`;
+      cargarFotoAutenticada(fotoMatch[1], b.querySelector('.foto-cargando'));
+    } else if (audioMatch) {
+      const textoSinMarca = m.mensaje.replace(/\s*\[AUDIO_ID:[^\]]+\]/, '');
+      b.innerHTML = `${marcaAuto}${escapeHtml(textoSinMarca)}<div class="audio-cargando">Cargando audio...</div>${horaHtml}`;
+      cargarAudioAutenticado(audioMatch[1], b.querySelector('.audio-cargando'));
+    } else {
+      b.innerHTML = `${marcaAuto}${escapeHtml(m.mensaje || '')}${horaHtml}`;
+    }
+    hilo.appendChild(b);
+  }
+  hilo.scrollTop = (primeraVez || estabaAbajo) ? hilo.scrollHeight : posicion;
+}
+
+async function cargarFotoAutenticada(fotoId, contenedor) {
+  if (!contenedor) return;
+  try {
+    const res = await fetch(WEBHOOK_FOTO + '?id=' + encodeURIComponent(fotoId), {
+      headers: { Authorization: authHeader }
+    });
+    if (!res.ok) { contenedor.textContent = 'No se pudo cargar la foto'; return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Foto enviada por la clienta';
+    img.style.maxWidth = '100%';
+    img.style.borderRadius = '0.6rem';
+    img.style.marginTop = '4px';
+    img.style.display = 'block';
+    contenedor.replaceWith(img);
+  } catch (e) {
+    contenedor.textContent = 'No se pudo cargar la foto';
+  }
+}
+
+async function cargarAudioAutenticado(audioId, contenedor) {
+  if (!contenedor) return;
+  try {
+    const res = await fetch(WEBHOOK_FOTO + '?id=' + encodeURIComponent(audioId), {
+      headers: { Authorization: authHeader }
+    });
+    if (!res.ok) { contenedor.textContent = 'No se pudo cargar el audio'; return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const audio = document.createElement('audio');
+    audio.src = url;
+    audio.controls = true;
+    audio.style.marginTop = '4px';
+    audio.style.maxWidth = '100%';
+    contenedor.replaceWith(audio);
+  } catch (e) {
+    contenedor.textContent = 'No se pudo cargar el audio';
+  }
+}
+
+function normalizarTelefono(tel) {
+  const solo = (tel || '').replace(/\D/g, '');
+  return solo.slice(-10);
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML.replace(/"/g, '&quot;');
+}
+
+function iniciar() {
+  cargar();
+  if (!intervalo) intervalo = setInterval(cargar, 15000);
+}
+
+if (authHeader) {
+  mostrarPanel();
+  iniciar();
+}
+</script>
+<script>
+(() => { const h = document.querySelector('header'); if (!h) return;
+  const b = document.createElement('div'); b.className = 'lc1-barra';
+  b.innerHTML = '<button type="button" id="lc1Salir">Salir</button>';
+  h.appendChild(b);
+  document.getElementById('lc1Salir').onclick = async () => {
+    try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'salir', sesion: localStorage.getItem('lc1_sesion') }) }); } catch (e) {}
+    localStorage.removeItem('lc1_sesion'); sessionStorage.removeItem('lbl_panel_auth'); location.href = '../../app/';
+  };
+})();
+</script>
+</body>
+</html>
