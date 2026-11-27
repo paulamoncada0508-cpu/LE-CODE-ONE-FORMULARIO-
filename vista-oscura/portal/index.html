@@ -146,8 +146,7 @@ const SECS = [
     q: [['clientas', '¿Quiénes te compran más?', 'Edad, para regalo, para ellas mismas…', 0, 1], ['preguntas', 'Las preguntas que más te hacen y cómo las respondes', '', 0, 1], ['tono', 'Nombre y tono de tu asistente', 'Cercano, elegante, divertido…'], ['nunca', 'Lo que tu asistente nunca debe decir o prometer', ''], ['numero_avisos', '¿A qué número te avisamos cada pedido y cada pago?', 'Tu WhatsApp personal o el de tu negocio']] },
   { k: 'metas', t: 'Tus metas', h: 'Tus metas', d: 'A dónde quieres llegar. Con esto armamos tu plan.',
     q: [['meta_ventas', '¿Cuánto te gustaría vender al mes en 3 meses?', 'Ventas o pesos al mes'], ['algo_mas', '¿Algo más que quieras contarnos?', '', 1, 1]],
-    chips: ['prioridades', '¿Qué es lo más importante para ti ahora?', ['Vender más', 'Ordenar mis pedidos', 'Hacer pauta que funcione', 'Tener contenido constante', 'Verme más profesional', 'Tener más tiempo']] },
-  { k: 'llamada', t: 'Agenda tu llamada', h: 'Agenda tu llamada', d: 'Elige el día y la hora. En la llamada (40 min) revisamos tu diagnóstico, armamos tu plan y conectamos tus cuentas.', tipo: 'llamada' }
+    chips: ['prioridades', '¿Qué es lo más importante para ti ahora?', ['Vender más', 'Ordenar mis pedidos', 'Hacer pauta que funcione', 'Tener contenido constante', 'Verme más profesional', 'Tener más tiempo']] }
 ];
 const SUBIDAS = [['logo', 'Tu logo', 'PNG o JPG'], ['brandbook', 'Brandbook o manual de marca', 'PDF, si lo tienes'], ['catalogo', 'Catálogo y lista de precios', 'PDF, Excel o fotos'], ['marca', 'Fotos de tu marca', 'Tu local, tu equipo, tus empaques…']];
 
@@ -195,18 +194,18 @@ function pintar() {
     const cita = C.llamada_en || val('llamada', 'cuando');
     $('app').innerHTML = `<section class="listo">
       <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2E7D52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
-      <h1 class="serif">¡Listo, ${esc(nombre())}! Tu llamada quedó agendada</h1>
+      <h1 class="serif">¡Listo, ${esc(nombre())}! Recibimos todo</h1>
       ${cita ? `<div class="cita">${esc(textoCita(cita))}</div>` : ''}
-      <p>Ya tenemos todo lo de tu negocio. Antes de la llamada preparamos tu diagnóstico, y Paula te escribe por WhatsApp para confirmarte. Después de la llamada aquí se abre tu panel completo.</p></section>${pie}`;
+      <p>Ya tenemos todo lo de tu negocio. Paula te escribe por WhatsApp para agendar tu llamada. En la llamada te explicamos tu plan y, después, aquí se abre tu panel completo.</p></section>${pie}`;
     return;
   }
   if (sec < 0) {
     $('app').innerHTML = `<section class="bienvenida">
       <div class="kicker">Bienvenida a LE CODE ONE</div>
       <h1 class="serif">Hola ${esc(nombre())}, vamos a hacer crecer tu marca</h1>
-      <p>Cuéntanos de tu negocio en pasos cortos. Se guarda solo y puedes seguir cuando quieras con este mismo link. Al final agendas tu llamada con Paula.</p>
+      <p>Cuéntanos de tu negocio en pasos cortos. Se guarda solo y puedes seguir cuando quieras con este mismo link. Al final, Paula te escribe para agendar tu llamada.</p>
       <button type="button" class="gran" id="empezar"><small>${pct() > 0 ? 'SIGUE DONDE IBAS' : 'EMPIEZA AQUÍ'}</small><b>SOCIA IA · CODE ONE</b></button>
-      <div class="mini-pasos"><span>Tu negocio</span><span>Tu marca</span><span>Tus redes</span><span>Tu inventario</span><span>Tus metas</span><span>Tu llamada</span></div>
+      <div class="mini-pasos"><span>Tu negocio</span><span>Tu marca</span><span>Tus redes</span><span>Tu inventario</span><span>Tus metas</span></div>
       <div style="font-size:13px;color:var(--gris)">Toma unos 20 minutos · Ten a la mano tu logo y las fotos de tus productos</div></section>${pie}`;
     $('empezar').onclick = () => { const i = SECS.findIndex((s, k) => !llena(k)); sec = i < 0 ? 0 : i; pintar(); };
     return;
@@ -273,13 +272,13 @@ function pintarSeccion() {
   }
   const ultima = sec === SECS.length - 1;
   if (ultima && confirmando) {
-    const faltan = SECS.slice(0, -1).map((x, i) => llena(i) ? null : x.t).filter(Boolean);
-    h += `<div class="confirmar"><b>¿Confirmamos tu llamada?</b>
-      ${faltan.length ? `<div class="aviso">Te faltan: <b>${faltan.join(', ')}</b>. Puedes confirmar así y lo completamos en la llamada.</div>` : '<div>¡Está todo completo! 💛</div>'}
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn s" id="noEnviar">Seguir editando</button><button type="button" class="btn p" id="siEnviar">Sí, confirmar mi llamada</button></div></div>`;
+    const faltan = SECS.map((x, i) => llena(i) ? null : x.t).filter(Boolean);
+    h += `<div class="confirmar"><b>¿Enviamos tu información?</b>
+      ${faltan.length ? `<div class="aviso">Te faltan: <b>${faltan.join(', ')}</b>. Puedes enviarla así y lo completamos en la llamada.</div>` : '<div>¡Está todo completo! 💛</div>'}
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn s" id="noEnviar">Seguir editando</button><button type="button" class="btn p" id="siEnviar">Sí, enviar mi información</button></div></div>`;
   }
   h += `<div class="pie"><span class="estado" id="estado" role="status">Se guarda solo · Puedes seguir cuando quieras</span>
-    <div style="display:flex;gap:10px"><button type="button" class="btn s" id="atras">Atrás</button><button type="button" class="btn p" id="sig">${ultima ? 'Confirmar mi llamada' : 'Guardar y seguir'}</button></div></div>`;
+    <div style="display:flex;gap:10px"><button type="button" class="btn s" id="atras">Atrás</button><button type="button" class="btn p" id="sig">${ultima ? 'Enviar mi información' : 'Guardar y seguir'}</button></div></div>`;
   $('art').innerHTML = h;
 
   $('art').querySelectorAll('[data-s][data-k]').forEach(x => x.oninput = () => { F[x.dataset.s] = F[x.dataset.s] || {}; F[x.dataset.s][x.dataset.k] = x.value; guardarLuego(); });
@@ -293,7 +292,7 @@ function pintarSeccion() {
   $('atras').onclick = () => { guardarYa(); confirmando = false; sec = sec - 1; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('sig').onclick = () => {
     guardarYa();
-    if (ultima) { if (!val('llamada', 'cuando')) { estado('Elige el día y la hora de tu llamada 💛'); return; } confirmando = true; pintarSeccion(); pintarAvance(); $('siEnviar').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (ultima) { confirmando = true; pintarSeccion(); pintarAvance(); $('siEnviar').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     sec++; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   if (ultima && confirmando) { $('noEnviar').onclick = () => { confirmando = false; pintarSeccion(); }; $('siEnviar').onclick = enviar; }
@@ -349,13 +348,13 @@ async function subir(files, cat) {
 }
 
 async function enviar() {
-  const b = $('siEnviar'); b.disabled = true; b.textContent = 'Confirmando…';
+  const b = $('siEnviar'); b.disabled = true; b.textContent = 'Enviando…';
   try {
     clearTimeout(guardando); cambio = false;
     const r = await api('enviar', { ficha: F });
     if (!r.ok) { if (r.error === 'llamada') { confirmando = false; F.llamada = {}; pintarSeccion(); estado('Esa hora ya pasó. Elige otra 💛'); return; } throw new Error(r.error); }
     C = r.cliente; C.enviada = true; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch (e) { b.disabled = false; b.textContent = 'Sí, confirmar mi llamada'; estado('No pude confirmar. Revisa tu internet e intenta de nuevo.'); }
+  } catch (e) { b.disabled = false; b.textContent = 'Sí, enviar mi información'; estado('No pude enviarla. Revisa tu internet e intenta de nuevo.'); }
 }
 
 (async () => {
