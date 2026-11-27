@@ -222,6 +222,17 @@ function saludo() { const h = new Date().getHours(); return (h < 12 ? 'Buenos d�
 function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
+let etapa = 0;
+const DESC = ['Están llenando su información', 'Hay que agendar o hacer la llamada', 'Leen y aceptan el acuerdo', 'Estamos armando su asistente', 'Lo están probando', 'Ya están vendiendo'];
+function cliHTML(c) { const a = avanceFicha(c); return `<button type="button" class="cli" data-id="${c.id}"><span class="n">${esc(c.negocio)}</span><span class="c">${esc(c.contacto || '')}</span>
+  ${c.paso === 1 ? `<span class="barra"><i style="width:${a}%"></i></span><span class="c">Ingreso al ${a}% · visita ${fecha(c.ultima_visita)}</span>` : ''}
+  ${c.paso === 2 && c.llamada_en ? `<span><span class="chip v">📞 ${cita(c.llamada_en)}</span></span>` : ''}
+  ${c.paso === 2 && !c.llamada_en && c.enviada_en ? `<span><span class="chip v">✓ Ingreso completo · agenda su llamada</span></span>` : ''}</button>`; }
+function etapaHTML(cs) { const l = cs.filter(c => c.paso === etapa);
+  return `<section class="etapa-det"><button type="button" class="btn s mini" id="volverEtapa">← Todas las etapas</button>
+    <div class="lbl" style="margin-top:18px">// etapa 0${etapa}</div><h2 class="gigante" style="font-size:clamp(44px,7vw,104px)">${PASOS[etapa - 1]}</h2>
+    <p style="color:var(--suave);font-size:18px;margin:6px 0 22px">${DESC[etapa - 1]} · ${l.length} ${l.length === 1 ? 'clienta' : 'clientas'}</p>
+    ${l.length ? `<div class="clis">${l.map(cliHTML).join('')}</div>` : '<div class="card" style="color:var(--suave)">No hay clientas en esta etapa todavía.</div>'}</section>`; }
 function pintar() {
   if (abierta) return pintarDetalle();
   const cs = D.clientes || [];
@@ -233,16 +244,11 @@ function pintar() {
       <div class="acciones"><button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     </section>
     <div id="form"></div>
-    <div class="kpis-g">
-      ${[['Clientes', cs.length, 'en tu CRM'], ['Llenando el ingreso', cs.filter(c => c.paso === 1).length, 'todavía no confirman'], ['Llamadas agendadas', cs.filter(c => c.paso === 2).length, 'para explicarles el plan'], ['Ya vendiendo', cs.filter(c => c.paso === 6).length, 'con su asistente activo']]
-        .map(([t, n, p], k) => `<div class="kg"><div class="lbl">${t}</div><div class="cifra" aria-label="${n}">${contador(n, k)}</div><div class="pie">${p}</div></div>`).join('')}
-    </div>
-    <div class="marquesina" aria-hidden="true"><div>${Array(2).fill('<span>Ingreso</span><b>✦</b><span>Llamada</span><b>✦</b><span>Acuerdo</span><b>✦</b><span>Montaje</span><b>✦</b><span>Prueba</span><b>✦</b><span>Mi negocio</span><b>✦</b>').join('')}</div></div>
-    <div class="embudo">${PASOS.map((p, k) => { const l = cs.filter(c => c.paso === k + 1); return `<div class="col cortina" style="transition-delay:${k * 90}ms"><h3><span>${k + 1} · ${p}</span><span>${l.length}</span></h3>
-      ${l.map(c => { const a = avanceFicha(c); return `<button type="button" class="cli" data-id="${c.id}"><span class="n">${esc(c.negocio)}</span><span class="c">${esc(c.contacto || '')}</span>
-        ${c.paso === 1 ? `<span class="barra"><i style="width:${a}%"></i></span><span class="c">Ingreso al ${a}% · visita ${fecha(c.ultima_visita)}</span>` : ''}
-        ${c.paso === 2 && c.llamada_en ? `<span><span class="chip v">📞 ${cita(c.llamada_en)}</span></span>` : ''}</button>`; }).join('')}</div>`; }).join('')}</div>`;
+    ${etapa ? etapaHTML(cs) : `<div class="etapas">${PASOS.map((p, k) => { const n = cs.filter(c => c.paso === k + 1).length;
+      return `<button type="button" class="etapa cortina" style="transition-delay:${k * 80}ms" data-etapa="${k + 1}"><span class="en">0${k + 1}</span><span class="et">${p}</span><span class="ec">${n} ${n === 1 ? 'clienta' : 'clientas'}</span><span class="ea" aria-hidden="true">→</span></button>`; }).join('')}</div>`}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
+  document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
   document.querySelectorAll('.cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
@@ -334,7 +340,7 @@ function pintarDetalle() {
   const f = c.ficha || {}, link = PORTAL + c.token;
   const cat = (f.catalogo || []).filter(x => Object.values(x).some(v => String(v || '').trim()));
   $('app').innerHTML = `<div class="det">
-    <div><button type="button" class="btn s mini" id="volver">← Todas las clientes</button></div>
+    <div><button type="button" class="btn s mini" id="volver">← Volver</button></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
       <div><div class="lbl">${esc(rub(c).nombre)} · paso ${c.paso} de 6 · ${PASOS[c.paso - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a paso</span><select id="paso">${PASOS.map((p, k) => `<option value="${k + 1}" ${c.paso === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
