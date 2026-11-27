@@ -144,7 +144,7 @@ const SECS = [
     q: [['g', 'Pagos'], ['pagos', 'Medios de pago', 'Nequi, Bancolombia u otro, con el número y a nombre de quién'], ['promos', 'Promos o combos vigentes', 'Si no tienes, escribe "no"'], ['contraentrega', '¿Haces contra entrega? ¿Dónde?', ''],
         ['g', 'Envíos'], ['medellin', 'En tu ciudad: costo, zonas y tiempo', ''], ['fuera', 'A otras ciudades: transportadora, costo y tiempo', ''], ['cuando_paga', '¿Se paga antes o al recibir?', ''],
         ['g', 'Cambios'], ['casos', '¿En qué casos haces cambio?', 'Producto dañado, roto en el envío…'], ['dias', '¿Cuántos días tiene la clienta para avisar?', '']] },
-  { k: 'asistente', t: 'Tus clientas y tu asistente', h: 'Tus clientas y tu asistente', d: 'A quién le vendes y cómo quieres que suene tu asistente. El número de tu asistente lo ponemos nosotros.',
+  { k: 'asistente', chatsSube: true, t: 'Tus clientas y tu asistente', h: 'Tus clientas y tu asistente', d: 'A quién le vendes y cómo quieres que suene tu asistente. El número de tu asistente lo ponemos nosotros.',
     q: [['clientas', '¿Quiénes te compran más?', 'Edad, para regalo, para ellas mismas…', 0, 1], ['preguntas', 'Las preguntas que más te hacen y cómo las respondes', '', 0, 1], ['tono', 'Nombre y tono de tu asistente', 'Cercano, elegante, divertido…'], ['nunca', 'Lo que tu asistente nunca debe decir o prometer', ''], ['numero_avisos', '¿A qué número te avisamos cada pedido y cada pago?', 'Tu WhatsApp personal o el de tu negocio']] },
   { k: 'metas', t: 'Tus metas', h: 'Tus metas', d: 'A dónde quieres llegar. Con esto armamos tu plan.',
     q: [['meta_ventas', '¿Cuánto te gustaría vender al mes en 3 meses?', 'Ventas o pesos al mes'], ['algo_mas', '¿Algo más que quieras contarnos?', '', 1, 1]],
@@ -242,7 +242,7 @@ function opciones(s, k, titulo, ops) {
 }
 function zona(cat, titulo, ayuda, multiple) {
   return `<div><label class="subir"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D4537E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-    <b>${titulo}</b><span>${ayuda}</span><input type="file" data-cat="${cat}" ${multiple ? 'multiple' : ''} accept="image/*,.pdf,.xlsx,.xls,.docx,.csv" aria-label="${titulo}"></label>
+    <b>${titulo}</b><span>${ayuda}</span><input type="file" data-cat="${cat}" ${multiple ? 'multiple' : ''} accept="${cat === 'chats' ? '.txt,.zip' : 'image/*,.pdf,.xlsx,.xls,.docx,.csv'}" aria-label="${titulo}"></label>
     <div class="archivos" id="a-${cat}"></div></div>`;
 }
 
@@ -274,6 +274,11 @@ function pintarSeccion() {
       ${elegido ? `<div class="elegida">Elegiste: ${esc(textoCita(elegido))}</div>` : ''}`;
   } else {
     h += `<div class="grid2">${s.q.map(q => campo(s.k, q)).join('')}${s.chips ? chips(s.k, s.chips) : ''}</div>`;
+    if (s.chatsSube) h += `<div class="campo"><span class="t">Sube 5 a 10 chats reales con tus clientas <span class="e">(opcional, pero ayuda muchísimo)</span></span>
+      <span class="e">En WhatsApp abre el chat → ⋮ → Más → Exportar chat → Sin archivos. Mezcla clientas que compraron y que no. Antes de usarlos tapamos los nombres y números de tus clientas.</span></div>
+      ${zona('chats', 'Sube tus chats', 'Archivos .txt o .zip que salen de WhatsApp', true)}
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer"><input type="checkbox" id="autoriza" style="width:20px;height:20px;margin-top:2px;flex:none" ${val('asistente', 'autoriza_chats') === 'si' ? 'checked' : ''}>
+        <span>Autorizo a LE CODE ONE a usar estos chats solo para entrenar mi asistente.</span></label>`;
   }
   const ultima = sec === SECS.length - 1;
   if (ultima && confirmando) {
@@ -290,6 +295,7 @@ function pintarSeccion() {
   $('art').querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => { const g = F[b.dataset.s] = F[b.dataset.s] || {}; const l = g[b.dataset.c] = g[b.dataset.c] || []; const i = l.indexOf(b.dataset.o); if (i < 0) l.push(b.dataset.o); else l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); guardarLuego(); });
   $('art').querySelectorAll('.chip[data-uno]').forEach(b => b.onclick = () => { const g = F[b.dataset.s] = F[b.dataset.s] || {}; g[b.dataset.uno] = b.dataset.o; $('art').querySelectorAll(`.chip[data-uno="${b.dataset.uno}"]`).forEach(o => o.setAttribute('aria-pressed', o === b)); guardarLuego(); pintarAvance(); });
   $('art').querySelectorAll('input[type=file]').forEach(x => x.onchange = e => subir([...e.target.files], x.dataset.cat));
+  if ($('autoriza')) $('autoriza').onchange = e => { F.asistente = F.asistente || {}; F.asistente.autoriza_chats = e.target.checked ? 'si' : ''; guardarLuego(); };
   $('art').querySelectorAll('.dia').forEach(b => b.onclick = () => { F.llamada = F.llamada || {}; F.llamada.dia = b.dataset.dia; if (!String(F.llamada.cuando || '').startsWith(b.dataset.dia)) F.llamada.cuando = ''; guardarLuego(); pintarSeccion(); });
   $('art').querySelectorAll('.hora').forEach(b => b.onclick = () => { F.llamada = F.llamada || {}; F.llamada.cuando = b.dataset.iso; F.llamada.dia = b.dataset.iso.slice(0, 10); guardarLuego(); pintarSeccion(); pintarAvance(); });
   if (s.tipo === 'catalogo') { pintarFilas(); $('mas').onclick = () => { F.catalogo.push({}); pintarFilas(); }; }
@@ -314,7 +320,7 @@ function pintarArchivos() {
   const g = $('fotos');
   if (g) g.innerHTML = arch('productos').map(f => `<div class="foto"><img src="${esc(f.url)}" alt="${esc(f.nombre || 'Foto')}" loading="lazy"><button type="button" data-u="${esc(f.url)}" aria-label="Quitar foto">×</button></div>`).join('')
     + Array.from({ length: subiendo.productos || 0 }, () => '<div class="foto cargando">Subiendo…</div>').join('');
-  SUBIDAS.forEach(([cat]) => { const el = $('a-' + cat); if (!el) return;
+  SUBIDAS.concat([['chats']]).forEach(([cat]) => { const el = $('a-' + cat); if (!el) return;
     el.innerHTML = arch(cat).map(f => `<div class="arch">${/^(jpg|png|webp)$/.test(f.tipo || 'jpg') ? `<img src="${esc(f.url)}" alt="">` : `<div class="ic">${esc(f.tipo)}</div>`}<span>${esc(f.nombre)}</span><button type="button" data-u="${esc(f.url)}" aria-label="Quitar ${esc(f.nombre)}">×</button></div>`).join('')
       + (subiendo[cat] ? `<div class="arch"><span>Subiendo ${subiendo[cat]}…</span></div>` : ''); });
   document.querySelectorAll('button[data-u]').forEach(b => b.onclick = async () => {
@@ -342,7 +348,8 @@ async function subir(files, cat) {
     try {
       let b64;
       if (f.type.startsWith('image/') && f.type !== 'image/svg+xml') b64 = await comprimir(f);
-      else { if (f.size > 10 * 1024 * 1024) { grandes++; throw new Error('grande'); } b64 = await leer(f); }
+      else { if (f.size > 10 * 1024 * 1024) { grandes++; throw new Error('grande'); } b64 = await leer(f);
+        if (/\.txt$/i.test(f.name)) b64 = b64.replace(/^data:[^;]*;/, 'data:text/plain;'); else if (/\.zip$/i.test(f.name)) b64 = b64.replace(/^data:[^;]*;/, 'data:application/zip;'); }
       const r = await api('foto', { nombre: f.name, cat, b64 });
       if (r.ok) C.fotos = r.cliente.fotos; else fallas++;
     } catch (e) { fallas++; }
