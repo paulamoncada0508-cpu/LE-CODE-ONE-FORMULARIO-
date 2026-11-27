@@ -55,6 +55,47 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .fotos a{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--linea)}.fotos img{width:100%;height:100%;object-fit:cover}
 .link{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.link code{background:#FAF6F7;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:12px;word-break:break-all;flex:1 1 300px}
 .ok{color:var(--verde);font-size:13px;font-weight:600}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{all:unset;cursor:pointer;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid var(--linea-2);background:#fff;color:var(--vino)}
+.tab[aria-selected=true]{background:var(--vino);color:#fff;border-color:var(--vino)}
+.inf{display:flex;flex-direction:column;gap:16px}
+.inf h3{margin:0 0 10px;font-size:16px;color:var(--vino)}
+.resumen{font-family:Fraunces,serif;font-size:21px;line-height:1.45;color:var(--texto)}
+.sema{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.luz{border-radius:14px;padding:14px;border:1.5px solid var(--linea)}
+.luz b{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.luz i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.luz p{margin:0;font-size:13px;color:var(--suave);line-height:1.45}
+.luz.verde{background:#EAF6EF;border-color:#B9E0C8}.luz.verde i{background:#2E7D52}
+.luz.amarillo{background:#FFF8E8;border-color:#F3E2B5}.luz.amarillo i{background:#C9A14A}
+.luz.rojo{background:#FDECEB;border-color:#F3C2BF}.luz.rojo i{background:#C8413B}
+.dolor{background:#FFF8E8;border:1px solid #F3E2B5;border-left:5px solid #C9A14A}
+.dolor .grande{font-size:17px;font-weight:600;line-height:1.5}
+.dolor .cuesta{margin-top:8px;font-size:15px;color:#8A5A00;font-weight:600}
+.dolor ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--suave);line-height:1.6}
+.ruta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.ruta .col2{display:flex;flex-direction:column;gap:6px}
+.ruta .bar{background:var(--rosa);border-radius:10px 10px 4px 4px;min-height:8px}
+.ruta .bar.hoy{background:#C9B3BC}
+.ruta .n{font-family:Fraunces,serif;font-size:22px;color:var(--vino)}
+.ruta .e{font-size:12px;font-weight:600;color:var(--vino);text-transform:uppercase;letter-spacing:.5px}
+.ruta .q{font-size:12px;color:var(--suave);line-height:1.4}
+.linea{display:flex;flex-direction:column;gap:0}
+.paso2{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--linea)}
+.paso2:first-child{border-top:0}
+.paso2 .c{flex:none;width:96px;font-size:13px;font-weight:700;color:var(--rosa)}
+.paso2 .t{font-size:14px;line-height:1.5}
+.guia{display:flex;flex-direction:column;gap:12px}
+.mom{border:1px solid var(--linea);border-radius:14px;padding:14px 16px}
+.mom .h{font-weight:700;color:var(--vino);font-size:14px;margin-bottom:6px}
+.mom .t{font-size:14px;line-height:1.6}
+.mom .f{margin-top:8px;font-size:14px;font-style:italic;color:var(--vino);background:var(--rosa-cl);border-radius:10px;padding:8px 12px}
+.obj{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.obj div{border-radius:14px;padding:14px;background:#FAF6F7;border:1px solid var(--linea);font-size:14px;line-height:1.5}
+.cierre{background:var(--vino);color:#fff;border-radius:18px;padding:20px}
+.cierre .lbl{color:#F3C2D0}.cierre .fr{font-family:Fraunces,serif;font-size:22px;line-height:1.4;margin-top:6px}
+.cierre .ev{margin-top:12px;font-size:13px;opacity:.9}
 </style>
 </head>
 <body>
@@ -150,6 +191,28 @@ function pintar() {
   };
 }
 
+
+const pesos = n => '$' + Number(n || 0).toLocaleString('es-CO');
+function informeHTML(I) {
+  if (!I) return `<div class="card"><h3 style="margin:0 0 6px;color:var(--vino)">Todavía no hay informe</h3><p style="margin:0;color:var(--suave)">Se arma solo cuando la clienta confirma su llamada.</p></div>`;
+  const max = Math.max(...(I.ruta || []).map(r => r.ventas || 0), 1);
+  return `<div class="inf">
+    <div class="card"><div class="lbl" style="margin-bottom:8px">En una frase</div><div class="resumen">${esc(I.resumen)}</div></div>
+    <div class="card"><h3>Cómo está su negocio</h3><div class="sema">${(I.semaforo || []).map(x => `<div class="luz ${esc(x.estado)}"><b><i></i>${esc(x.area)}</b><p>${esc(x.nota)}</p></div>`).join('')}</div></div>
+    <div class="card dolor"><div class="lbl" style="color:#8A5A00;margin-bottom:6px">Su dolor</div><div class="grande">${esc(I.dolor && I.dolor.principal)}</div>
+      <div class="cuesta">💸 ${esc(I.dolor && I.dolor.cuesta)}</div>
+      ${(I.dolor && I.dolor.preguntas || []).length ? `<div style="margin-top:12px;font-size:13px;font-weight:700;color:var(--vino)">Pregúntale esto para que ella misma lo diga:</div><ul>${I.dolor.preguntas.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}</div>
+    <div class="card"><h3>A dónde puede llegar</h3><div class="ruta">${(I.ruta || []).map((r, k) => `<div class="col2"><div class="n">${r.ventas} ventas</div><div style="font-size:13px;color:var(--suave)">${pesos(r.ingreso)}/mes</div>
+        <div class="bar ${k === 0 ? 'hoy' : ''}" style="height:${Math.round(20 + 120 * r.ventas / max)}px"></div><div class="e">${esc(r.etapa)}</div><div class="q">${esc(r.que)}</div></div>`).join('')}</div>
+      ${I.ruta_nota ? `<p style="margin:12px 0 0;font-size:12px;color:var(--gris)">${esc(I.ruta_nota)}</p>` : ''}</div>
+    <div class="card"><h3>Qué haremos nosotras</h3><div class="linea">${(I.que_haremos || []).map(x => `<div class="paso2"><div class="c">${esc(x.cuando)}</div><div class="t">${esc(x.que)}</div></div>`).join('')}</div>
+      ${I.modelo ? `<p style="margin:12px 0 0;font-size:14px;background:var(--rosa-cl);border-radius:12px;padding:12px 14px"><b>Modelo:</b> ${esc(I.modelo)}</p>` : ''}</div>
+    <div class="card"><h3>Cómo llevar la llamada</h3><div class="guia">${(I.guia || []).map(m => `<div class="mom"><div class="h">${esc(m.momento)}</div><div class="t">${esc(m.texto)}</div>${m.frase ? `<div class="f">“${esc(m.frase)}”</div>` : ''}</div>`).join('')}</div></div>
+    <div class="card"><h3>Si te dice…</h3><div class="obj">${(I.objeciones || []).map(o => `<div><b>“${esc(o.objecion)}”</b><br>${esc(o.respuesta)}</div>`).join('')}</div></div>
+    <div class="cierre"><div class="lbl">Para cerrar</div><div class="fr">“${esc(I.cierre)}”</div>${I.evitar ? `<div class="ev">⚠️ Evita: ${esc(I.evitar)}</div>` : ''}</div>
+  </div>`;
+}
+let vistaDet = 'informe';
 function pintarDetalle() {
   const c = (D.clientes || []).find(x => x.id === abierta); if (!c) { abierta = null; return pintar(); }
   const f = c.ficha || {}, link = PORTAL + c.token;
@@ -165,6 +228,8 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Llamada agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
+    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe para la llamada</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
+    ${vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
@@ -175,9 +240,11 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:10px">Archivos (${(c.fotos || []).length})</div>
       ${CATS.map(([k, t]) => { const l = (c.fotos || []).filter(x => (x.cat || 'productos') === k); return `<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:600;margin-bottom:6px">${t} (${l.length})</div>${l.length ? `<div class="fotos">${l.map(x => /^(jpg|png|webp)$/.test(x.tipo || 'jpg') ? `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="${esc(x.nombre)}" loading="lazy"></a>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:8px;text-align:center;font-size:12px;color:var(--vino);background:var(--rosa-cl);text-decoration:none"><b style="text-transform:uppercase">${esc(x.tipo)}</b><span style="word-break:break-all">${esc(x.nombre)}</span></a>`).join('')}</div>` : '<span class="vacio" style="font-size:13px">No subió</span>'}</div>`; }).join('')}</div>
     <div class="secs">${secsDe(c).map(s => `<div class="card sec"><h4>${s[1]}</h4>${s[2].map(q => { const v = mostrar((f[s[0]] || {})[q[0]]); return `<p class="qa"><span class="q">${q[1]}</span><br><span class="r ${v ? '' : 'vacio'}">${v ? enlazar(v) : 'Sin responder'}</span></p>`; }).join('')}</div>`).join('')}</div>
+    </div>`}
     <div class="card"><label class="campo"><span>Tus notas sobre esta clienta (ella no las ve)</span><textarea id="notas" rows="3">${esc(c.notas_paula)}</textarea></label>
       <div style="margin-top:10px"><button type="button" class="btn p mini" id="gnotas">Guardar notas</button></div></div></div>`;
   $('volver').onclick = () => { abierta = null; msg = ''; pintar(); };
+  document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = b.dataset.v; msg = ''; pintar(); });
   $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg = 'Link copiado ✓'; } catch (e) { msg = 'Copia el link a mano'; } pintar(); };
   $('rubro').onchange = async e => { await accion({ accion: 'rubro', id: c.id, rubro: e.target.value }, 'Listo: su ficha ahora pide lo de ' + RUBROS[e.target.value].nombre); };
   $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
