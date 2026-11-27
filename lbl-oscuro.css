@@ -1,0 +1,38 @@
+/* Panel de conversaciones de Le Belle dentro de LE CODE ONE: mismo panel y mismas funciones, con el estilo oscuro (27-nov).
+   Solo cambia colores y letra; el panel original vive en le-belle-lashes-site (ventana Le Belle). */
+:root{--n0:#0E090B;--n1:#161013;--n2:#1D1419;--n3:#2A1D23;--ln:#2C1E24;--ln2:#3A2830;--tx:#F4EAEE;--sv:#C7B1BA;--gr:#9E8791;--rs:#E0628F;--vn:#7A3B52;--rc:#E7A3BC}
+html,body{background:var(--n0)!important;color:var(--tx)!important;font-family:Inter,sans-serif!important}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(500px 400px at 80% 10%,rgba(224,98,143,.10),transparent 70%),radial-gradient(600px 450px at 10% 80%,rgba(122,59,82,.16),transparent 70%)}
+body > *{position:relative;z-index:1}
+header{background:rgba(14,9,11,.85)!important;border-bottom:1px solid var(--ln);color:var(--tx)!important;font-family:'Inter Tight',Inter,sans-serif!important;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+header::before{content:"LC1";width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7A3B52,#E0628F);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+#lista,#cabecera-chat,#pie-chat,#pestanas,#buscador-caja{background:var(--n1)!important;border-color:var(--ln)!important}
+#lista{border-right:1px solid var(--ln)!important}
+.contacto{border-bottom-color:var(--ln)!important;transition:background .2s}
+.contacto:hover,.contacto.activo{background:#2A1820!important}
+.contacto .telefono,.contacto .preview,#cabecera-telefono,.hora,.tarjeta-telefono,.tarjeta-preview,.tarjeta-marca,.columna-total,.nota-fecha,.sin-datos,#ficha-estado,#embudo-aviso{color:var(--gr)!important}
+input,textarea,select,#buscador,#texto{background:var(--n2)!important;border:1px solid var(--ln2)!important;color:var(--tx)!important}
+input::placeholder,textarea::placeholder{color:#6E5A63!important}
+#hilo{background:transparent!important}
+.entrante{background:var(--n2)!important;border-color:var(--ln2)!important;color:var(--tx)!important}
+.saliente{background:linear-gradient(135deg,#7A3B52,#C2507A)!important;color:#fff!important}
+#enviar,.form-ficha button,#ficha-btn[aria-expanded="true"]{background:linear-gradient(135deg,#7A3B52,#E0628F)!important;color:#fff!important;border:0!important}
+#ficha-btn,.tarjeta-accion,.tarjeta-mover,.chip{background:var(--n2)!important;color:var(--rc)!important;border-color:var(--ln2)!important}
+#bot{background:var(--n2)!important;color:#6FCF97!important;border-color:#1F4A33!important}
+#bot.pausado{background:#2A2112!important;color:#E9C77B!important;border-color:#4A3A1C!important}
+#ficha,.nota{background:var(--n1)!important;border-color:var(--ln)!important;color:var(--tx)!important}
+.pestana{color:var(--gr)!important}
+.pestana[aria-selected="true"]{color:var(--rc)!important;border-color:var(--rs)!important}
+.columna{background:#120C0F!important;border:1px solid var(--ln)}
+.columna-nombre{color:var(--tx)!important;font-family:'Inter Tight',Inter,sans-serif}
+.tarjeta{background:var(--n1)!important;border:1px solid var(--ln)!important;color:var(--tx)!important;transition:transform .2s,box-shadow .2s}
+.tarjeta:hover{transform:translateY(-2px);box-shadow:0 18px 40px -22px rgba(224,98,143,.5)}
+.tarjeta-accion:hover{background:#2A1820!important}
+#vacio{color:var(--gr)!important}
+#embudo-aviso.error{background:#2B1414!important;color:#FF8A8A!important}
+.contacto .nota-especial,.contacto .nota-pausa,.tarjeta .nota-pausa{color:#E9C77B!important}
+#volver{color:var(--rc)!important}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#3A2830;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.lc1-barra{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:13px;font-weight:500}
+.lc1-barra a,.lc1-barra button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid var(--ln2);color:var(--rc)}
+.lc1-barra a:hover,.lc1-barra button:hover{background:#2A1820}
