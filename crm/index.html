@@ -96,6 +96,31 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .cierre{background:var(--vino);color:#fff;border-radius:18px;padding:20px}
 .cierre .lbl{color:#F3C2D0}.cierre .fr{font-family:Fraunces,serif;font-size:22px;line-height:1.4;margin-top:6px}
 .cierre .ev{margin-top:12px;font-size:13px;opacity:.9}
+
+.sp-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{display:flex;flex-direction:column;gap:16px}
+.blq{background:#fff;border:1px solid var(--linea);border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.blq.solo{grid-template-columns:1fr}
+.blq .num{font-size:12px;font-weight:700;color:var(--rosa);text-transform:uppercase;letter-spacing:1px}
+.blq h3{margin:4px 0 12px;font-family:Fraunces,serif;font-size:24px;color:var(--texto)}
+.dice{font-size:17px;line-height:1.7;color:var(--texto)}
+.nota{margin-top:12px;font-size:13px;color:#8A5A00;background:#FFF8E8;border-radius:10px;padding:8px 12px}
+.compartir .dice,.compartir .nota{display:none}
+.compartir .blq{grid-template-columns:1fr}
+.g-perd{display:flex;align-items:flex-end;gap:28px;height:220px;padding:0 10px}
+.g-perd .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.g-perd .b{width:100%;max-width:150px;border-radius:12px 12px 4px 4px}
+.g-perd .v{font-family:Fraunces,serif;font-size:22px;color:var(--vino)}
+.g-perd .l{font-size:13px;color:var(--suave);text-align:center}
+.g-gap{margin-top:14px;text-align:center;font-weight:700;color:#C8413B;font-size:16px}
+.g-plan{display:flex;flex-direction:column;gap:10px}
+.g-plan div{display:flex;gap:12px;align-items:center}
+.g-plan b{flex:none;width:92px;text-align:center;font-size:12px;background:var(--vino);color:#fff;border-radius:999px;padding:6px 0}
+.g-plan span{font-size:14px;line-height:1.4}
+.g-mod{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g-mod div{border-radius:16px;padding:16px;font-size:14px;line-height:1.7}
+.g-mod h4{margin:0 0 6px;font-size:14px}
+@media (max-width:820px){.blq{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -212,9 +237,45 @@ function informeHTML(I) {
     <div class="cierre"><div class="lbl">Para cerrar</div><div class="fr">“${esc(I.cierre)}”</div>${I.evitar ? `<div class="ev">⚠️ Evita: ${esc(I.evitar)}</div>` : ''}</div>
   </div>`;
 }
-let vistaDet = 'informe';
+
+function grafica(tipo, I, c) {
+  if (tipo === 'semaforo') return `<div class="sema">${(I.semaforo || []).map(x => `<div class="luz ${esc(x.estado)}"><b><i></i>${esc(x.area)}</b><p>${esc(x.nota)}</p></div>`).join('')}</div>`;
+  if (tipo === 'perdida' && I.perdida) { const P = I.perdida, mx = Math.max(P.hoy_ventas, P.posible_ventas);
+    return `<div class="g-perd"><div class="c"><div class="v">${P.hoy_ventas}</div><div class="b" style="height:${Math.round(170 * P.hoy_ventas / mx)}px;background:#C9B3BC"></div><div class="l">Lo que vendes hoy</div></div>
+      <div class="c"><div class="v">${P.posible_ventas}</div><div class="b" style="height:170px;background:linear-gradient(#F3C2BF ${Math.round(100 * (1 - P.hoy_ventas / P.posible_ventas))}%,#D4537E 0)"></div><div class="l">Lo que podrías vender en ${esc(P.mes)}</div></div></div>
+      <div class="g-gap">${P.posible_ventas - P.hoy_ventas} ventas · ${pesos(P.valor)} que se quedan en la mesa</div>`; }
+  if (tipo === 'ruta' && (I.ruta || []).length) { const R = I.ruta, meta = I.meta_ventas || 0, mx = Math.max(meta, ...R.map(r => r.ventas)) * 1.15, W = 520, H = 230, x = k => 50 + k * (W - 90) / (R.length - 1), y = v => H - 40 - (H - 70) * v / mx;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:620px;max-height:300px;display:block;margin:0 auto" role="img" aria-label="Ruta de ventas: ${R.map(r => r.etapa + ' ' + r.ventas).join(', ')}">
+      ${meta ? `<line x1="40" x2="${W - 20}" y1="${y(meta)}" y2="${y(meta)}" stroke="#C9A14A" stroke-width="2" stroke-dasharray="6 6"/><text x="44" y="${y(meta) - 8}" text-anchor="start" font-size="13" fill="#8A5A00" font-family="Inter">Tu meta: ${meta} ventas</text>` : ''}
+      <polyline points="${R.map((r, k) => x(k) + ',' + y(r.ventas)).join(' ')}" fill="none" stroke="#D4537E" stroke-width="4" stroke-linejoin="round"/>
+      ${R.map((r, k) => `<circle cx="${x(k)}" cy="${y(r.ventas)}" r="7" fill="${k ? '#D4537E' : '#9C8590'}"/><text x="${x(k)}" y="${y(r.ventas) - 16}" text-anchor="middle" font-size="16" font-weight="700" fill="#7A3B52" font-family="Inter">${r.ventas}</text>
+        <text x="${x(k)}" y="${H - 14}" text-anchor="middle" font-size="12" fill="#6B5560" font-family="Inter">${esc(String(r.etapa).split(' · ')[0])}</text>`).join('')}
+    </svg><div style="text-align:center;font-size:13px;color:var(--suave)">Ventas al mes · de ${pesos(R[0].ingreso)} a ${pesos(R[R.length - 1].ingreso)} al mes</div>`; }
+  if (tipo === 'plan') return `<div class="g-plan">${(I.que_haremos || []).map(q => `<div><b>${esc(q.cuando)}</b><span>${esc(q.que)}</span></div>`).join('')}</div>`;
+  if (tipo === 'modelo') return `<div class="g-mod"><div style="background:var(--rosa-cl)"><h4>Tú pones</h4>Tu producto<br>Tu aprobación<br>La pauta, cuando arranque</div><div style="background:var(--vino);color:#fff"><h4>Nosotras ponemos</h4>Tu asistente 24/7<br>Bases y contenido<br>Campañas y reportes</div></div>
+    <div style="margin-top:12px;text-align:center;font-weight:700;color:var(--vino)">Sin pago de entrada · Ganamos cuando tú vendes</div>`;
+  return '';
+}
+let compartir = false;
+function speechHTML(I, c) {
+  if (!I || !(I.speech || []).length) return `<div class="card"><h3 style="margin:0 0 6px;color:var(--vino)">Todavía no hay speech</h3><p style="margin:0;color:var(--suave)">Se arma solo cuando la clienta confirma su llamada.</p></div>`;
+  return `<div class="sp ${compartir ? 'compartir' : ''}">
+    <div class="sp-bar"><span style="font-size:14px;color:var(--suave)">${compartir ? 'Modo pantalla compartida: ella solo ve las gráficas.' : 'Lee el texto de cada bloque mientras le muestras la gráfica.'}</span>
+      <button type="button" class="btn ${compartir ? 'p' : 's'} mini" id="compartir">${compartir ? 'Mostrar mi guion' : '🖥️ Compartir pantalla (ocultar guion)'}</button></div>
+    ${I.speech.map((b, k) => { const g = grafica(b.grafica, I, c); return `<section class="blq ${g ? '' : 'solo'}">
+      <div><div class="num">${k + 1} de ${I.speech.length}</div><h3>${esc(b.titulo)}</h3><div class="dice">${esc(b.texto)}</div>${b.nota ? `<div class="nota">💡 ${esc(b.nota)}</div>` : ''}</div>
+      ${g ? `<div>${g}</div>` : ''}</section>`; }).join('')}
+    ${(I.objeciones || []).length && !compartir ? `<div class="card"><h3 style="margin:0 0 10px;color:var(--vino)">Si te dice…</h3><div class="obj">${I.objeciones.map(o => `<div><b>“${esc(o.objecion)}”</b><br>${esc(o.respuesta)}</div>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+let vistaDet = 'speech';
 function pintarDetalle() {
   const c = (D.clientes || []).find(x => x.id === abierta); if (!c) { abierta = null; return pintar(); }
+  if (compartir && vistaDet === 'speech') {
+    $('app').innerHTML = `<div class="det"><div><div class="lbl">LE CODE ONE · Socia IA</div><h1 class="serif">${esc(c.negocio)}</h1></div>${speechHTML(c.informe, c)}</div>`;
+    $('compartir').onclick = () => { compartir = false; pintar(); };
+    return;
+  }
   const f = c.ficha || {}, link = PORTAL + c.token;
   const cat = (f.catalogo || []).filter(x => Object.values(x).some(v => String(v || '').trim()));
   $('app').innerHTML = `<div class="det">
@@ -228,8 +289,8 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Llamada agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
-    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe para la llamada</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
-    ${vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
+    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Speech de venta</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
+    ${vistaDet === 'speech' ? speechHTML(c.informe, c) : vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
@@ -245,6 +306,7 @@ function pintarDetalle() {
       <div style="margin-top:10px"><button type="button" class="btn p mini" id="gnotas">Guardar notas</button></div></div></div>`;
   $('volver').onclick = () => { abierta = null; msg = ''; pintar(); };
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = b.dataset.v; msg = ''; pintar(); });
+  if ($('compartir')) $('compartir').onclick = () => { compartir = !compartir; pintar(); };
   $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg = 'Link copiado ✓'; } catch (e) { msg = 'Copia el link a mano'; } pintar(); };
   $('rubro').onchange = async e => { await accion({ accion: 'rubro', id: c.id, rubro: e.target.value }, 'Listo: su ficha ahora pide lo de ' + RUBROS[e.target.value].nombre); };
   $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
