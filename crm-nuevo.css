@@ -21,7 +21,7 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .hero-crm .eyebrow i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6FCF97;margin-right:8px;animation:twinkle 1.6s steps(1) infinite}
 @keyframes twinkle{50%{opacity:0}}
 .gigante{font-family:var(--f-gigante);font-weight:700;letter-spacing:-.055em;line-height:.9;font-size:clamp(44px,8.2vw,128px);margin:14px 0 0;color:#fff}
-.escribe{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;border-right:.06em solid #E0628F;width:0;
+.escribe{display:inline-block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em;white-space:nowrap;vertical-align:bottom;border-right:.06em solid #E0628F;width:0;
   animation:escribir 1.6s steps(var(--chars)) .3s forwards,cursorTit .8s steps(1) infinite}
 @keyframes escribir{to{width:calc(var(--chars) * 1ch)}}
 @keyframes cursorTit{50%{border-color:transparent}}
