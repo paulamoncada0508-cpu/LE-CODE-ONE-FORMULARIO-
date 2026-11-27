@@ -67,7 +67,7 @@ body{margin:0;font-family:Inter,sans-serif}
   </div>
   <div class="botones">
     <button type="button" class="boton-g princ" id="abrirSocia"><small>// SOY NUEVA</small><b>SOCIA IA</b><span>Crea tu cuenta y empieza tu ingreso</span></button>
-    <button type="button" class="boton-g" id="abrirEntrar2"><small>// YA TENGO CUENTA</small><b>Iniciar sesión</b><span>Entra a tu panel</span></button>
+    <button type="button" class="boton-g" id="abrirEntrar2"><small>// YA TENGO CUENTA</small><b>Ya soy socia</b><span>Entra a tu panel</span></button>
   </div>
   <div class="marquesina" aria-hidden="true"><div><span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tu asistente 24/7</span><b>✦</b><span>Tus ventas</span><b>✦</b><span>Tu panel</span><b>✦</b><span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tu asistente 24/7</span><b>✦</b><span>Tus ventas</span><b>✦</b><span>Tu panel</span><b>✦</b></div></div>
 </main></div>
@@ -131,9 +131,16 @@ $('fEntrar').onsubmit = async e => { e.preventDefault(); const b = e.submitter; 
   catch (x) { $('eEntrar').textContent = 'Revisa tu internet e intenta de nuevo.'; }
   b.disabled = false; b.textContent = 'Entrar'; };
 
-// Si ya tiene sesión abierta, entra directo
+// Si ya tiene sesión abierta, NO la saca de la puerta: le muestra "Seguir como …"
 (async () => { const s = localStorage.getItem('lc1_sesion'); if (!s) return;
-  try { const r = await api({ accion: 'yo', sesion: s }); if (r.ok) { r.sesion = s; ir(r); } else localStorage.removeItem('lc1_sesion'); } catch (x) {} })();
+  try { const r = await api({ accion: 'yo', sesion: s });
+    if (!r.ok) { localStorage.removeItem('lc1_sesion'); return; }
+    r.sesion = s;
+    const b = $('abrirEntrar2'); b.querySelector('small').textContent = '// YA ENTRASTE COMO'; b.querySelector('b').textContent = r.nombre || 'Tu cuenta'; b.querySelector('span').textContent = 'Toca para ir a tu panel →';
+    b.onclick = () => ir(r);
+    $('abrirEntrar').textContent = 'Cerrar sesión';
+    $('abrirEntrar').onclick = async () => { try { await api({ accion: 'salir', sesion: s }); } catch (x) {} localStorage.removeItem('lc1_sesion'); location.reload(); };
+  } catch (x) {} })();
 
 (() => { const c = document.querySelector('.cursor-lc1'); if (!c || matchMedia('(pointer:coarse)').matches) return;
   let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
