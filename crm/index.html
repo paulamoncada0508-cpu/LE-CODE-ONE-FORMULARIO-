@@ -121,6 +121,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .g-mod div{border-radius:16px;padding:16px;font-size:14px;line-height:1.7}
 .g-mod h4{margin:0 0 6px;font-size:14px}
 @media (max-width:820px){.blq{grid-template-columns:1fr}}
+
+.leer{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:40px 44px;max-width:820px;margin:0 auto;width:100%}
+.leer p{font-size:21px;line-height:1.85;margin:0 0 26px;color:var(--texto)}
+.leer .ver{display:inline-block;font-size:13px;font-weight:700;color:var(--rosa);background:var(--rosa-cl);border-radius:999px;padding:4px 12px;margin:0 0 10px}
+.leer .tip{display:block;font-size:15px;font-style:italic;color:#8A5A00;margin-top:6px;line-height:1.5}
+@media (max-width:640px){.leer{padding:24px 20px}.leer p{font-size:18px}}
 </style>
 </head>
 <body>
@@ -257,12 +263,14 @@ function grafica(tipo, I, c) {
   return '';
 }
 let compartir = false;
+const VER = {"semaforo": "Muéstrale el semáforo", "perdida": "Muéstrale lo que pierde", "ruta": "Muéstrale la ruta", "plan": "Muéstrale el plan", "modelo": "Muéstrale cómo trabajamos"};
 function speechHTML(I, c) {
   if (!I || !(I.speech || []).length) return `<div class="card"><h3 style="margin:0 0 6px;color:var(--vino)">Todavía no hay speech</h3><p style="margin:0;color:var(--suave)">Se arma solo cuando la clienta confirma su llamada.</p></div>`;
   return `<div class="sp ${compartir ? 'compartir' : ''}">
-    <div class="sp-bar"><span style="font-size:14px;color:var(--suave)">${compartir ? 'Modo pantalla compartida: ella solo ve las gráficas.' : 'Lee el texto de cada bloque mientras le muestras la gráfica.'}</span>
-      <button type="button" class="btn ${compartir ? 'p' : 's'} mini" id="compartir">${compartir ? 'Mostrar mi guion' : '🖥️ Compartir pantalla (ocultar guion)'}</button></div>
-    ${I.speech.map((b, k) => { const g = grafica(b.grafica, I, c); return `<section class="blq ${g ? '' : 'solo'}">
+    <div class="sp-bar"><span style="font-size:14px;color:var(--suave)">${compartir ? 'Modo pantalla compartida: ella solo ve las gráficas.' : 'Léelo de corrido. Cuando veas 📊, comparte pantalla y muéstrale esa gráfica.'}</span>
+      <button type="button" class="btn ${compartir ? 'p' : 's'} mini" id="compartir">${compartir ? 'Mostrar mi guion' : '🖥️ Ver las gráficas para compartir'}</button></div>
+    ${!compartir ? `<div class="leer">${I.speech.map(b => `${VER[b.grafica] ? `<span class="ver">📊 ${VER[b.grafica]}</span>` : ''}<p>${esc(b.texto)}${b.nota ? `<span class="tip">(${esc(b.nota)})</span>` : ''}</p>`).join('')}</div>` : ''}
+    ${!compartir ? '' : I.speech.map((b, k) => { const g = grafica(b.grafica, I, c); return `<section class="blq ${g ? '' : 'solo'}">
       <div><div class="num">${k + 1} de ${I.speech.length}</div><h3>${esc(b.titulo)}</h3><div class="dice">${esc(b.texto)}</div>${b.nota ? `<div class="nota">💡 ${esc(b.nota)}</div>` : ''}</div>
       ${g ? `<div>${g}</div>` : ''}</section>`; }).join('')}
     ${(I.objeciones || []).length && !compartir ? `<div class="card"><h3 style="margin:0 0 10px;color:var(--vino)">Si te dice…</h3><div class="obj">${I.objeciones.map(o => `<div><b>“${esc(o.objecion)}”</b><br>${esc(o.respuesta)}</div>`).join('')}</div></div>` : ''}
