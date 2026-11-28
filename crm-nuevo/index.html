@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272118">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272118">
-<script src="../movimiento.js?v=11272118"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272141">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272141">
+<script src="../movimiento.js?v=11272141"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272118"></script>
+<script src="../rubros.js?v=11272141"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -220,27 +220,27 @@ function contador(n, k) {
 }
 let etapa = 0;
 const VINC = [
-  ['meta', 'Portafolio de Meta', 'Que entre a business.facebook.com → Configuración → Socios → "Agregar socio" y ponga el ID de negocio de LE CODE ONE. Así manejamos su página, su Instagram y sus anuncios sin pedirle claves.'],
-  ['igfb', 'Instagram y Facebook', 'Que su Instagram sea cuenta PROFESIONAL y esté conectado a su página de Facebook dentro del portafolio. Así vemos sus estadísticas reales (edad, ciudad, horarios).'],
-  ['ads', 'Cuenta publicitaria', 'Dentro del portafolio: crear la cuenta publicitaria (Colombia, pesos, hora de Bogotá) o compartir la que ya tiene.'],
-  ['tarjeta', 'Tarjeta de pauta', 'La pone ELLA en Configuración de pagos de la cuenta publicitaria. Dile que nosotras nunca vemos su tarjeta.'],
-  ['whatsapp', 'WhatsApp del asistente', 'El número lo ponemos nosotras (chip de Tigo). Ella solo aprueba el nombre que va a ver la gente, por ejemplo el de su marca.'],
-  ['google', 'Google (ficha y reseñas)', 'Si ya tiene ficha: que nos agregue como administradoras (en su ficha → Personas y acceso). Si no tiene, la creamos juntas en la reunión.'],
-  ['datos', 'Política de datos', 'Le contamos que publicamos la política de datos a nombre de su marca, porque WhatsApp la exige. Ella solo confirma su nombre completo y su correo.']];
+  ['meta', 'Portafolio de Meta', 'Abre business.facebook.com, entra a Configuración, luego a Socios y toca "Agregar socio". Ahí pones este número, que es el de LE CODE ONE. Así manejamos tu página y tus anuncios sin pedirte ninguna clave.'],
+  ['igfb', 'Instagram y Facebook', 'Ahora revisemos que tu Instagram sea cuenta profesional y que esté conectado a tu página de Facebook. Así podemos ver quién te sigue de verdad: edad, ciudad y a qué horas te ven.'],
+  ['ads', 'Cuenta publicitaria', 'Ahora creamos tu cuenta de anuncios: país Colombia, moneda pesos y hora de Bogotá. Si ya tienes una, solo la compartimos.'],
+  ['tarjeta', 'Tarjeta de pauta', 'Aquí en Configuración de pagos pones tu tarjeta. Tranquila: nosotras nunca la vemos. Solo se cobra lo que tú apruebes para los anuncios.'],
+  ['whatsapp', 'WhatsApp del asistente', 'El número de tu asistente lo ponemos nosotras, no te preocupes por eso. Solo dime cómo quieres que aparezca el nombre: ¿con el de tu marca?'],
+  ['google', 'Google (ficha y reseñas)', '¿Ya tienes ficha en Google? Si sí, entra a tu ficha, toca "Personas y acceso" y nos agregas. Si no tienes, la creamos juntas ahora mismo.'],
+  ['datos', 'Política de datos', 'Por último: WhatsApp exige una política de datos. Nosotras la publicamos a nombre de tu marca. Solo confírmame tu nombre completo y tu correo.']];
 function reunionHTML(c) {
   const I = c.informe || {}, cx = c.conexiones || {}, f = c.ficha || {}, nombre = (c.contacto || '').split(' ')[0] || 'ella';
   const P = planDe(c), n = VINC.filter(v => cx[v[0]]).length;
-  const parte = (k, titulo, guia, img) => `<section class="rp"><div class="rp-num">${k} · ${titulo}</div><div class="rp-guia">👉 ${guia}</div>${img ? `<div class="rp-img">${img}</div>` : ''}</section>`;
+  const parte = (k, titulo, guia, img) => `<section class="rp"><div class="rp-num">${k} · ${titulo}</div><div class="rp-guia">🗣️ ${guia}</div>${img ? `<div class="rp-img">${img}</div>` : ''}</section>`;
   return `<div class="reunion">
-    ${parte(1, 'Bienvenida', `Salúdala, felicítala por arrancar y cuéntale el orden: cómo está su negocio, su plan, conectar sus cuentas y arrancar. Todavía no compartas pantalla.`, '')}
-    ${I.semaforo ? parte(2, 'Cómo está su negocio', `Verde = ya está bien · Amarillo = hay que pulir · Rojo = lo arreglamos primero. Empieza por lo bueno.${I.resumen ? ' En una frase: ' + esc(I.resumen) : ''}`, grafica('semaforo', I, c)) : ''}
-    ${I.ruta ? parte(3, 'De dónde parte y a dónde vamos', 'El primer punto es lo que vende hoy y la línea punteada es su meta. Aclárale que son estimados y que cada mes lo medimos en su panel.', grafica('ruta', I, c)) : ''}
-    ${parte(4, 'Su plan de ejecución', 'Muéstrale las 5 etapas. Explícale que cada etapa se abre cuando la anterior está lista, así nada queda a medias. Ella ve esto mismo en su panel.',
+    ${parte(1, 'Bienvenida', `¡Hola ${esc(nombre)}! Bienvenida oficialmente a LE CODE ONE, qué alegría tenerte. Hoy en unos 40 minutos te voy a mostrar cómo está ${esc(c.negocio)} hoy, tu plan paso a paso, y al final conectamos tus cuentas para arrancar. ¿Te parece?`, '')}
+    ${I.semaforo ? parte(2, 'Cómo está su negocio', `Mira, esto es tu negocio hoy en 4 partes. Lo verde ya está bien, lo amarillo lo vamos a pulir y lo rojo es lo primero que arreglamos. ${I.resumen ? esc(I.resumen) : ''}`, grafica('semaforo', I, c)) : ''}
+    ${I.ruta ? parte(3, 'De dónde parte y a dónde vamos', 'Este primer punto es lo que vendes hoy y esta línea punteada es tu meta. Este es el camino que vamos a hacer juntas. Son estimados, y cada mes vas a ver en tu panel cuánto vendiste de verdad.', grafica('ruta', I, c)) : ''}
+    ${parte(4, 'Su plan de ejecución', 'Este es tu plan de ejecución, en 5 etapas. Primero arreglamos tus bases, después montamos tu asistente y las piezas, luego probamos la pauta, después escalamos lo que funciona y al final crecemos a otra red. Cada etapa se abre cuando la anterior está lista, así nada queda a medias. Esto mismo lo vas a ver en tu panel.',
       `<div class="rp-etapas">${P.grupos.map((g, k) => `<div><b>${k + 1}</b><span>${esc(g.titulo)}</span><small>${['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'][k] || ''}</small></div>`).join('')}</div>`)}
-    ${parte(5, 'Cómo trabajamos juntas', 'Ella pone su producto, su aprobación y la pauta cuando arranque; nosotras todo lo demás. No hables de porcentajes: eso va en el acuerdo.', grafica('modelo', I, c))}
-    ${parte(6, 'Vinculación de cuentas · ' + n + ' de ' + VINC.length, 'Esto se hace AHÍ MISMO, en la reunión, una por una. Marca cada casilla cuando quede conectada. Si algo no conecta, no te enredes: queda pendiente y lo terminan por WhatsApp.',
-      `<div class="vinc">${VINC.map(([k, t, g]) => `<label class="vi ${cx[k] ? 'ok' : ''}"><input type="checkbox" data-vinc="${k}" ${cx[k] ? 'checked' : ''}><span class="vi-t"><b>${t}</b><small>${g}</small></span></label>`).join('')}</div>`)}
-    ${parte(7, 'Cierre', `Cuéntale qué pasa ahora: esta semana arrancamos la Etapa 1 y en su panel le van llegando las cosas para aprobar. Pregúntale si le quedó alguna duda. Al terminar, pásala a Automatización.`, '')}
+    ${parte(5, 'Cómo trabajamos juntas', 'Trabajamos como socias: tú pones tu producto, tu aprobación y, cuando arranque, el presupuesto de la pauta. Nosotras ponemos todo lo demás: tu asistente, las bases, el contenido, las campañas y tus reportes. No pagas entrada: ganamos cuando tú vendes.', grafica('modelo', I, c))}
+    ${parte(6, 'Vinculación de cuentas · ' + n + ' de ' + VINC.length, 'Ahora sí, vamos a conectar tus cuentas para arrancar. Las hacemos juntas, una por una, y yo te voy diciendo dónde tocar. Si alguna no se deja, tranquila: la terminamos después por WhatsApp.',
+      `<div class="vinc">${VINC.map(([k, t, g]) => `<label class="vi ${cx[k] ? 'ok' : ''}"><input type="checkbox" data-vinc="${k}" ${cx[k] ? 'checked' : ''}><span class="vi-t"><b>${t}</b><small class="vi-dile">🗣️ ${g}</small></span></label>`).join('')}</div>`)}
+    ${parte(7, 'Cierre', `¡Listo, ${esc(nombre)}! Quedamos así: esta semana arrancamos la Etapa 1, y en tu panel te van llegando las cosas para que las apruebes. Cualquier cosa me escribes por WhatsApp. ¿Te quedó alguna duda?`, '')}
   </div>`;
 }
 let vistaP = 'clientes', M = null, mFiltro = 'pendiente';
