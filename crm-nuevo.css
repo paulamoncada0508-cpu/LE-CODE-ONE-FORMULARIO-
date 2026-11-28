@@ -156,3 +156,22 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .pi-t{font-size:15px;line-height:1.45}
 .pi-t small{display:block;font-size:13px;color:var(--gris);margin-top:2px}
 @media (max-width:820px){.plan-top{grid-template-columns:1fr}}
+
+/* ===== Plan por etapas con candado (28-nov) ===== */
+.plan-res{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:16px 20px;font-size:16px}
+.plan-res .barra{grid-column:1/-1;margin:0}
+.plan-pc{font-family:var(--f-gigante);font-weight:700;font-size:28px;color:#fff}
+.et{background:var(--sup);border:1px solid var(--linea);border-radius:18px;overflow:hidden}
+.et-h{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px 20px}
+.et-h[disabled]{cursor:default}
+.et-ic{flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:#2A1D23;color:var(--gris)}
+.et-t{flex:1;font-weight:600;font-size:16px}
+.et-t small{display:block;font-weight:400;font-size:13px;color:var(--gris);margin-top:2px}
+.et-n{font-family:var(--f-mono);font-size:13px;color:var(--suave)}
+.et.ok .et-ic{background:#1F4A33;color:#6FCF97}.et.ok .et-n{color:#6FCF97}
+.et.va{border-color:#6B5A2A;box-shadow:0 0 0 1px #6B5A2A inset}.et.va .et-ic{background:#E0B45C;color:#0E090B;animation:mvPulso 2.2s ease-out infinite}
+.et.lock{opacity:.55}.et.lock .et-ic{background:transparent;font-size:15px}
+.et-items{padding:0 14px 12px 60px;display:flex;flex-direction:column;gap:2px}
+/* Link de la clienta: compacto */
+.link code{display:none}
+.link{gap:6px}
