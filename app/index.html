@@ -7,9 +7,9 @@
 <meta name="description" content="LE CODE ONE: tu socia en inteligencia artificial para vender más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../oscuro.css?v=11271816">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271816">
-<script src="../movimiento.js?v=11271816"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11281815">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11281815">
+<script src="../movimiento.js?v=11281815"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,sans-serif}
@@ -130,7 +130,7 @@ $('fEntrar').onsubmit = async e => { e.preventDefault(); const b = e.submitter; 
   try { const r = await api({ accion: 'entrar', email: $('eEmail').value, clave: $('eClave').value });
     if (r.ok) {
       // Paneles que ya existían (Le Belle): se les pasa el mismo usuario y clave que se escribió, para que no pidan entrar otra vez.
-      if (r.destino && /le-belle-lashes-site\/panel|negocio\/lebelle/.test(r.destino)) { try { sessionStorage.setItem('lbl_panel_auth', 'Basic ' + btoa($('eEmail').value.trim() + ':' + $('eClave').value)); } catch (x) {} }
+      if ((r.destino && /le-belle-lashes-site\/panel|negocio\/lebelle/.test(r.destino)) || r.nombre === 'Le Belle Lashes') { try { sessionStorage.setItem('lbl_panel_auth', 'Basic ' + btoa($('eEmail').value.trim() + ':' + $('eClave').value)); } catch (x) {} }
       return ir(r);
     }
     $('eEntrar').textContent = ERR[r.error] || 'No pude entrar. Intenta de nuevo.'; }
