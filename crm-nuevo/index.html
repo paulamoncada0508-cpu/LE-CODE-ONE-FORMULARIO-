@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272227">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272227">
-<script src="../movimiento.js?v=11272227"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272237">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272237">
+<script src="../movimiento.js?v=11272237"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272227"></script>
+<script src="../rubros.js?v=11272237"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -227,23 +227,33 @@ const VINC = [
 const NOSOTRAS = ['Crear la cuenta de anuncios', 'Crear la app de la marca y sacar el permiso de la API (token guardado de forma segura)', 'Poner el número de WhatsApp del asistente', 'Publicar la política de datos', 'Montar el asistente con su inventario', 'Poner el píxel en la web (si tiene)'];
 const RAB = {};
 const numDe = v => { const m = String(v || '').replace(/\./g, '').match(/\d+/); return m ? +m[0] : 0; };
-function roiDe(c) { const f = c.ficha || {}, r = (c.informe || {}).roi || {};
-  return { hoy: r.hoy != null ? +r.hoy : numDe((f.negocio || {}).ventas_mes), ticket: r.ticket != null ? +r.ticket : numDe((f.negocio || {}).precio_prom), meta: r.meta != null ? +r.meta : numDe((f.metas || {}).meta_ventas) }; }
+function roiDe(c) { const r = (c.informe || {}).roi || {};
+  return r.unidad === 'pesos' ? { hoy: +r.hoy || 0, meta: +r.meta || 0, ticket: +r.ticket || 0 } : { hoy: 0, meta: 0, ticket: numDe(((c.ficha || {}).negocio || {}).precio_prom) }; }
 function roiHTML(c) {
-  const R = roiDe(c), ok = R.hoy > 0 && R.ticket > 0 && R.meta > 0;
-  const v = k => Math.round(R.hoy + (R.meta - R.hoy) * k / 3), filas = [['Hoy', R.hoy], ['Mes 1', v(1)], ['Mes 2', v(2)], ['Mes 3', R.meta]];
-  const campos = `<div class="roi-in"><label>Vende hoy al mes<input type="number" min="0" id="roiHoy" value="${R.hoy || ''}" placeholder="ventas"></label>
-    <label>Precio promedio<input type="number" min="0" id="roiTicket" value="${R.ticket || ''}" placeholder="$"></label>
-    <label>Meta al mes (en 3 meses)<input type="number" min="0" id="roiMeta" value="${R.meta || ''}" placeholder="ventas"></label>
+  const R = roiDe(c), ok = R.hoy > 0 && R.meta > R.hoy;
+  const campos = `<div class="roi-in"><label>¿Cuánto gana hoy al mes? ($)<input type="number" min="0" step="10000" id="roiHoy" value="${R.hoy || ''}" placeholder="Ej: 1500000"></label>
+    <label>¿Cuánto quiere ganar al mes en 3 meses? ($)<input type="number" min="0" step="10000" id="roiMeta" value="${R.meta || ''}" placeholder="Ej: 4000000"></label>
+    <label>Precio promedio (opcional)<input type="number" min="0" step="1000" id="roiTicket" value="${R.ticket || ''}" placeholder="Ej: 60000"></label>
     <button type="button" class="btn p mini" id="roiGuardar">Calcular y guardar</button></div>`;
-  if (!ok) return campos + '<p style="color:var(--suave);margin:8px 0 0">Llena los 3 números con ella y toca "Calcular".</p>';
-  const I = { ruta: filas.map(([e, n]) => ({ etapa: e, ventas: n, ingreso: n * R.ticket })), meta_ventas: R.meta };
+  if (!ok) return campos + '<p style="color:var(--suave);margin:8px 0 0">Pregúntale cuánto gana hoy al mes y cuánto quiere ganar en 3 meses (en pesos), y toca "Calcular".</p>';
+  const m = k => Math.round((R.hoy + (R.meta - R.hoy) * k / 3) / 10000) * 10000;
+  const filas = [['Hoy', R.hoy], ['Mes 1', m(1)], ['Mes 2', m(2)], ['Mes 3', R.meta]];
+  const sin = R.hoy * 3, con = m(1) + m(2) + R.meta, extra = con - sin;
+  const I = { ruta: filas.map(([e, v]) => ({ etapa: e, ventas: Math.round(v / 1000), ingreso: v })), meta_ventas: 0 };
   return campos + `<table class="roi-t"><tr><th></th>${filas.map(f => `<th>${f[0]}</th>`).join('')}</tr>
-    <tr><td>Ventas al mes</td>${filas.map(f => `<td>${f[1]}</td>`).join('')}</tr>
-    <tr><td>Ingresos al mes</td>${filas.map(f => `<td>${pesos(f[1] * R.ticket)}</td>`).join('')}</tr></table>
-    <div class="roi-g">En 3 meses puede pasar de <b>${pesos(R.hoy * R.ticket)}</b> a <b>${pesos(R.meta * R.ticket)}</b> al mes: <b class="roi-mas">+${pesos((R.meta - R.hoy) * R.ticket)} al mes</b></div>
-    ${grafica('ruta', I, c)}`;
+    <tr><td>Gana al mes</td>${filas.map(f => `<td>${pesos(f[1])}</td>`).join('')}</tr>
+    ${R.ticket ? `<tr><td>Ventas al mes (aprox.)</td>${filas.map(f => `<td>${Math.round(f[1] / R.ticket)}</td>`).join('')}</tr>` : ''}</table>
+    <div class="ventaja"><div class="vj sin"><span>Si sigue igual, en 3 meses gana</span><b>${pesos(sin)}</b></div>
+      <div class="vj con"><span>Con LE CODE ONE, en 3 meses gana</span><b>${pesos(con)}</b></div>
+      <div class="vj mas"><span>Diferencia a su favor</span><b>+${pesos(extra)}</b></div></div>
+    <div class="roi-barras" role="img" aria-label="Ganancia al mes: ${filas.map(f => f[0] + ' ' + pesos(f[1])).join(', ')}">${filas.map((f, k) => `<div><i style="height:${Math.round(20 + 140 * f[1] / R.meta)}px" class="${k ? '' : 'hoy'}"></i><b>${pesos(f[1])}</b><span>${f[0]}</span></div>`).join('')}</div>`;
 }
+const COMP = { ella: ['Aprobar el contenido y los anuncios en máximo 48 horas', 'Responder el mismo día cuando el asistente le pase una clienta', 'Mantener el inventario y los precios al día', 'Poner el presupuesto de pauta que acordemos', 'Darle al proceso mínimo 3 meses: los resultados se construyen'],
+  nos: ['Montar y cuidar su asistente 24/7', 'Arreglar sus bases y hacer su contenido', 'Hacer y optimizar sus campañas', 'Mostrarle cada avance en su panel', 'Un reporte cada mes con lo que vendió y lo que sigue'] };
+function compromisoHTML(c) { const ok = (c.conexiones || {}).compromiso;
+  return `<div class="comp"><div><h4>Ella se compromete a</h4><ul>${COMP.ella.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div><h4>Nosotras nos comprometemos a</h4><ul>${COMP.nos.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+    <label class="vi ${ok ? 'ok' : ''}" style="margin-top:10px"><input type="checkbox" data-vinc="compromiso" ${ok ? 'checked' : ''}><span class="vi-t"><b>Aceptó el compromiso</b><small>Márcalo cuando ella diga que sí.</small></span></label>`; }
 function reunionHTML(c) {
   const I = c.informe || {}, cx = c.conexiones || {}, f = c.ficha || {}, nombre = (c.contacto || '').split(' ')[0] || 'ella';
   const P = planDe(c), n = VINC.filter(v => cx[v[0]]).length;
@@ -252,10 +262,11 @@ function reunionHTML(c) {
   return `<div class="reunion">
     ${parte(1, 'Bienvenida', `¡Hola ${esc(nombre)}! Bienvenida oficialmente a LE CODE ONE, qué alegría tenerte. Hoy en unos 40 minutos te voy a mostrar cómo está ${esc(c.negocio)} hoy, tu plan paso a paso, y al final conectamos tus cuentas para arrancar. ¿Te parece?`, '')}
     ${I.semaforo ? parte(2, 'Cómo está su negocio', `Mira, esto es tu negocio hoy en 4 partes. Lo verde ya está bien, lo amarillo lo vamos a pulir y lo rojo es lo primero que arreglamos. ${I.resumen ? esc(I.resumen) : ''}`, grafica('semaforo', I, c)) : ''}
-    ${parte(3, '💰 Meta y ROI', 'Hoy vendes esto al mes, y esta es tu meta. Mira lo que puedes ganar cada mes si llegamos juntas. Son estimados: cada mes vas a ver en tu panel cuánto vendiste de verdad.', roiHTML(c))}
+    ${parte(3, '💰 Meta y ROI', '¿Cuánto estás ganando hoy al mes con tu negocio? ¿Y cuánto te gustaría ganar al mes dentro de 3 meses? … Mira: si sigues igual, en 3 meses ganas esto. Con el sistema trabajando para ti, ganas esto otro. Esa diferencia es lo que vamos a buscar juntas, y cada mes lo vas a ver en tu panel.', roiHTML(c))}
     ${parte(4, 'Su plan de ejecución', 'Este es tu plan de ejecución, en 5 etapas. Primero arreglamos tus bases, después montamos tu asistente y las piezas, luego probamos la pauta, después escalamos lo que funciona y al final crecemos a otra red. Cada etapa se abre cuando la anterior está lista, así nada queda a medias. Esto mismo lo vas a ver en tu panel.',
       `<div class="rp-etapas">${P.grupos.map((g, k) => `<div><b>${k + 1}</b><span>${esc(g.titulo)}</span><small>${['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'][k] || ''}</small></div>`).join('')}</div>`)}
     ${parte(5, 'Cómo trabajamos juntas', 'Trabajamos como socias: tú pones tu producto, tu aprobación y, cuando arranque, el presupuesto de la pauta. Nosotras ponemos todo lo demás: tu asistente, las bases, el contenido, las campañas y tus reportes. No pagas entrada: ganamos cuando tú vendes.', grafica('modelo', I, c))}
+    ${parte('🤝', 'Nuestro compromiso', 'Para que esto funcione, las dos nos comprometemos. Tú te comprometes a esto, y nosotras a esto otro. Los resultados no salen de un día para otro: en 3 meses construimos algo que te sigue vendiendo. ¿Estás lista para comprometerte con el proceso?', compromisoHTML(c))}
     ${parte(6, 'Vinculación de cuentas · ' + n + ' de ' + VINC.length, 'Ahora sí, solo necesito que hagas 4 cositas que únicamente tú puedes hacer, porque son tus accesos y tu tarjeta. Yo te voy diciendo dónde tocar. Todo lo demás lo hacemos nosotras con inteligencia artificial, sin que tengas que hacer nada.',
       `<div class="vinc">${VINC.map(([k, t, g]) => `<label class="vi ${cx[k] ? 'ok' : ''}"><input type="checkbox" data-vinc="${k}" ${cx[k] ? 'checked' : ''}><span class="vi-t"><b>${t}</b><small class="vi-dile">🗣️ ${g}</small></span></label>`).join('')}<div class="vi-nos"><b>✨ Lo demás lo hacemos nosotras y la IA, sin que ella haga nada:</b><ul>${NOSOTRAS.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`)}
     ${parte(7, 'Cierre', `¡Listo, ${esc(nombre)}! Quedamos así: esta semana arrancamos la Etapa 1, y en tu panel te van llegando las cosas para que las apruebes. Cualquier cosa me escribes por WhatsApp. ¿Te quedó alguna duda?`, '')}
@@ -527,7 +538,7 @@ function pintarDetalle() {
   $('noEliminar').onclick = () => { $('confirmaEliminar').style.display = 'none'; };
   $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; await accion({ accion: 'eliminar', id: c.id }, 'Clienta eliminada'); abierta = null; pintar(); };
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { RAB[c.id + b.dataset.rp] = b.dataset.ab !== '1'; pintar(); });
-  if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
+  if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { unidad: 'pesos', hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
     c.informe = Object.assign({}, c.informe || {}, { roi }); RAB[c.id + 3] = true; pintar(); await accion({ accion: 'roi', id: c.id, roi }, 'Meta y ROI guardados ✓'); };
   document.querySelectorAll('[data-vinc]').forEach(x => x.onchange = async () => {
     const cx = Object.assign({}, c.conexiones || {}); cx[x.dataset.vinc] = x.checked; c.conexiones = cx; pintar();
