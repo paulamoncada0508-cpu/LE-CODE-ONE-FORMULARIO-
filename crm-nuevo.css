@@ -172,6 +172,11 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .et.va{border-color:#6B5A2A;box-shadow:0 0 0 1px #6B5A2A inset}.et.va .et-ic{background:#E0B45C;color:#0E090B;animation:mvPulso 2.2s ease-out infinite}
 .et.lock{opacity:.55}.et.lock .et-ic{background:transparent;font-size:15px}
 .et-items{padding:0 14px 12px 60px;display:flex;flex-direction:column;gap:2px}
+.pi-d{margin:0 0 8px 48px}
+.pi-d summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--vino);padding:4px 0;list-style:none}
+.pi-d summary::-webkit-details-marker{display:none}
+.pi-d[open] summary{margin-bottom:6px}
+.pi-d div{white-space:pre-wrap;font-size:14px;line-height:1.6;background:#120C0F;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;color:var(--texto)}
 /* Link de la clienta: compacto */
 .link code{display:none}
 .link{gap:6px}
