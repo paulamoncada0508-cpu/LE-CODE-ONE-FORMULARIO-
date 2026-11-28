@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271910">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271910">
-<script src="../movimiento.js?v=11271910"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11271925">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11271925">
+<script src="../movimiento.js?v=11271925"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,11 +162,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11271910"></script>
+<script src="../rubros.js?v=11271925"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
-const PASOS = ['Ingreso', 'Reunión', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
+const PASOS = ['Ingreso', 'Reunión', 'Su plan'];
+const PASO_DE = [1, 2, 4];
+const etapaDe = c => c.paso <= 1 ? 1 : c.paso <= 3 ? 2 : 3;
 const SECS = [
   ['negocio', 'Negocio y números', [['vende','Qué vende'],['precio_prom','Precio promedio'],['ventas_mes','Vende hoy al mes'],['canales','Le llegan ventas por']]],
   ['marca', 'Marca', [['logo','Logo y colores'],['brandbook','Brandbook']]],
@@ -217,19 +219,19 @@ function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
 let etapa = 0;
-const COLOR = ['#E0628F', '#E0B45C', '#9C8CF5', '#5AAEE8', '#F08A4B', '#6FCF97'];
+const COLOR = ['#E0628F', '#E0B45C', '#6FCF97'];
 function estadoCli(c) {
   if (c.paso === 1) return c.enviada_en ? ['lista', 'Ingreso completo ✓'] : ['proceso', 'Llenando · ' + avanceFicha(c) + '%'];
   if (c.paso === 2) return c.llamada_en ? ['proceso', 'Reunión: ' + cita(c.llamada_en)] : ['proceso', 'Falta agendar la reunión'];
-  if (c.paso === 6) return ['lista', 'Activa ✓'];
+  if (c.paso >= 4) return ['lista', 'Plan activo ✓'];
   return ['proceso', 'En proceso'];
 }
-const DESC = ['Están llenando su información', 'Reunión frente a frente: plan y conexiones', 'Leen y aceptan el acuerdo', 'Estamos armando su asistente', 'Lo están probando', 'Ya están vendiendo'];
+const DESC = ['Están llenando su información', 'Reunión frente a frente: resultado, acuerdo y conexiones', 'Su plan está en marcha, semana a semana'];
 function cliHTML(c) { const [e, t] = estadoCli(c);
-  return `<button type="button" class="fila-cli" data-id="${c.id}" style="--c:${COLOR[c.paso - 1]}">
+  return `<button type="button" class="fila-cli" data-id="${c.id}" style="--c:${COLOR[etapaDe(c) - 1]}">
     <span class="fc-n">${esc(c.negocio)}</span><span class="fc-c">${esc(c.contacto || '')}</span>
     <span class="fc-e ${e}">${esc(t)}</span><span class="fc-f" aria-hidden="true">→</span></button>`; }
-function etapaHTML(cs) { const l = cs.filter(c => c.paso === etapa);
+function etapaHTML(cs) { const l = cs.filter(c => etapaDe(c) === etapa);
   return `<section class="etapa-det"><button type="button" class="btn s mini" id="volverEtapa">← Todas las etapas</button>
     <div class="lbl" style="margin-top:18px;color:${COLOR[etapa - 1]}!important">● etapa 0${etapa}</div><h2 class="gigante" style="font-size:clamp(44px,7vw,104px)">${PASOS[etapa - 1]}</h2>
     <p style="color:var(--suave);font-size:18px;margin:6px 0 22px">${DESC[etapa - 1]} · ${l.length} ${l.length === 1 ? 'clienta' : 'clientas'}</p>
@@ -243,7 +245,7 @@ function pintar() {
         <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)"><span class="escribe" style="--chars:${saludo().length}">${saludo()}</span></h1></div>
       <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     <div id="form"></div>
-    ${etapa ? etapaHTML(cs) : `<div class="etapas">${PASOS.map((p, k) => { const n = cs.filter(c => c.paso === k + 1).length;
+    ${etapa ? etapaHTML(cs) : `<div class="etapas">${PASOS.map((p, k) => { const n = cs.filter(c => etapaDe(c) === k + 1).length;
       return `<button type="button" class="etapa cortina" data-etapa="${k + 1}" style="--c:${COLOR[k]};transition-delay:${k * 80}ms"><span class="en"><i style="background:${COLOR[k]}"></i>0${k + 1}</span><span class="et">${p}</span><span class="ec">${n} ${n === 1 ? 'clienta' : 'clientas'}</span><span class="ea" aria-hidden="true">→</span></button>`; }).join('')}</div>`}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -341,8 +343,8 @@ function pintarDetalle() {
   $('app').innerHTML = `<div class="det">
     <div><button type="button" class="btn s mini" id="volver">← Volver</button></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
-      <div><div class="lbl">${esc(rub(c).nombre)} · paso ${c.paso} de 6 · ${PASOS[c.paso - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a paso</span><select id="paso">${PASOS.map((p, k) => `<option value="${k + 1}" ${c.paso === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
+      <div><div class="lbl">${esc(rub(c).nombre)} · etapa ${etapaDe(c)} de 3 · ${PASOS[etapaDe(c) - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a etapa</span><select id="paso">${PASOS.map((p, k) => `<option value="${PASO_DE[k]}" ${etapaDe(c) === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
       <label class="campo" style="min-width:170px"><span>Qué vende</span><select id="rubro">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}" ${c.rubro === k ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
       ${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ingreso</button>' : ''}</div></div>
     ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
