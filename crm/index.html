@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>CRM de clientes · LE CODE ONE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--vino:#7A3B52;--vino-2:#5C2A3D;--rosa:#D4537E;--rosa-cl:#FCE9EE;--fondo:#FBF6F7;--linea:#EFE3E7;--linea-2:#EADDE2;--texto:#3E2530;--suave:#6B5560;--gris:#8A6A77;--verde:#2E7D52;--verde-cl:#EAF6EF}
 *{box-sizing:border-box}
@@ -152,6 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
+<link rel="stylesheet" href="../oscuro.css?v=11271901">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11271901">
+<script src="../movimiento.js?v=11271901"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -159,11 +162,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js"></script>
+<script src="../rubros.js?v=11271901"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
-const PASOS = ['Ingreso', 'Llamada', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
+const PASOS = ['Ingreso', 'Reunión', 'Acuerdo', 'Montaje', 'Prueba', 'Mi negocio'];
 const SECS = [
   ['negocio', 'Negocio y números', [['vende','Qué vende'],['precio_prom','Precio promedio'],['ventas_mes','Vende hoy al mes'],['canales','Le llegan ventas por']]],
   ['marca', 'Marca', [['logo','Logo y colores'],['brandbook','Brandbook']]],
@@ -180,26 +183,20 @@ let auth = null, D = { clientes: [] }, abierta = null, msg = '';
 try { auth = sessionStorage.getItem('lc1_crm_auth'); } catch (e) {}
 
 async function llamar(ruta, body) {
-  const op = { headers: { Authorization: auth } };
-  if (body) { op.method = 'POST'; op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(body); }
-  const r = await fetch(B + ruta, op);
-  if (r.status === 401 || r.status === 403) throw new Error('clave');
+  const ses = localStorage.getItem('lc1_sesion'); if (!ses) throw new Error('clave');
+  const d = ruta === 'portal-crm-datos' ? { accion: 'crm_datos', sesion: ses } : { accion: 'crm_accion', sesion: ses, datos: body || {} };
+  const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
   if (!r.ok) throw new Error('red');
-  return r.json();
+  const j = await r.json();
+  if (j.ok === false && (j.error === 'sesion' || j.error === 'no_admin')) throw new Error('clave');
+  return j;
 }
-function login(err) {
-  $('salir').style.display = 'none';
-  $('app').innerHTML = `<form class="card login" id="f"><h1 class="serif" style="font-size:26px">Entrar al CRM</h1>
-    <label class="campo"><span>Usuario</span><input type="text" id="u" autocomplete="username"></label>
-    <label class="campo"><span>Contraseña</span><input type="password" id="c" autocomplete="current-password"></label>
-    ${err ? `<div class="err">${err}</div>` : ''}<button class="btn p" type="submit">Entrar</button></form>`;
-  $('f').onsubmit = async e => { e.preventDefault(); auth = 'Basic ' + btoa($('u').value + ':' + $('c').value); await cargar(true); };
-}
+function login() { localStorage.removeItem('lc1_sesion'); location.href = '../app/'; }
 async function cargar(desdeLogin) {
-  try { D = await llamar('portal-crm-datos'); try { sessionStorage.setItem('lc1_crm_auth', auth); } catch (e) {} $('salir').style.display = ''; pintar(); }
+  try { D = await llamar('portal-crm-datos'); auth = 'sesion'; $('salir').style.display = ''; pintar(); }
   catch (e) { if (e.message === 'clave') { auth = null; login(desdeLogin ? 'Usuario o contraseña incorrectos.' : ''); } else $('app').innerHTML = '<div class="card">No pude cargar el CRM. Revisa el internet y recarga.</div>'; }
 }
-$('salir').onclick = () => { auth = null; try { sessionStorage.removeItem('lc1_crm_auth'); } catch (e) {} login(); };
+$('salir').onclick = async () => { try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'salir', sesion: localStorage.getItem('lc1_sesion') }) }); } catch (e) {} login(); };
 
 function avanceFicha(c) {
   const f = c.ficha || {}; let n = 0; const v = (s, k) => [].concat((f[s] || {})[k] || []).join('').trim();
@@ -215,24 +212,43 @@ function mostrar(v) { if (Array.isArray(v)) return v.join(' · '); if (OPC[v]) r
 function enlazar(t) { return esc(t).replace(/((https?:\/\/)?(www\.)?[a-z0-9-]+\.(com|co|net|me|app|store|shop|page\.link)(\/[^\s<]*)?)/gi, m => `<a href="${m.startsWith('http') ? m : 'https://' + m}" target="_blank" rel="noopener">${m}</a>`); }
 function fecha(s) { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 
+function saludo() { const h = new Date().getHours(); return (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', Pau'; }
+function contador(n, k) {
+  return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
+}
+let etapa = 0;
+const COLOR = ['#E0628F', '#E0B45C', '#9C8CF5', '#5AAEE8', '#F08A4B', '#6FCF97'];
+function estadoCli(c) {
+  if (c.paso === 1) return c.enviada_en ? ['lista', 'Ingreso completo ✓'] : ['proceso', 'Llenando · ' + avanceFicha(c) + '%'];
+  if (c.paso === 2) return c.llamada_en ? ['proceso', 'Reunión: ' + cita(c.llamada_en)] : ['proceso', 'Falta agendar la reunión'];
+  if (c.paso === 6) return ['lista', 'Activa ✓'];
+  return ['proceso', 'En proceso'];
+}
+const DESC = ['Están llenando su información', 'Reunión frente a frente: plan y conexiones', 'Leen y aceptan el acuerdo', 'Estamos armando su asistente', 'Lo están probando', 'Ya están vendiendo'];
+function cliHTML(c) { const [e, t] = estadoCli(c);
+  return `<button type="button" class="fila-cli" data-id="${c.id}" style="--c:${COLOR[c.paso - 1]}">
+    <span class="fc-n">${esc(c.negocio)}</span><span class="fc-c">${esc(c.contacto || '')}</span>
+    <span class="fc-e ${e}">${esc(t)}</span><span class="fc-f" aria-hidden="true">→</span></button>`; }
+function etapaHTML(cs) { const l = cs.filter(c => c.paso === etapa);
+  return `<section class="etapa-det"><button type="button" class="btn s mini" id="volverEtapa">← Todas las etapas</button>
+    <div class="lbl" style="margin-top:18px;color:${COLOR[etapa - 1]}!important">● etapa 0${etapa}</div><h2 class="gigante" style="font-size:clamp(44px,7vw,104px)">${PASOS[etapa - 1]}</h2>
+    <p style="color:var(--suave);font-size:18px;margin:6px 0 22px">${DESC[etapa - 1]} · ${l.length} ${l.length === 1 ? 'clienta' : 'clientas'}</p>
+    ${l.length ? `<div class="lista-cli"><div class="fila-cab"><span>Negocio</span><span>Contacto</span><span>Estado</span><span></span></div>${l.map(cliHTML).join('')}</div>` : '<div class="card" style="color:var(--suave)">No hay clientas en esta etapa todavía.</div>'}</section>`; }
 function pintar() {
   if (abierta) return pintarDetalle();
   const cs = D.clientes || [];
   $('app').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><div class="lbl">LE CODE ONE</div><h1 class="serif">Tus clientes</h1></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:8px">
+      <div><div class="lbl">// ${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+        <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)"><span class="escribe" style="--chars:${saludo().length}">${saludo()}</span></h1></div>
       <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     <div id="form"></div>
-    <div class="kpis">
-      <div class="card kpi"><div class="lbl">Clientes</div><b>${cs.length}</b></div>
-      <div class="card kpi"><div class="lbl">Llenando el ingreso</div><b>${cs.filter(c => c.paso === 1).length}</b></div>
-      <div class="card kpi"><div class="lbl">Llamada agendada</div><b>${cs.filter(c => c.paso === 2).length}</b></div>
-      <div class="card kpi"><div class="lbl">Ya vendiendo</div><b>${cs.filter(c => c.paso === 6).length}</b></div>
-    </div>
-    <div class="embudo">${PASOS.map((p, k) => { const l = cs.filter(c => c.paso === k + 1); return `<div class="col"><h3><span>${k + 1} · ${p}</span><span>${l.length}</span></h3>
-      ${l.map(c => { const a = avanceFicha(c); return `<button type="button" class="cli" data-id="${c.id}"><span class="n">${esc(c.negocio)}</span><span class="c">${esc(c.contacto || '')}</span>
-        ${c.paso === 1 ? `<span class="barra"><i style="width:${a}%"></i></span><span class="c">Ingreso al ${a}% · visita ${fecha(c.ultima_visita)}</span>` : ''}
-        ${c.paso === 2 && c.llamada_en ? `<span><span class="chip v">📞 ${cita(c.llamada_en)}</span></span>` : ''}</button>`; }).join('')}</div>`; }).join('')}</div>`;
-  document.querySelectorAll('.cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
+    ${etapa ? etapaHTML(cs) : `<div class="etapas">${PASOS.map((p, k) => { const n = cs.filter(c => c.paso === k + 1).length;
+      return `<button type="button" class="etapa cortina" data-etapa="${k + 1}" style="--c:${COLOR[k]};transition-delay:${k * 80}ms"><span class="en"><i style="background:${COLOR[k]}"></i>0${k + 1}</span><span class="et">${p}</span><span class="ec">${n} ${n === 1 ? 'clienta' : 'clientas'}</span><span class="ea" aria-hidden="true">→</span></button>`; }).join('')}</div>`}`;
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
+  document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
+  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
@@ -323,16 +339,16 @@ function pintarDetalle() {
   const f = c.ficha || {}, link = PORTAL + c.token;
   const cat = (f.catalogo || []).filter(x => Object.values(x).some(v => String(v || '').trim()));
   $('app').innerHTML = `<div class="det">
-    <div><button type="button" class="btn s mini" id="volver">← Todas las clientes</button></div>
+    <div><button type="button" class="btn s mini" id="volver">← Volver</button></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
       <div><div class="lbl">${esc(rub(c).nombre)} · paso ${c.paso} de 6 · ${PASOS[c.paso - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a paso</span><select id="paso">${PASOS.map((p, k) => `<option value="${k + 1}" ${c.paso === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
       <label class="campo" style="min-width:170px"><span>Qué vende</span><select id="rubro">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}" ${c.rubro === k ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
       ${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ingreso</button>' : ''}</div></div>
     ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
-    <div class="card"><div class="lbl" style="margin-bottom:8px">Link de su portal</div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
+    <div class="card"><div class="lbl" style="margin-bottom:8px">Link directo de su panel <span style="text-transform:none;letter-spacing:0">(por si no ha creado su cuenta)</span></div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
-    ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Llamada agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
+    ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
     <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Guion de la llamada</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
     ${vistaDet === 'speech' ? speechHTML(c.informe, c) : vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
@@ -363,8 +379,16 @@ async function accion(body, ok) {
   try { await llamar('portal-crm-accion', body); D = await llamar('portal-crm-datos'); msg = ok; } catch (e) { msg = 'No se pudo guardar. Intenta de nuevo.'; }
   pintar();
 }
-if (auth) cargar(); else login();
+$('app').innerHTML = '<div style="min-height:50vh;display:flex;align-items:center;justify-content:center;color:var(--suave)">Cargando tu CRM…</div>'; cargar();
 setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llamar('portal-crm-datos').then(d => { D = d; pintar(); }).catch(() => {}); }, 60000);
+</script>
+<div class="cursor-lc1" aria-hidden="true"></div>
+<script>
+(() => { const c = document.querySelector('.cursor-lc1'); if (!c || matchMedia('(pointer:coarse)').matches) return;
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+  addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; c.classList.toggle('grande', !!e.target.closest('button,a,input,select,textarea,.cli')); });
+  (function mover() { cx += (x - cx) * .2; cy += (y - cy) * .2; c.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`; requestAnimationFrame(mover); })();
+})();
 </script>
 </body>
 </html>
