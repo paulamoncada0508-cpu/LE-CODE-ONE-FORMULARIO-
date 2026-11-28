@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271929">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271929">
-<script src="../movimiento.js?v=11271929"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11271938">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11271938">
+<script src="../movimiento.js?v=11271938"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11271929"></script>
+<script src="../rubros.js?v=11271938"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -219,6 +219,30 @@ function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
 let etapa = 0;
+const PLAN_BASE = [
+  ['Semana 1 · Análisis y bases', [['a1', 'Clienta ideal con las estadísticas de Instagram'], ['a2', 'Competencia: qué hacen, precios y qué comentan sus clientas'], ['a3', 'Referentes de estilo'], ['a4', 'Arreglar bases: bio, destacados, fotos y Google con reseñas'], ['a5', 'Píxel en la web (si tiene web)']]],
+  ['Semana 2 · Asistente y piezas', [['b1', 'Asistente de WhatsApp montado y probado'], ['b2', 'Servicios / inventario cargados'], ['b5', 'Panel (CRM) e informe diario'], ['b3', '2 o 3 piezas de prueba para la pauta'], ['b4', 'Orgánico mínimo: 3 publicaciones por semana (1 semana antes de pautar)']]],
+  ['Semana 3 · Prueba', [['c1', 'Campaña de prueba de 7 días con mensajes a WhatsApp'], ['c2', 'Escoger la pieza ganadora']]],
+  ['Mes 2 · Escalar', [['d1', 'Escalar la pieza ganadora'], ['d2', 'Reseñas de Google después de cada venta'], ['d3', 'Remarketing a quien escribió y no compró']]],
+  ['Mes 3 · Crecer', [['e1', 'Una red más (la que diga el análisis)'], ['e2', 'Recompra: el asistente le escribe a quien ya compró'], ['e3', 'Web solo si hace falta']]]];
+const planDe = c => c.plan && c.plan.grupos ? c.plan : { version: 1, grupos: PLAN_BASE.map(([t, its]) => ({ titulo: t, items: its.map(([id, x]) => ({ id, t: x, estado: 'falta', nota: '' })) })) };
+const SIG = { falta: 'en_curso', en_curso: 'hecho', hecho: 'falta' };
+const ICO = { falta: '○', en_curso: '●', hecho: '✓' };
+function planHTML(c) {
+  const P = planDe(c), todos = P.grupos.flatMap(g => g.items), hechos = todos.filter(i => i.estado === 'hecho').length, pct = Math.round(100 * hechos / todos.length);
+  const gi = P.grupos.findIndex(g => g.items.some(i => i.estado !== 'hecho'));
+  const ahora = todos.find(i => i.estado === 'en_curso') || todos.find(i => i.estado === 'falta');
+  return `<div class="plan">
+    <div class="plan-top card"><div><div class="lbl">Avance de la automatización</div><div class="plan-pct">${pct}%</div><div style="color:var(--suave)">${hechos} de ${todos.length} pasos hechos</div></div>
+      <div class="plan-ruta">${['Ingreso', 'Reunión', 'Automatización'].map((e, k) => `<span class="pr ${k < 2 ? 'ok' : 'va'}"><i>${k < 2 ? '✓' : '●'}</i>${e}</span>`).join('<b></b>')}</div>
+      ${ahora ? `<div class="plan-ahora"><div class="lbl">Ahora va en</div><div>${esc(ahora.t)}</div>${ahora.nota ? `<small>${esc(ahora.nota)}</small>` : ''}</div>` : '<div class="plan-ahora"><div>¡Plan completo! 🎉</div></div>'}
+      <div class="barra" style="grid-column:1/-1"><i style="width:${pct}%"></i></div></div>
+    <p style="color:var(--suave);font-size:14px;margin:0">Toca un paso para cambiarlo: ○ falta → ● en curso → ✓ hecho.</p>
+    ${P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length, est = h === g.items.length ? 'ok' : k === gi ? 'va' : 'luego';
+      return `<section class="plan-g ${est}"><h3><span class="pg-ic">${est === 'ok' ? '✓' : est === 'va' ? '●' : '○'}</span>${esc(g.titulo)}<small>${h}/${g.items.length}${est === 'va' ? ' · aquí va' : ''}</small></h3>
+        ${g.items.map(i => `<button type="button" class="plan-i ${i.estado}" data-plan="${i.id}"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>`).join('')}</section>`; }).join('')}
+  </div>`;
+}
 const COLOR = ['#E0628F', '#E0B45C', '#6FCF97'];
 function estadoCli(c) {
   if (c.paso === 1) return c.enviada_en ? ['lista', 'Ingreso completo ✓'] : ['proceso', 'Llenando · ' + avanceFicha(c) + '%'];
@@ -260,7 +284,7 @@ function pintar() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
-  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; msg = ''; pintar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : 'speech'; } msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
@@ -365,8 +389,8 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link directo de su panel <span style="text-transform:none;letter-spacing:0">(por si no ha creado su cuenta)</span></div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
-    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Guion de la reunión</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
-    ${vistaDet === 'speech' ? speechHTML(c.informe, c) : vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
+    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Automatización</button><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Guion de la reunión</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
+    ${vistaDet === 'plan' ? planHTML(c) : vistaDet === 'speech' ? speechHTML(c.informe, c) : vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
@@ -390,6 +414,10 @@ function pintarDetalle() {
   $('eliminar').onclick = () => { $('confirmaEliminar').style.display = 'block'; $('confirmaEliminar').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('noEliminar').onclick = () => { $('confirmaEliminar').style.display = 'none'; };
   $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; await accion({ accion: 'eliminar', id: c.id }, 'Clienta eliminada'); abierta = null; pintar(); };
+  document.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
+    const P = JSON.parse(JSON.stringify(planDe(c))); P.grupos.forEach(g => g.items.forEach(i => { if (i.id === b.dataset.plan) i.estado = SIG[i.estado]; }));
+    c.plan = P; pintar(); await accion({ accion: 'plan', id: c.id, plan: P }, 'Plan actualizado ✓');
+  });
   $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
   if ($('reabrir')) $('reabrir').onclick = async () => { await accion({ accion: 'reabrir_ficha', id: c.id }, 'Ingreso reabierto: ella puede volver a editarlo'); };
   $('gnotas').onclick = async () => { await accion({ accion: 'notas', id: c.id, notas: $('notas').value }, 'Notas guardadas ✓'); };
