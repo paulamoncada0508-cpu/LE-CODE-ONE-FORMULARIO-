@@ -212,3 +212,6 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .vi-t b{display:block;font-size:15px}.vi-t small{display:block;font-size:13px;color:var(--suave);line-height:1.5;margin-top:2px}
 .vi.ok{border-color:#1F4A33;background:#0F1C15}.vi.ok b{color:#6FCF97}
 @media (max-width:820px){.rp-etapas{grid-template-columns:1fr 1fr}}
+
+.vi-dile{color:#E9C77B!important}
+.rp-guia{font-size:15px!important}
