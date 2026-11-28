@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272201">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272201">
-<script src="../movimiento.js?v=11272201"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272209">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272209">
+<script src="../movimiento.js?v=11272209"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272201"></script>
+<script src="../rubros.js?v=11272209"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -220,14 +220,11 @@ function contador(n, k) {
 }
 let etapa = 0;
 const VINC = [
-  ['meta', 'Portafolio de Meta', 'Abre business.facebook.com desde tu celular o computador. Entra a Configuración, luego a Personas y toca "Agregar". Ahí escribes el correo de LE CODE ONE que te dicto ahora y le das CONTROL TOTAL. Así manejamos tu página, tu Instagram y tus anuncios sin pedirte ninguna clave.'],
-  ['igfb', 'Instagram y Facebook', 'Ahora revisemos que tu Instagram sea cuenta profesional y que esté conectado a tu página de Facebook. Así podemos ver quién te sigue de verdad: edad, ciudad y a qué horas te ven.'],
-  ['ads', 'Cuenta publicitaria', 'Ahora creamos tu cuenta de anuncios: país Colombia, moneda pesos y hora de Bogotá. Si ya tienes una, solo la compartimos.'],
-  ['tarjeta', 'Tarjeta de pauta', 'Aquí en Configuración de pagos pones tu tarjeta. Tranquila: nosotras nunca la vemos. Solo se cobra lo que tú apruebes para los anuncios.'],
-  ['whatsapp', 'WhatsApp del asistente', 'El número de tu asistente lo ponemos nosotras, no te preocupes por eso. Solo dime cómo quieres que aparezca el nombre: ¿con el de tu marca?'],
-  ['google', 'Google (ficha y reseñas)', '¿Ya tienes ficha en Google? Si sí, entra a tu ficha, toca "Personas y acceso" y nos agregas. Si no tienes, la creamos juntas ahora mismo.'],
-  ['api', 'App y permiso de la API (lo hago yo)', 'Ahora, con el acceso que me diste, creo la app de tu marca dentro de tu portafolio y le activo Instagram, WhatsApp y Anuncios. Es lo que permite que tu asistente y tus reportes funcionen solos. Solo te va a llegar una notificación para aprobar: dale aceptar.'],
-  ['datos', 'Política de datos', 'Por último: WhatsApp exige una política de datos. Nosotras la publicamos a nombre de tu marca. Solo confírmame tu nombre completo y tu correo.']];
+  ['meta', 'Darnos acceso a su Meta', 'Abre business.facebook.com, entra a Configuración, luego a Personas y toca "Agregar". Escribe el correo de LE CODE ONE que te dicto ahora y dale control total. Con eso nosotras manejamos todo lo de Meta, sin pedirte ninguna clave.'],
+  ['igfb', 'Conectar su Instagram', 'Ahora, en el mismo lugar, toca "Cuentas de Instagram" y entra con tu usuario y tu clave. Las escribes tú: yo no las veo. Así tu Instagram queda conectado para que la IA vea tus estadísticas y te ayude a publicar.'],
+  ['tarjeta', 'Su tarjeta para la pauta', 'Por último en Meta: en Pagos pones tu tarjeta. La pones tú y nosotras nunca la vemos. Solo se gasta lo que tú apruebes para los anuncios.'],
+  ['google', 'Google (si ya tiene ficha)', '¿Ya tienes ficha en Google? Si sí, entra y en "Personas y acceso" agregas el mismo correo. Si no tienes, no hagas nada: la creamos nosotras.']];
+const NOSOTRAS = ['Crear la cuenta de anuncios', 'Crear la app de la marca y sacar el permiso de la API (token guardado de forma segura)', 'Poner el número de WhatsApp del asistente', 'Publicar la política de datos', 'Montar el asistente con su inventario', 'Poner el píxel en la web (si tiene)'];
 function reunionHTML(c) {
   const I = c.informe || {}, cx = c.conexiones || {}, f = c.ficha || {}, nombre = (c.contacto || '').split(' ')[0] || 'ella';
   const P = planDe(c), n = VINC.filter(v => cx[v[0]]).length;
@@ -239,8 +236,8 @@ function reunionHTML(c) {
     ${parte(4, 'Su plan de ejecución', 'Este es tu plan de ejecución, en 5 etapas. Primero arreglamos tus bases, después montamos tu asistente y las piezas, luego probamos la pauta, después escalamos lo que funciona y al final crecemos a otra red. Cada etapa se abre cuando la anterior está lista, así nada queda a medias. Esto mismo lo vas a ver en tu panel.',
       `<div class="rp-etapas">${P.grupos.map((g, k) => `<div><b>${k + 1}</b><span>${esc(g.titulo)}</span><small>${['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'][k] || ''}</small></div>`).join('')}</div>`)}
     ${parte(5, 'Cómo trabajamos juntas', 'Trabajamos como socias: tú pones tu producto, tu aprobación y, cuando arranque, el presupuesto de la pauta. Nosotras ponemos todo lo demás: tu asistente, las bases, el contenido, las campañas y tus reportes. No pagas entrada: ganamos cuando tú vendes.', grafica('modelo', I, c))}
-    ${parte(6, 'Vinculación de cuentas · ' + n + ' de ' + VINC.length, 'Ahora sí, vamos a conectar tus cuentas para arrancar. Las hacemos juntas, una por una, y yo te voy diciendo dónde tocar. Si alguna no se deja, tranquila: la terminamos después por WhatsApp.',
-      `<div class="vinc">${VINC.map(([k, t, g]) => `<label class="vi ${cx[k] ? 'ok' : ''}"><input type="checkbox" data-vinc="${k}" ${cx[k] ? 'checked' : ''}><span class="vi-t"><b>${t}</b><small class="vi-dile">🗣️ ${g}</small></span></label>`).join('')}</div>`)}
+    ${parte(6, 'Vinculación de cuentas · ' + n + ' de ' + VINC.length, 'Ahora sí, solo necesito que hagas 4 cositas que únicamente tú puedes hacer, porque son tus accesos y tu tarjeta. Yo te voy diciendo dónde tocar. Todo lo demás lo hacemos nosotras con inteligencia artificial, sin que tengas que hacer nada.',
+      `<div class="vinc">${VINC.map(([k, t, g]) => `<label class="vi ${cx[k] ? 'ok' : ''}"><input type="checkbox" data-vinc="${k}" ${cx[k] ? 'checked' : ''}><span class="vi-t"><b>${t}</b><small class="vi-dile">🗣️ ${g}</small></span></label>`).join('')}<div class="vi-nos"><b>✨ Lo demás lo hacemos nosotras y la IA, sin que ella haga nada:</b><ul>${NOSOTRAS.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`)}
     ${parte(7, 'Cierre', `¡Listo, ${esc(nombre)}! Quedamos así: esta semana arrancamos la Etapa 1, y en tu panel te van llegando las cosas para que las apruebes. Cualquier cosa me escribes por WhatsApp. ¿Te quedó alguna duda?`, '')}
   </div>`;
 }
