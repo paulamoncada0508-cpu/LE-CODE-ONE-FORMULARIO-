@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272252">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272252">
-<script src="../movimiento.js?v=11272252"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11281816">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
+<script src="../movimiento.js?v=11281816"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272252"></script>
+<script src="../rubros.js?v=11281816"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -219,31 +219,35 @@ function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
 let etapa = 0;
-const VENTAS = {}; let mesV = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 7);
+const VENTAS = {}; let mesV = (() => { const d = new Date(Date.now() - 5 * 3600e3); return d.toISOString().slice(0, 7) + (d.getDate() <= 15 ? '-Q1' : '-Q2'); })();
 function mesesAtras(n) { const out = [], d = new Date(mesV + '-15'); d.setMonth(new Date().getMonth()); for (let k = 0; k < n; k++) { const x = new Date(); x.setDate(15); x.setMonth(x.getMonth() - k); out.push(x.toISOString().slice(0, 7)); } return out; }
-const nomMes = m => new Date(m + '-15').toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+const nomMes = m => { const b = new Date(m.slice(0, 7) + '-15').toLocaleDateString('es-CO', { month: 'long' }), fin = new Date(new Date(m.slice(0, 7) + '-01T12:00:00').getFullYear(), +m.slice(5, 7), 0).getDate();
+  return m.endsWith('-Q1') ? '1 al 15 de ' + b : m.endsWith('-Q2') ? '16 al ' + fin + ' de ' + b : b + ' completo'; };
+function periodos() { const out = []; mesesAtras(2).forEach(m => out.push(m + '-Q1', m + '-Q2', m)); return out; }
 function ventasHTML(c) {
   const key = c.id + mesV, V = VENTAS[key];
   if (!V) { llamar('portal-crm-accion', { accion: 'ventas', id: c.id, mes: mesV }).then(r => { VENTAS[key] = (r && r.ventas) || { nota: 'No pude traer los datos.' }; pintar(); }).catch(() => {}); }
-  const co = c.cobro || {}, pct = +co.pct || 0, cuota = +co.cuota || 0, valor = V ? +V.valor || 0 : 0, comision = Math.round(valor * pct / 100);
+  const co = c.cobro || {}, pct = +co.pct || 0, cuota = +co.cuota || 0, valor = V ? +V.valor || 0 : 0, conf = V ? +V.valor_confirmado || 0 : 0, base = conf || valor, comision = Math.round(base * pct / 100), quinc = mesV.includes('-Q'), cuotaP = quinc ? Math.round(cuota / 2) : cuota;
   const pasos = V ? [['Escribieron', V.conversaciones], ['Llegaron por la pauta', V.pauta], [V.nombre_pedidos === 'citas agendadas' ? 'Citas agendadas' : 'Pedidos', V.pedidos], ['Ventas', V.ventas]].filter(x => x[1] !== null && x[1] !== undefined) : [];
   const max = Math.max(1, ...pasos.map(x => +x[1] || 0)), conv = V && V.conversaciones ? Math.round(100 * (V.ventas || 0) / V.conversaciones) : null;
   return `<div class="ventas">
-    <div class="filtros">${mesesAtras(4).map(m => `<button type="button" class="filtro" data-mesv="${m}" aria-selected="${m === mesV}" style="text-transform:capitalize">${nomMes(m)}</button>`).join('')}</div>
+    <div class="filtros">${periodos().map(m => `<button type="button" class="filtro" data-mesv="${m}" aria-selected="${m === mesV}" style="text-transform:capitalize">${nomMes(m)}</button>`).join('')}</div>
     ${!V ? '<div class="card" style="color:var(--suave)">Trayendo las ventas del mes…</div>' : `
-    <section class="rp" style="padding:18px 20px!important;gap:10px!important"><div class="rp-num">Embudo de ${nomMes(mesV)}</div>
+    <section class="rp" style="padding:18px 20px!important;gap:10px!important"><div class="rp-num" style="text-transform:capitalize">Embudo · ${nomMes(mesV)}</div>
       <div class="emb">${pasos.map(([t, n], k) => `<div class="emb-f"><span class="emb-t">${t}</span><span class="emb-b"><i style="width:${Math.max(4, Math.round(100 * (+n || 0) / max))}%;opacity:${1 - k * 0.15}"></i></span><b>${n}</b></div>`).join('')}</div>
       <div class="ventaja" style="margin:4px 0 0"><div class="vj con"><span>Valor vendido en el mes</span><b>${pesos(valor)}</b></div>
         <div class="vj"><span>De cada 100 que escriben, compran</span><b>${conv === null ? '—' : conv}</b></div>
         <div class="vj"><span>Venta promedio</span><b>${V.ventas ? pesos(Math.round(valor / V.ventas)) : '—'}</b></div></div>
+      <div class="conf"><span class="dia-ok">✓ Confirmadas por la clienta: <b>${V.confirmadas || 0}</b> (${pesos(conf)})</span><span class="dia-no">✕ No se hicieron: <b>${V.no_se_hizo || 0}</b></span><span>Sin marcar: <b>${Math.max(0, (V.pedidos || 0) - (V.confirmadas || 0) - (V.no_se_hizo || 0))}</b></span></div>
       ${V.nota ? `<p style="margin:0;font-size:13px;color:var(--gris)">ℹ️ ${esc(V.nota)}</p>` : ''}</section>
-    <section class="rp" style="padding:18px 20px!important;gap:10px!important"><div class="rp-num">Cobro de ${nomMes(mesV)}</div>
+    <section class="rp" style="padding:18px 20px!important;gap:10px!important"><div class="rp-num" style="text-transform:capitalize">Cobro · ${nomMes(mesV)}</div>
       <div class="roi-in"><label>Tu comisión (%)<input type="number" min="0" max="100" step="1" id="cobPct" value="${pct || ''}" placeholder="Ej: 10"></label>
         <label>Cuota de herramientas ($ al mes)<input type="number" min="0" step="10000" id="cobCuota" value="${cuota || ''}" placeholder="Ej: 100000"></label><span></span>
         <button type="button" class="btn p mini" id="cobGuardar">Guardar</button></div>
-      <table class="roi-t"><tr><td>Comisión (${pct}% de ${pesos(valor)})</td><td>${pesos(comision)}</td></tr>
-        <tr><td>Cuota de herramientas</td><td>${pesos(cuota)}</td></tr>
-        <tr><td><b>Total a cobrar</b></td><td><b class="roi-mas" style="font-size:20px">${pesos(comision + cuota)}</b></td></tr></table>
+      <table class="roi-t"><tr><td>Comisión (${pct}% de ${pesos(base)} ${conf ? 'confirmado' : 'sin confirmar aún'})</td><td>${pesos(comision)}</td></tr>
+        <tr><td>Cuota de herramientas${quinc ? ' (media cuota, es quincena)' : ''}</td><td>${pesos(cuotaP)}</td></tr>
+        <tr><td><b>Total a cobrar</b></td><td><b class="roi-mas" style="font-size:20px">${pesos(comision + cuotaP)}</b></td></tr></table>
+      ${!conf && valor ? '<p style="margin:0;font-size:13px;color:#E9C77B">⚠️ La clienta todavía no ha marcado sus ventas en "Mi día". Cobra con lo confirmado para no equivocarte.</p>' : ''}
     </section>`}
   </div>`;
 }
