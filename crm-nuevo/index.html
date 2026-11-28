@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271938">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271938">
-<script src="../movimiento.js?v=11271938"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11271949">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11271949">
+<script src="../movimiento.js?v=11271949"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11271938"></script>
+<script src="../rubros.js?v=11271949"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -220,27 +220,36 @@ function contador(n, k) {
 }
 let etapa = 0;
 const PLAN_BASE = [
-  ['Semana 1 · Análisis y bases', [['a1', 'Clienta ideal con las estadísticas de Instagram'], ['a2', 'Competencia: qué hacen, precios y qué comentan sus clientas'], ['a3', 'Referentes de estilo'], ['a4', 'Arreglar bases: bio, destacados, fotos y Google con reseñas'], ['a5', 'Píxel en la web (si tiene web)']]],
-  ['Semana 2 · Asistente y piezas', [['b1', 'Asistente de WhatsApp montado y probado'], ['b2', 'Servicios / inventario cargados'], ['b5', 'Panel (CRM) e informe diario'], ['b3', '2 o 3 piezas de prueba para la pauta'], ['b4', 'Orgánico mínimo: 3 publicaciones por semana (1 semana antes de pautar)']]],
-  ['Semana 3 · Prueba', [['c1', 'Campaña de prueba de 7 días con mensajes a WhatsApp'], ['c2', 'Escoger la pieza ganadora']]],
-  ['Mes 2 · Escalar', [['d1', 'Escalar la pieza ganadora'], ['d2', 'Reseñas de Google después de cada venta'], ['d3', 'Remarketing a quien escribió y no compró']]],
-  ['Mes 3 · Crecer', [['e1', 'Una red más (la que diga el análisis)'], ['e2', 'Recompra: el asistente le escribe a quien ya compró'], ['e3', 'Web solo si hace falta']]]];
+  ['Análisis y bases', [['a1', 'Clienta ideal con las estadísticas de Instagram'], ['a2', 'Competencia: qué hacen, precios y qué comentan sus clientas'], ['a3', 'Referentes de estilo'], ['a4', 'Arreglar bases: bio, destacados, fotos y Google con reseñas'], ['a5', 'Píxel en la web (si tiene web)']]],
+  ['Asistente y piezas', [['b1', 'Asistente de WhatsApp montado y probado'], ['b2', 'Servicios / inventario cargados'], ['b5', 'Panel (CRM) e informe diario'], ['b3', '2 o 3 piezas de prueba para la pauta'], ['b4', 'Orgánico mínimo: 3 publicaciones por semana (1 semana antes de pautar)']]],
+  ['Campaña de prueba', [['c1', 'Campaña de prueba de 7 días con mensajes a WhatsApp'], ['c2', 'Escoger la pieza ganadora']]],
+  ['Escalar', [['d1', 'Escalar la pieza ganadora'], ['d2', 'Reseñas de Google después de cada venta'], ['d3', 'Remarketing a quien escribió y no compró']]],
+  ['Crecer', [['e1', 'Una red más (la que diga el análisis)'], ['e2', 'Recompra: el asistente le escribe a quien ya compró'], ['e3', 'Web solo si hace falta']]]];
 const planDe = c => c.plan && c.plan.grupos ? c.plan : { version: 1, grupos: PLAN_BASE.map(([t, its]) => ({ titulo: t, items: its.map(([id, x]) => ({ id, t: x, estado: 'falta', nota: '' })) })) };
 const SIG = { falta: 'en_curso', en_curso: 'hecho', hecho: 'falta' };
 const ICO = { falta: '○', en_curso: '●', hecho: '✓' };
+const CUANDO = ['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'];
+let abiertaG = -1;
+function estadosPlan(P) { let va = -1;
+  return P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length, lista = h === g.items.length;
+    if (lista && va < 0) return { k, h, n: g.items.length, est: 'ok' };
+    if (va < 0) { va = k; return { k, h, n: g.items.length, est: 'va' }; }
+    return { k, h, n: g.items.length, est: 'lock' }; }); }
 function planHTML(c) {
-  const P = planDe(c), todos = P.grupos.flatMap(g => g.items), hechos = todos.filter(i => i.estado === 'hecho').length, pct = Math.round(100 * hechos / todos.length);
-  const gi = P.grupos.findIndex(g => g.items.some(i => i.estado !== 'hecho'));
-  const ahora = todos.find(i => i.estado === 'en_curso') || todos.find(i => i.estado === 'falta');
+  const P = planDe(c), E = estadosPlan(P), todos = P.grupos.flatMap(g => g.items), pct = Math.round(100 * todos.filter(i => i.estado === 'hecho').length / todos.length);
+  const va = E.find(e => e.est === 'va');
   return `<div class="plan">
-    <div class="plan-top card"><div><div class="lbl">Avance de la automatización</div><div class="plan-pct">${pct}%</div><div style="color:var(--suave)">${hechos} de ${todos.length} pasos hechos</div></div>
-      <div class="plan-ruta">${['Ingreso', 'Reunión', 'Automatización'].map((e, k) => `<span class="pr ${k < 2 ? 'ok' : 'va'}"><i>${k < 2 ? '✓' : '●'}</i>${e}</span>`).join('<b></b>')}</div>
-      ${ahora ? `<div class="plan-ahora"><div class="lbl">Ahora va en</div><div>${esc(ahora.t)}</div>${ahora.nota ? `<small>${esc(ahora.nota)}</small>` : ''}</div>` : '<div class="plan-ahora"><div>¡Plan completo! 🎉</div></div>'}
-      <div class="barra" style="grid-column:1/-1"><i style="width:${pct}%"></i></div></div>
-    <p style="color:var(--suave);font-size:14px;margin:0">Toca un paso para cambiarlo: ○ falta → ● en curso → ✓ hecho.</p>
-    ${P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length, est = h === g.items.length ? 'ok' : k === gi ? 'va' : 'luego';
-      return `<section class="plan-g ${est}"><h3><span class="pg-ic">${est === 'ok' ? '✓' : est === 'va' ? '●' : '○'}</span>${esc(g.titulo)}<small>${h}/${g.items.length}${est === 'va' ? ' · aquí va' : ''}</small></h3>
-        ${g.items.map(i => `<button type="button" class="plan-i ${i.estado}" data-plan="${i.id}"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>`).join('')}</section>`; }).join('')}
+    <div class="plan-res"><div>${va ? `Va en la <b>Etapa ${va.k + 1} · ${esc(P.grupos[va.k].titulo)}</b>` : '<b>¡Plan completo! 🎉</b>'}</div><div class="plan-pc">${pct}%</div>
+      <div class="barra"><i style="width:${pct}%"></i></div></div>
+    ${P.grupos.map((g, k) => { const e = E[k], abierta = e.est === 'va' || abiertaG === k;
+      const adel = e.est === 'lock' ? g.items.filter(i => i.estado === 'hecho').length : 0;
+      return `<section class="et ${e.est}">
+        <button type="button" class="et-h" data-grupo="${k}" ${e.est === 'lock' ? 'disabled' : ''}>
+          <span class="et-ic">${e.est === 'ok' ? '✓' : e.est === 'va' ? k + 1 : '🔒'}</span>
+          <span class="et-t">Etapa ${k + 1} · ${esc(g.titulo)}<small>${CUANDO[k] || ''}${e.est === 'lock' ? ` · se abre al terminar la etapa ${k}${adel ? ` · ${adel} ya adelantado${adel > 1 ? 's' : ''}` : ''}` : ''}</small></span>
+          <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? `${e.h}/${e.n}` : ''}</span></button>
+        ${abierta ? `<div class="et-items">${g.items.map(i => `<button type="button" class="plan-i ${i.estado}" data-plan="${i.id}"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
+      </section>`; }).join('')}
   </div>`;
 }
 const COLOR = ['#E0628F', '#E0B45C', '#6FCF97'];
@@ -414,6 +423,7 @@ function pintarDetalle() {
   $('eliminar').onclick = () => { $('confirmaEliminar').style.display = 'block'; $('confirmaEliminar').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('noEliminar').onclick = () => { $('confirmaEliminar').style.display = 'none'; };
   $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; await accion({ accion: 'eliminar', id: c.id }, 'Clienta eliminada'); abierta = null; pintar(); };
+  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { const k = +b.dataset.grupo; abiertaG = abiertaG === k ? -1 : k; pintar(); });
   document.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const P = JSON.parse(JSON.stringify(planDe(c))); P.grupos.forEach(g => g.items.forEach(i => { if (i.id === b.dataset.plan) i.estado = SIG[i.estado]; }));
     c.plan = P; pintar(); await accion({ accion: 'plan', id: c.id, plan: P }, 'Plan actualizado ✓');
