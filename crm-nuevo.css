@@ -220,3 +220,33 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .vi-nos{border:1px dashed #1F4A33;border-radius:14px;padding:12px 16px;background:#0F1C15;font-size:14px;color:var(--suave)}
 .vi-nos b{color:#6FCF97}
 .vi-nos ul{margin:8px 0 0;padding-left:20px;line-height:1.7}
+
+/* ===== Mantenimiento 2: por negocio y por día ===== */
+.sem{background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:16px 20px}
+.sem-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.sem-g div{display:flex;flex-direction:column;gap:2px}.sem-g b{font-family:var(--f-gigante);font-size:30px;color:#fff}.sem-g span{font-size:13px;color:var(--suave)}
+.sem-g i{font-style:normal;font-weight:700}.sem-g i.bien{color:#6FCF97}.sem-g i.mal{color:#FF8A8A}
+.dia-c{background:var(--sup);border:1px solid var(--linea);border-radius:18px;overflow:hidden}
+.dia-h{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto 16px;gap:14px;align-items:center;width:100%;box-sizing:border-box;padding:14px 18px}
+.dia-f{font-family:var(--f-gigante);font-weight:700;font-size:17px;text-transform:capitalize}.dia-r{font-size:13px;color:var(--suave)}
+.dia-b{padding:0 18px 16px;display:flex;flex-direction:column;gap:12px}
+.dia-s h4{margin:0 0 6px;font-size:14px}.dia-s ol{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--texto)}
+.dia-s .mant-f{margin-bottom:6px;grid-template-columns:1fr auto}
+.mant-e.pedida{color:#E9C77B}
+@media (max-width:720px){.sem-g{grid-template-columns:1fr 1fr}.dia-h{grid-template-columns:1fr auto 16px}.dia-r{display:none}}
+
+/* ===== Planeación compacta + ROI ===== */
+.rp{padding:0!important;gap:0!important}
+.rp-h{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;padding:14px 20px}
+.rp .rp-guia{margin:0 20px 10px}.rp .rp-img{margin:0 20px 18px}
+.rp.cerrada{background:#140E11}
+.reunion{gap:10px!important}
+.roi-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.roi-in label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--suave);font-weight:600}
+.roi-in input{padding:10px 12px;border-radius:10px}
+.roi-t{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:14px}
+.roi-t th,.roi-t td{padding:8px 10px;border-bottom:1px solid var(--linea);text-align:right}
+.roi-t th:first-child,.roi-t td:first-child{text-align:left;color:var(--suave)}
+.roi-t th{font-family:var(--f-mono);font-size:12px;color:var(--gris)}
+.roi-g{font-size:15px;margin-bottom:10px}.roi-mas{color:#6FCF97}
+@media (max-width:720px){.roi-in{grid-template-columns:1fr 1fr}}
