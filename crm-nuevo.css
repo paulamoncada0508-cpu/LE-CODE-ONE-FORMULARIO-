@@ -111,3 +111,7 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .fc-f{color:var(--gris);font-size:20px;text-align:right}
 .fila-cli:hover .fc-f{color:#fff}
 @media (max-width:640px){.fila-cab{display:none}.fila-cli{grid-template-columns:1fr 24px;gap:6px}.fc-c,.fc-e{grid-column:1}.fc-f{grid-row:1;grid-column:2}}
+
+.etapas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.etapas.tres{}
+.etapa{min-height:260px}
