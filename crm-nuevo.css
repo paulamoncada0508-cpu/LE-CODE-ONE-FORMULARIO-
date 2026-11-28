@@ -180,3 +180,18 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 /* Link de la clienta: compacto */
 .link code{display:none}
 .link{gap:6px}
+
+/* ===== Mantenimiento (28-nov) ===== */
+.vistas{display:flex;gap:6px;border-bottom:1px solid var(--linea);margin-top:4px}
+.vista{all:unset;cursor:pointer;padding:12px 18px;font-weight:600;font-size:16px;color:var(--gris);border-bottom:3px solid transparent;margin-bottom:-1px}
+.vista[aria-selected=true]{color:#fff;border-color:#E0628F}
+.vista b{font-family:var(--f-mono);font-size:12px;background:#E0628F;color:#fff;border-radius:999px;padding:2px 8px;margin-left:4px}
+.mant-dia{display:flex;flex-direction:column;gap:8px}
+.mant-dia h3{margin:10px 0 0;font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);font-weight:500}
+.mant-f{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px 16px}
+.mant-t{font-size:15px;line-height:1.5}
+.mant-b{display:flex;gap:6px;align-items:center}
+.mant-f.aplicada .mant-t,.mant-f.descartada .mant-t{color:var(--gris);text-decoration:line-through;text-decoration-color:#5A4650}
+.mant-e{font-size:13px;font-weight:600;color:#6FCF97}
+.mant-f.descartada .mant-e{color:var(--gris)}
+@media (max-width:720px){.mant-f{grid-template-columns:1fr}}
