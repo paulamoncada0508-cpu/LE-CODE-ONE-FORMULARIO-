@@ -270,6 +270,7 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 /* ===== Ventas y cobros ===== */
 .ventas{display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto;width:100%}
 .emb{display:flex;flex-direction:column;gap:10px}
+.conf{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--suave)}.conf .dia-ok b{color:#6FCF97}.conf .dia-no b{color:#FF8A8A}
 .emb-f{display:grid;grid-template-columns:190px 1fr 60px;gap:12px;align-items:center}
 .emb-t{font-size:14px;color:var(--suave)}.emb-f b{font-family:var(--f-gigante);font-size:22px;text-align:right}
 .emb-b{height:28px;background:#1A1216;border-radius:8px;overflow:hidden}.emb-b i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7A3B52,#E0628F)}
