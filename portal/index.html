@@ -106,9 +106,9 @@ textarea{resize:vertical;min-height:60px}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--gris)}
 @media (max-width:640px){h1{font-size:30px}article{padding:20px}.avance{width:100%}aside{max-width:none}.bienvenida{padding:40px 20px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271953">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271953">
-<script src="../movimiento.js?v=11271953"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272217">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272217">
+<script src="../movimiento.js?v=11272217"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -117,7 +117,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-s
 </div></header>
 <div class="wrap"><main id="app"><div class="centro">Cargando tu panel…</div></main></div>
 
-<script src="../rubros.js?v=11271953"></script>
+<script src="../rubros.js?v=11272217"></script>
 <script>
 const API = 'https://q3uhvgat.rpcld.co/webhook/portal-cliente';
 let T = new URLSearchParams(location.search).get('c') || '';
@@ -228,7 +228,7 @@ function pintar() {
   pintarSeccion(); pintarAvance();
 }
 
-let abiertaG = -1;
+let abiertaG = -1; const ABRE = {};
 function pintarPlan(pie) {
   const P = C.plan, CU = ['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'], ICO = { falta: '○', en_curso: '●', hecho: '✓' };
   let va = -1; const E = P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length;
@@ -239,14 +239,14 @@ function pintarPlan(pie) {
       <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)">Tu automatización</h1></section>
     <div class="plan">
       <div class="plan-res"><div>${va >= 0 ? `Vas en la <b>Etapa ${va + 1} · ${esc(P.grupos[va].titulo)}</b>` : '<b>¡Plan completo! 🎉</b>'}</div><div class="plan-pc">${pct}%</div><div class="barra"><i style="width:${pct}%"></i></div></div>
-      ${P.grupos.map((g, k) => { const e = E[k], abierta = e.est === 'va' || abiertaG === k;
-        return `<section class="et ${e.est}"><button type="button" class="et-h" data-grupo="${k}" ${e.est === 'lock' ? 'disabled' : ''}>
+      ${P.grupos.map((g, k) => { const e = E[k], abierta = k in ABRE ? ABRE[k] : e.est === 'va';
+        return `<section class="et ${e.est}"><button type="button" class="et-h" data-grupo="${k}" data-ab="${abierta ? 1 : 0}" aria-expanded="${abierta}">
           <span class="et-ic">${e.est === 'ok' ? '✓' : e.est === 'va' ? k + 1 : '🔒'}</span>
           <span class="et-t">Etapa ${k + 1} · ${esc(g.titulo)}<small>${CU[k] || ''}${e.est === 'lock' ? ' · se abre al terminar la anterior' : ''}</small></span>
-          <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? e.h + '/' + e.n : ''}</span></button>
+          <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? e.h + '/' + e.n : ''}</span><span class="et-fl">${abierta ? '▾' : '▸'}</span></button>
           ${abierta ? `<div class="et-items">${g.items.map(i => `<div class="plan-i ${i.estado}" style="cursor:default"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}</span></div>`).join('')}</div>` : ''}</section>`; }).join('')}
     </div>${pie}`;
-  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { const k = +b.dataset.grupo; abiertaG = abiertaG === k ? -1 : k; pintarPlan(pie); });
+  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { ABRE[+b.dataset.grupo] = b.dataset.ab !== '1'; pintarPlan(pie); });
 }
 function campo(s, q) {
   if (q[0] === 'g') return `<div class="grupo">${q[1]}</div>`;
