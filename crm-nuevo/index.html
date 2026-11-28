@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272216">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272216">
-<script src="../movimiento.js?v=11272216"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272217">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272217">
+<script src="../movimiento.js?v=11272217"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272216"></script>
+<script src="../rubros.js?v=11272217"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -276,7 +276,7 @@ const planDe = c => c.plan && c.plan.grupos ? c.plan : { version: 1, grupos: PLA
 const SIG = { falta: 'en_curso', en_curso: 'hecho', hecho: 'falta' };
 const ICO = { falta: '○', en_curso: '●', hecho: '✓' };
 const CUANDO = ['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'];
-let abiertaG = -1;
+let abiertaG = -1; const ABRE = {};
 function estadosPlan(P) { let va = -1;
   return P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length, lista = h === g.items.length;
     if (lista && va < 0) return { k, h, n: g.items.length, est: 'ok' };
@@ -288,14 +288,14 @@ function planHTML(c) {
   return `<div class="plan">
     <div class="plan-res"><div>${va ? `Va en la <b>Etapa ${va.k + 1} · ${esc(P.grupos[va.k].titulo)}</b>` : '<b>¡Plan completo! 🎉</b>'}</div><div class="plan-pc">${pct}%</div>
       <div class="barra"><i style="width:${pct}%"></i></div></div>
-    ${P.grupos.map((g, k) => { const e = E[k], abierta = e.est === 'va' || abiertaG === k;
+    ${P.grupos.map((g, k) => { const e = E[k], abierta = (c.id + k) in ABRE ? ABRE[c.id + k] : e.est === 'va';
       const adel = e.est === 'lock' ? g.items.filter(i => i.estado === 'hecho').length : 0;
       return `<section class="et ${e.est}">
-        <button type="button" class="et-h" data-grupo="${k}" ${e.est === 'lock' ? 'disabled' : ''}>
+        <button type="button" class="et-h" data-grupo="${k}" data-ab="${abierta ? 1 : 0}" aria-expanded="${abierta}">
           <span class="et-ic">${e.est === 'ok' ? '✓' : e.est === 'va' ? k + 1 : '🔒'}</span>
           <span class="et-t">Etapa ${k + 1} · ${esc(g.titulo)}<small>${CUANDO[k] || ''}${e.est === 'lock' ? ` · se abre al terminar la etapa ${k}${adel ? ` · ${adel} ya adelantado${adel > 1 ? 's' : ''}` : ''}` : ''}</small></span>
-          <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? `${e.h}/${e.n}` : ''}</span></button>
-        ${abierta ? `<div class="et-items">${g.items.map(i => `<div class="pi-w"><button type="button" class="plan-i ${i.estado}" data-plan="${i.id}"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>${i.entrega ? `<details class="pi-d"><summary>📄 Ver lo que hicimos</summary><div>${esc(i.entrega)}</div></details>` : ''}</div>`).join('')}</div>` : ''}
+          <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? `${e.h}/${e.n}` : ''}</span><span class="et-fl">${abierta ? '▾' : '▸'}</span></button>
+        ${abierta ? `<div class="et-items">${g.items.map(i => `<div class="pi-w"><button type="button" class="plan-i ${i.estado}" ${e.est === 'lock' ? 'disabled title="Se marca cuando se abra esta etapa"' : `data-plan="${i.id}"`}><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>${i.entrega ? `<details class="pi-d"><summary>📄 Ver lo que hicimos</summary><div>${esc(i.entrega)}</div></details>` : ''}</div>`).join('')}</div>` : ''}
       </section>`; }).join('')}
   </div>`;
 }
@@ -478,7 +478,7 @@ function pintarDetalle() {
     const cx = Object.assign({}, c.conexiones || {}); cx[x.dataset.vinc] = x.checked; c.conexiones = cx; pintar();
     await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Vinculación guardada ✓');
   });
-  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { const k = +b.dataset.grupo; abiertaG = abiertaG === k ? -1 : k; pintar(); });
+  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { ABRE[c.id + b.dataset.grupo] = b.dataset.ab !== '1'; pintar(); });
   document.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const P = JSON.parse(JSON.stringify(planDe(c))); P.grupos.forEach(g => g.items.forEach(i => { if (i.id === b.dataset.plan) i.estado = SIG[i.estado]; }));
     c.plan = P; pintar(); await accion({ accion: 'plan', id: c.id, plan: P }, 'Plan actualizado ✓');
