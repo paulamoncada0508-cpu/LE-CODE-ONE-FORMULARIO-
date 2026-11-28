@@ -106,9 +106,9 @@ textarea{resize:vertical;min-height:60px}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--gris)}
 @media (max-width:640px){h1{font-size:30px}article{padding:20px}.avance{width:100%}aside{max-width:none}.bienvenida{padding:40px 20px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271816">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271816">
-<script src="../movimiento.js?v=11271816"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11271953">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11271953">
+<script src="../movimiento.js?v=11271953"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -117,7 +117,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-s
 </div></header>
 <div class="wrap"><main id="app"><div class="centro">Cargando tu panel…</div></main></div>
 
-<script src="../rubros.js?v=11271816"></script>
+<script src="../rubros.js?v=11271953"></script>
 <script>
 const API = 'https://q3uhvgat.rpcld.co/webhook/portal-cliente';
 let T = new URLSearchParams(location.search).get('c') || '';
@@ -192,6 +192,7 @@ function textoCita(iso) { const d = new Date(iso); return DIAS[d.getDay()] + ' '
 function pintar() {
   $('yo').innerHTML = `<div><div style="font-size:14px;font-weight:600">${esc(C.contacto || '')}</div><div class="s">${esc(C.negocio)}</div></div><div class="a">${esc((C.contacto || C.negocio).split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase())}</div>`;
   const pie = `<footer><span>LE CODE ONE · Socia IA</span><span>¿Prefieres llenarlo con Paula? Escríbele y lo hacen juntas en llamada</span></footer>`;
+  if (C.paso >= 4 && C.plan && C.plan.grupos) { pintarPlan(pie); return; }
   if (C.enviada) {
     const cita = C.llamada_en || val('llamada', 'cuando');
     $('app').innerHTML = `<section class="listo">
@@ -227,6 +228,26 @@ function pintar() {
   pintarSeccion(); pintarAvance();
 }
 
+let abiertaG = -1;
+function pintarPlan(pie) {
+  const P = C.plan, CU = ['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'], ICO = { falta: '○', en_curso: '●', hecho: '✓' };
+  let va = -1; const E = P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length;
+    if (h === g.items.length && va < 0) return { h, n: g.items.length, est: 'ok' }; if (va < 0) { va = k; return { h, n: g.items.length, est: 'va' }; } return { h, n: g.items.length, est: 'lock' }; });
+  const todos = P.grupos.flatMap(g => g.items), pct = Math.round(100 * todos.filter(i => i.estado === 'hecho').length / todos.length);
+  $('app').innerHTML = `<section style="display:flex;flex-direction:column;gap:6px">
+      <div class="kicker">// LE CODE ONE · Socia IA</div>
+      <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)">Tu automatización</h1></section>
+    <div class="plan">
+      <div class="plan-res"><div>${va >= 0 ? `Vas en la <b>Etapa ${va + 1} · ${esc(P.grupos[va].titulo)}</b>` : '<b>¡Plan completo! 🎉</b>'}</div><div class="plan-pc">${pct}%</div><div class="barra"><i style="width:${pct}%"></i></div></div>
+      ${P.grupos.map((g, k) => { const e = E[k], abierta = e.est === 'va' || abiertaG === k;
+        return `<section class="et ${e.est}"><button type="button" class="et-h" data-grupo="${k}" ${e.est === 'lock' ? 'disabled' : ''}>
+          <span class="et-ic">${e.est === 'ok' ? '✓' : e.est === 'va' ? k + 1 : '🔒'}</span>
+          <span class="et-t">Etapa ${k + 1} · ${esc(g.titulo)}<small>${CU[k] || ''}${e.est === 'lock' ? ' · se abre al terminar la anterior' : ''}</small></span>
+          <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? e.h + '/' + e.n : ''}</span></button>
+          ${abierta ? `<div class="et-items">${g.items.map(i => `<div class="plan-i ${i.estado}" style="cursor:default"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}</span></div>`).join('')}</div>` : ''}</section>`; }).join('')}
+    </div>${pie}`;
+  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { const k = +b.dataset.grupo; abiertaG = abiertaG === k ? -1 : k; pintarPlan(pie); });
+}
 function campo(s, q) {
   if (q[0] === 'g') return `<div class="grupo">${q[1]}</div>`;
   const v = esc(val(s, q[0])), largo = q[4];
