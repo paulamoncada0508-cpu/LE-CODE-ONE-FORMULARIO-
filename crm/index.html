@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272218">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272218">
-<script src="../movimiento.js?v=11272218"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272227">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272227">
+<script src="../movimiento.js?v=11272227"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272218"></script>
+<script src="../rubros.js?v=11272227"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -225,14 +225,34 @@ const VINC = [
   ['tarjeta', 'Su tarjeta para la pauta', 'Por último en Meta: en Pagos pones tu tarjeta. La pones tú y nosotras nunca la vemos. Solo se gasta lo que tú apruebes para los anuncios.'],
   ['google', 'Google (si ya tiene ficha)', '¿Ya tienes ficha en Google? Si sí, entra y en "Personas y acceso" agregas el mismo correo. Si no tienes, no hagas nada: la creamos nosotras.']];
 const NOSOTRAS = ['Crear la cuenta de anuncios', 'Crear la app de la marca y sacar el permiso de la API (token guardado de forma segura)', 'Poner el número de WhatsApp del asistente', 'Publicar la política de datos', 'Montar el asistente con su inventario', 'Poner el píxel en la web (si tiene)'];
+const RAB = {};
+const numDe = v => { const m = String(v || '').replace(/\./g, '').match(/\d+/); return m ? +m[0] : 0; };
+function roiDe(c) { const f = c.ficha || {}, r = (c.informe || {}).roi || {};
+  return { hoy: r.hoy != null ? +r.hoy : numDe((f.negocio || {}).ventas_mes), ticket: r.ticket != null ? +r.ticket : numDe((f.negocio || {}).precio_prom), meta: r.meta != null ? +r.meta : numDe((f.metas || {}).meta_ventas) }; }
+function roiHTML(c) {
+  const R = roiDe(c), ok = R.hoy > 0 && R.ticket > 0 && R.meta > 0;
+  const v = k => Math.round(R.hoy + (R.meta - R.hoy) * k / 3), filas = [['Hoy', R.hoy], ['Mes 1', v(1)], ['Mes 2', v(2)], ['Mes 3', R.meta]];
+  const campos = `<div class="roi-in"><label>Vende hoy al mes<input type="number" min="0" id="roiHoy" value="${R.hoy || ''}" placeholder="ventas"></label>
+    <label>Precio promedio<input type="number" min="0" id="roiTicket" value="${R.ticket || ''}" placeholder="$"></label>
+    <label>Meta al mes (en 3 meses)<input type="number" min="0" id="roiMeta" value="${R.meta || ''}" placeholder="ventas"></label>
+    <button type="button" class="btn p mini" id="roiGuardar">Calcular y guardar</button></div>`;
+  if (!ok) return campos + '<p style="color:var(--suave);margin:8px 0 0">Llena los 3 números con ella y toca "Calcular".</p>';
+  const I = { ruta: filas.map(([e, n]) => ({ etapa: e, ventas: n, ingreso: n * R.ticket })), meta_ventas: R.meta };
+  return campos + `<table class="roi-t"><tr><th></th>${filas.map(f => `<th>${f[0]}</th>`).join('')}</tr>
+    <tr><td>Ventas al mes</td>${filas.map(f => `<td>${f[1]}</td>`).join('')}</tr>
+    <tr><td>Ingresos al mes</td>${filas.map(f => `<td>${pesos(f[1] * R.ticket)}</td>`).join('')}</tr></table>
+    <div class="roi-g">En 3 meses puede pasar de <b>${pesos(R.hoy * R.ticket)}</b> a <b>${pesos(R.meta * R.ticket)}</b> al mes: <b class="roi-mas">+${pesos((R.meta - R.hoy) * R.ticket)} al mes</b></div>
+    ${grafica('ruta', I, c)}`;
+}
 function reunionHTML(c) {
   const I = c.informe || {}, cx = c.conexiones || {}, f = c.ficha || {}, nombre = (c.contacto || '').split(' ')[0] || 'ella';
   const P = planDe(c), n = VINC.filter(v => cx[v[0]]).length;
-  const parte = (k, titulo, guia, img) => `<section class="rp"><div class="rp-num">${k} · ${titulo}</div><div class="rp-guia">🗣️ ${guia}</div>${img ? `<div class="rp-img">${img}</div>` : ''}</section>`;
+  const parte = (k, titulo, guia, img) => { const ab = (c.id + k) in RAB ? RAB[c.id + k] : k === 1;
+    return `<section class="rp ${ab ? '' : 'cerrada'}"><button type="button" class="rp-h" data-rp="${k}" data-ab="${ab ? 1 : 0}"><span class="rp-num">${k} · ${titulo}</span><span class="et-fl">${ab ? '▾' : '▸'}</span></button>${ab ? `<div class="rp-guia">🗣️ ${guia}</div>${img ? `<div class="rp-img">${img}</div>` : ''}` : ''}</section>`; };
   return `<div class="reunion">
     ${parte(1, 'Bienvenida', `¡Hola ${esc(nombre)}! Bienvenida oficialmente a LE CODE ONE, qué alegría tenerte. Hoy en unos 40 minutos te voy a mostrar cómo está ${esc(c.negocio)} hoy, tu plan paso a paso, y al final conectamos tus cuentas para arrancar. ¿Te parece?`, '')}
     ${I.semaforo ? parte(2, 'Cómo está su negocio', `Mira, esto es tu negocio hoy en 4 partes. Lo verde ya está bien, lo amarillo lo vamos a pulir y lo rojo es lo primero que arreglamos. ${I.resumen ? esc(I.resumen) : ''}`, grafica('semaforo', I, c)) : ''}
-    ${I.ruta ? parte(3, 'De dónde parte y a dónde vamos', 'Este primer punto es lo que vendes hoy y esta línea punteada es tu meta. Este es el camino que vamos a hacer juntas. Son estimados, y cada mes vas a ver en tu panel cuánto vendiste de verdad.', grafica('ruta', I, c)) : ''}
+    ${parte(3, '💰 Meta y ROI', 'Hoy vendes esto al mes, y esta es tu meta. Mira lo que puedes ganar cada mes si llegamos juntas. Son estimados: cada mes vas a ver en tu panel cuánto vendiste de verdad.', roiHTML(c))}
     ${parte(4, 'Su plan de ejecución', 'Este es tu plan de ejecución, en 5 etapas. Primero arreglamos tus bases, después montamos tu asistente y las piezas, luego probamos la pauta, después escalamos lo que funciona y al final crecemos a otra red. Cada etapa se abre cuando la anterior está lista, así nada queda a medias. Esto mismo lo vas a ver en tu panel.',
       `<div class="rp-etapas">${P.grupos.map((g, k) => `<div><b>${k + 1}</b><span>${esc(g.titulo)}</span><small>${['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'][k] || ''}</small></div>`).join('')}</div>`)}
     ${parte(5, 'Cómo trabajamos juntas', 'Trabajamos como socias: tú pones tu producto, tu aprobación y, cuando arranque, el presupuesto de la pauta. Nosotras ponemos todo lo demás: tu asistente, las bases, el contenido, las campañas y tus reportes. No pagas entrada: ganamos cuando tú vendes.', grafica('modelo', I, c))}
@@ -245,26 +265,54 @@ let vistaP = 'clientes', M = null, mFiltro = 'pendiente';
 async function mantApi(accion, extra) {
   const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ accion, sesion: localStorage.getItem('lc1_sesion') }, extra || {})) });
-  const j = await r.json(); if (j.ok) M = j.mant; return j;
+  const j = await r.json(); if (j.ok) { M = j.mant; INF = j.informes || []; } return j;
 }
 function fechaCorta(f) { const d = new Date(String(f).slice(0, 10) + 'T12:00:00'); return d.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }); }
+let mNeg = '', mAbre = {}, INF = [];
+const NEG_C = { 'Le Belle Lashes': '#E0628F', 'Alice Signature': '#5AAEE8' };
+function seccion(t, ini) { const m = String(t || '').split(/\n(?=\*)/).find(x => x.includes(ini)); return m ? m.replace(/^\*[^*]*\*\s*/, '').trim() : ''; }
+function fallasDe(t) { return seccion(t, '❌').split('\n').map(x => x.trim()).filter(x => /^\d+\./.test(x)).map(x => x.replace(/^\d+\.\s*/, '').replace(/\*/g, '')); }
+function lunes(d) { const x = new Date(d + 'T12:00:00'); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x.toISOString().slice(0, 10); }
+function hoyBog() { return new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); }
+function semanaHTML(neg) {
+  const ini = lunes(hoyBog()), iniAnt = (() => { const x = new Date(ini + 'T12:00:00'); x.setDate(x.getDate() - 7); return x.toISOString().slice(0, 10); })();
+  const inf = INF.filter(x => x.negocio === neg), f = x => String(x.fecha).slice(0, 10);
+  const esta = inf.filter(x => f(x) >= ini), ant = inf.filter(x => f(x) >= iniAnt && f(x) < ini);
+  const fe = esta.reduce((a, x) => a + fallasDe(x.texto).length, 0), fa = ant.reduce((a, x) => a + fallasDe(x.texto).length, 0);
+  const ms = M.filter(x => x.negocio === neg && String(x.fecha).slice(0, 10) >= ini);
+  const ap = ms.filter(x => x.estado === 'aplicada').length, pe = ms.filter(x => x.estado === 'pendiente' || x.estado === 'pedida').length;
+  const cambio = fa ? Math.round(100 * (fe - fa) / fa) : null;
+  return `<div class="sem"><div class="lbl">📊 Esta semana · se revisa el sábado</div>
+    <div class="sem-g"><div><b>${esta.length}</b><span>días con informe</span></div>
+      <div><b>${fe}</b><span>fallas del bot${cambio === null ? '' : ` · <i class="${cambio <= 0 ? 'bien' : 'mal'}">${cambio <= 0 ? '↓' : '↑'} ${Math.abs(cambio)}% vs. semana pasada</i>`}</span></div>
+      <div><b>${ap}</b><span>mejoras arregladas</span></div><div><b>${pe}</b><span>por arreglar</span></div></div></div>`;
+}
 function mantHTML() {
   if (!M) { mantApi('mant_datos').then(pintar); return '<div class="card" style="color:var(--suave)">Cargando mantenimiento…</div>'; }
-  const cuenta = e => M.filter(x => x.estado === e).length;
-  const l = mFiltro === 'todas' ? M : M.filter(x => x.estado === mFiltro);
-  const fechas = [...new Set(l.map(x => String(x.fecha).slice(0, 10)))];
-  const NEG = { 'Le Belle Lashes': '#E0628F', 'Alice Signature': '#5AAEE8' };
-  return `<p style="color:var(--suave);margin:0">Las mejoras que sugieren los informes de las 9:30 pm. Márcalas cuando se apliquen.</p>
-    <div class="filtros">${[['pendiente', 'Pendientes'], ['aplicada', 'Aplicadas'], ['descartada', 'Descartadas'], ['todas', 'Todas']].map(([k, t]) =>
-      `<button type="button" class="filtro" data-mf="${k}" aria-selected="${mFiltro === k}">${t} <b>${k === 'todas' ? M.length : cuenta(k)}</b></button>`).join('')}</div>
-    ${l.length ? fechas.map(f => `<section class="mant-dia"><h3>${fechaCorta(f)}</h3>
-      ${l.filter(x => String(x.fecha).slice(0, 10) === f).map(x => `<div class="mant-f ${x.estado}">
-        <span class="fc-et" style="--c:${NEG[x.negocio] || '#9C8CF5'}"><i></i>${esc(x.negocio)}</span>
-        <span class="mant-t">${esc(x.mejora)}</span>
-        <span class="mant-b">${x.estado === 'pendiente'
-          ? `<button type="button" class="btn p mini" data-mest="aplicada" data-mid="${x.id}">✓ Aplicada</button><button type="button" class="btn s mini" data-mest="descartada" data-mid="${x.id}">✕</button>`
-          : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Aplicada' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}">↺</button>`}</span>
-      </div>`).join('')}</section>`).join('') : '<div class="card" style="color:var(--suave)">No hay mejoras aquí. 🎉</div>'}`;
+  const negs = [...new Set(M.map(x => x.negocio).concat(INF.map(x => x.negocio)))];
+  if (!mNeg) return `<p style="color:var(--suave);margin:0">Los informes de las 9:30 pm de cada asistente. Entra a un negocio para ver sus días.</p>
+    <div class="lista-cli">${negs.map(n => { const pe = M.filter(x => x.negocio === n && (x.estado === 'pendiente' || x.estado === 'pedida')).length, d = INF.filter(x => x.negocio === n).length;
+      return `<button type="button" class="fila-cli" data-mneg="${esc(n)}" style="--c:${NEG_C[n] || '#9C8CF5'}"><span class="fc-n">${esc(n)}</span><span class="fc-c">${d} informes</span>
+        <span class="fc-e ${pe ? 'proceso' : 'lista'}">${pe ? pe + ' por arreglar' : 'Todo al día ✓'}</span><span></span><span class="fc-f">→</span></button>`; }).join('')}</div>`;
+  const fechas = [...new Set(INF.filter(x => x.negocio === mNeg).map(x => String(x.fecha).slice(0, 10)).concat(M.filter(x => x.negocio === mNeg).map(x => String(x.fecha).slice(0, 10))))].sort().reverse();
+  return `<div><button type="button" class="btn s mini" id="mVolver">← Todos los negocios</button></div>
+    <h2 class="gigante" style="font-size:clamp(34px,5vw,64px);margin:4px 0">${esc(mNeg)}</h2>
+    ${semanaHTML(mNeg)}
+    ${fechas.map((f, k) => { const inf = INF.find(x => x.negocio === mNeg && String(x.fecha).slice(0, 10) === f) || {}, ms = M.filter(x => x.negocio === mNeg && String(x.fecha).slice(0, 10) === f);
+      const fl = fallasDe(inf.texto), abierto = (mNeg + f) in mAbre ? mAbre[mNeg + f] : k === 0, pe = ms.filter(x => x.estado === 'pendiente' || x.estado === 'pedida').length;
+      return `<section class="dia-c ${abierto ? 'ab' : ''}"><button type="button" class="dia-h" data-mdia="${f}" data-ab="${abierto ? 1 : 0}">
+          <span class="dia-f">${fechaCorta(f)}</span><span class="dia-r">${fl.length} falla${fl.length === 1 ? '' : 's'} · ${ms.length} mejora${ms.length === 1 ? '' : 's'}${inf.nota ? ' · 📝' : ''}</span>
+          <span class="fc-e ${pe ? 'proceso' : 'lista'}">${pe ? pe + ' por arreglar' : 'Al día ✓'}</span><span class="et-fl">${abierto ? '▾' : '▸'}</span></button>
+        ${abierto ? `<div class="dia-b">
+          ${fl.length ? `<div class="dia-s"><h4>❌ Qué falló y por qué</h4><ol>${fl.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
+          ${ms.length ? `<div class="dia-s"><h4>🔧 Mejoras</h4>${ms.map(x => `<div class="mant-f ${x.estado}"><span class="mant-t">${esc(x.mejora)}</span><span class="mant-b">${
+            x.estado === 'pendiente' ? `<button type="button" class="btn p mini" data-mest="pedida" data-mid="${x.id}">🔧 Arreglar</button><button type="button" class="btn s mini" data-mest="descartada" data-mid="${x.id}" title="Descartar">✕</button>`
+            : x.estado === 'pedida' ? `<span class="mant-e pedida">⏳ Arreglándose</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`
+            : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Arreglada' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`}</span></div>`).join('')}</div>` : ''}
+          ${inf.texto ? `<details class="pi-d" style="margin:0"><summary>📄 Ver el informe completo</summary><div>${esc(inf.texto)}</div></details>` : ''}
+          <div class="dia-s"><h4>📝 Tu nota</h4><textarea rows="2" id="nota-${f}" placeholder="Tu observación de este día…">${esc(inf.nota || '')}</textarea>
+            <button type="button" class="btn s mini" data-mnota="${f}" style="margin-top:6px">Guardar nota</button></div>
+        </div>` : ''}</section>`; }).join('')}`;
 }
 const PLAN_BASE = [
   ['Análisis y bases', [['a1', 'Clienta ideal con las estadísticas de Instagram'], ['a2', 'Competencia: qué hacen, precios y qué comentan sus clientas'], ['a3', 'Referentes de estilo'], ['a4', 'Arreglar bases: bio, destacados, fotos y Google con reseñas'], ['a6', 'Mini brandbook: colores, letras y tono (si no tiene)'], ['a5', 'Píxel en la web (si tiene web)']]],
@@ -341,6 +389,10 @@ function pintar() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { vistaP = b.dataset.vista; pintar(); });
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFiltro = b.dataset.mf; pintar(); });
+  document.querySelectorAll('[data-mneg]').forEach(b => b.onclick = () => { mNeg = b.dataset.mneg; pintar(); window.scrollTo({ top: 0 }); });
+  if ($('mVolver')) $('mVolver').onclick = () => { mNeg = ''; pintar(); };
+  document.querySelectorAll('[data-mdia]').forEach(b => b.onclick = () => { mAbre[mNeg + b.dataset.mdia] = b.dataset.ab !== '1'; pintar(); });
+  document.querySelectorAll('[data-mnota]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Guardando…'; await mantApi('mant_nota', { negocio: mNeg, fecha: b.dataset.mnota, nota: $('nota-' + b.dataset.mnota).value }); pintar(); });
   document.querySelectorAll('[data-mest]').forEach(b => b.onclick = async () => { b.disabled = true; await mantApi('mant_estado', { id: b.dataset.mid, estado: b.dataset.mest }); pintar(); });
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
@@ -474,6 +526,9 @@ function pintarDetalle() {
   $('eliminar').onclick = () => { $('confirmaEliminar').style.display = 'block'; $('confirmaEliminar').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('noEliminar').onclick = () => { $('confirmaEliminar').style.display = 'none'; };
   $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; await accion({ accion: 'eliminar', id: c.id }, 'Clienta eliminada'); abierta = null; pintar(); };
+  document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { RAB[c.id + b.dataset.rp] = b.dataset.ab !== '1'; pintar(); });
+  if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
+    c.informe = Object.assign({}, c.informe || {}, { roi }); RAB[c.id + 3] = true; pintar(); await accion({ accion: 'roi', id: c.id, roi }, 'Meta y ROI guardados ✓'); };
   document.querySelectorAll('[data-vinc]').forEach(x => x.onchange = async () => {
     const cx = Object.assign({}, c.conexiones || {}); cx[x.dataset.vinc] = x.checked; c.conexiones = cx; pintar();
     await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Vinculación guardada ✓');
