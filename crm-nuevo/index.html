@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271949">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271949">
-<script src="../movimiento.js?v=11271949"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11271958">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11271958">
+<script src="../movimiento.js?v=11271958"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11271949"></script>
+<script src="../rubros.js?v=11271958"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -248,7 +248,7 @@ function planHTML(c) {
           <span class="et-ic">${e.est === 'ok' ? '✓' : e.est === 'va' ? k + 1 : '🔒'}</span>
           <span class="et-t">Etapa ${k + 1} · ${esc(g.titulo)}<small>${CUANDO[k] || ''}${e.est === 'lock' ? ` · se abre al terminar la etapa ${k}${adel ? ` · ${adel} ya adelantado${adel > 1 ? 's' : ''}` : ''}` : ''}</small></span>
           <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? `${e.h}/${e.n}` : ''}</span></button>
-        ${abierta ? `<div class="et-items">${g.items.map(i => `<button type="button" class="plan-i ${i.estado}" data-plan="${i.id}"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
+        ${abierta ? `<div class="et-items">${g.items.map(i => `<div class="pi-w"><button type="button" class="plan-i ${i.estado}" data-plan="${i.id}"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</span></button>${i.entrega ? `<details class="pi-d"><summary>📄 Ver lo que hicimos</summary><div>${esc(i.entrega)}</div></details>` : ''}</div>`).join('')}</div>` : ''}
       </section>`; }).join('')}
   </div>`;
 }
