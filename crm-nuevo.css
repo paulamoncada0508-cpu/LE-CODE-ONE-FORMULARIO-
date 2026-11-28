@@ -250,3 +250,19 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .roi-t th{font-family:var(--f-mono);font-size:12px;color:var(--gris)}
 .roi-g{font-size:15px;margin-bottom:10px}.roi-mas{color:#6FCF97}
 @media (max-width:720px){.roi-in{grid-template-columns:1fr 1fr}}
+
+/* ===== ROI en pesos + ventaja + compromiso ===== */
+.roi-in{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}
+.ventaja{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.vj{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:1px solid var(--linea-2);background:#120C0F}
+.vj span{font-size:13px;color:var(--suave)}.vj b{font-family:var(--f-gigante);font-size:26px;color:#fff;letter-spacing:-.02em}
+.vj.con{border-color:#6B3A4E;background:#1E1218}.vj.mas{border-color:#1F4A33;background:#0F1C15}.vj.mas b{color:#6FCF97}
+.roi-barras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;height:220px;padding-top:10px}
+.roi-barras div{display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%}
+.roi-barras i{width:100%;max-width:120px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#E0628F,#7A3B52)}
+.roi-barras i.hoy{background:#3A2830}
+.roi-barras b{font-size:14px;color:#fff}.roi-barras span{font-size:12px;color:var(--gris)}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.comp > div{border:1px solid var(--linea-2);border-radius:16px;padding:14px 16px;background:#120C0F}
+.comp h4{margin:0 0 6px;font-size:15px}.comp ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--texto)}
+@media (max-width:720px){.ventaja,.comp{grid-template-columns:1fr}.roi-in{grid-template-columns:1fr!important}}
