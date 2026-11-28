@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272237">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272237">
-<script src="../movimiento.js?v=11272237"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272242">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272242">
+<script src="../movimiento.js?v=11272242"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272237"></script>
+<script src="../rubros.js?v=11272242"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -236,8 +236,8 @@ function roiHTML(c) {
     <label>Precio promedio (opcional)<input type="number" min="0" step="1000" id="roiTicket" value="${R.ticket || ''}" placeholder="Ej: 60000"></label>
     <button type="button" class="btn p mini" id="roiGuardar">Calcular y guardar</button></div>`;
   if (!ok) return campos + '<p style="color:var(--suave);margin:8px 0 0">Pregúntale cuánto gana hoy al mes y cuánto quiere ganar en 3 meses (en pesos), y toca "Calcular".</p>';
-  const m = k => Math.round((R.hoy + (R.meta - R.hoy) * k / 3) / 10000) * 10000;
-  const filas = [['Hoy', R.hoy], ['Mes 1', m(1)], ['Mes 2', m(2)], ['Mes 3', R.meta]];
+  const AV = [0, 0.1, 0.5, 1], m = k => Math.round((R.hoy + (R.meta - R.hoy) * AV[k]) / 10000) * 10000;  // Mes 1 = mes de PRUEBA (pauta en prueba + contenido)
+  const filas = [['Hoy', R.hoy], ['Mes 1 · prueba', m(1)], ['Mes 2', m(2)], ['Mes 3', R.meta]];
   const sin = R.hoy * 3, con = m(1) + m(2) + R.meta, extra = con - sin;
   const I = { ruta: filas.map(([e, v]) => ({ etapa: e, ventas: Math.round(v / 1000), ingreso: v })), meta_ventas: 0 };
   return campos + `<table class="roi-t"><tr><th></th>${filas.map(f => `<th>${f[0]}</th>`).join('')}</tr>
@@ -262,7 +262,7 @@ function reunionHTML(c) {
   return `<div class="reunion">
     ${parte(1, 'Bienvenida', `¡Hola ${esc(nombre)}! Bienvenida oficialmente a LE CODE ONE, qué alegría tenerte. Hoy en unos 40 minutos te voy a mostrar cómo está ${esc(c.negocio)} hoy, tu plan paso a paso, y al final conectamos tus cuentas para arrancar. ¿Te parece?`, '')}
     ${I.semaforo ? parte(2, 'Cómo está su negocio', `Mira, esto es tu negocio hoy en 4 partes. Lo verde ya está bien, lo amarillo lo vamos a pulir y lo rojo es lo primero que arreglamos. ${I.resumen ? esc(I.resumen) : ''}`, grafica('semaforo', I, c)) : ''}
-    ${parte(3, '💰 Meta y ROI', '¿Cuánto estás ganando hoy al mes con tu negocio? ¿Y cuánto te gustaría ganar al mes dentro de 3 meses? … Mira: si sigues igual, en 3 meses ganas esto. Con el sistema trabajando para ti, ganas esto otro. Esa diferencia es lo que vamos a buscar juntas, y cada mes lo vas a ver en tu panel.', roiHTML(c))}
+    ${parte(3, '💰 Meta y ROI', '¿Cuánto estás ganando hoy al mes con tu negocio? ¿Y cuánto te gustaría ganar al mes dentro de 3 meses? … El primer mes es de prueba: subimos tu contenido y probamos la pauta para ver qué funciona, así que ahí el cambio es pequeño. Desde el segundo mes escalamos lo que funcionó. Mira: si sigues igual, en 3 meses ganas esto. Con el sistema trabajando para ti, ganas esto otro. Esa diferencia es lo que vamos a buscar juntas, y cada mes lo vas a ver en tu panel.', roiHTML(c))}
     ${parte(4, 'Su plan de ejecución', 'Este es tu plan de ejecución, en 5 etapas. Primero arreglamos tus bases, después montamos tu asistente y las piezas, luego probamos la pauta, después escalamos lo que funciona y al final crecemos a otra red. Cada etapa se abre cuando la anterior está lista, así nada queda a medias. Esto mismo lo vas a ver en tu panel.',
       `<div class="rp-etapas">${P.grupos.map((g, k) => `<div><b>${k + 1}</b><span>${esc(g.titulo)}</span><small>${['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'][k] || ''}</small></div>`).join('')}</div>`)}
     ${parte(5, 'Cómo trabajamos juntas', 'Trabajamos como socias: tú pones tu producto, tu aprobación y, cuando arranque, el presupuesto de la pauta. Nosotras ponemos todo lo demás: tu asistente, las bases, el contenido, las campañas y tus reportes. No pagas entrada: ganamos cuando tú vendes.', grafica('modelo', I, c))}
