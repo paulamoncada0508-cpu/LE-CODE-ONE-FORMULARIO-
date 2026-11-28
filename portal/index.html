@@ -105,10 +105,29 @@ textarea{resize:vertical;min-height:60px}
 .centro{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--suave)}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--gris)}
 @media (max-width:640px){h1{font-size:30px}article{padding:20px}.avance{width:100%}aside{max-width:none}.bienvenida{padding:40px 20px}}
+.tabsN{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--linea);margin-bottom:6px}
+.tabsN button,.tabsN a{all:unset;cursor:pointer;padding:12px 16px;font-weight:600;font-size:15px;color:var(--gris);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabsN [aria-selected=true]{color:#fff;border-color:#E0628F}.tabsN a{color:var(--vino)}
+.dia-top{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:center}
+.dia-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dia-res div{background:var(--sup,#161013);border:1px solid var(--linea);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.dia-res b{font-size:24px}.dia-res span{font-size:13px;color:var(--gris)}
+.dia-lista{display:flex;flex-direction:column;gap:10px}
+.dia-it{background:var(--sup,#161013);border:1px solid var(--linea);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.dia-it.hecha_pagada{border-color:#1F4A33}.dia-it.no_se_hizo{border-color:#5A2424;opacity:.8}
+.dia-q{display:flex;flex-direction:column;gap:2px}.dia-q span{font-size:14px;color:var(--suave)}.dia-q small{color:#E9C77B}
+.dia-acc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.dia-e{font-size:13px;font-weight:700}.dia-e.ok{color:#6FCF97}.dia-e.no{color:#FF8A8A}
+.dia-mot[hidden]{display:none!important}
+.dia-mot{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:end}
+.dia-mot label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--gris)}
+.dia-mot select,.dia-mot input{padding:10px;border-radius:10px;border:1px solid var(--linea-2);font:inherit}
+.btn.mini{padding:8px 12px;font-size:13px}
+@media (max-width:640px){.dia-res{grid-template-columns:1fr 1fr}.dia-it{grid-template-columns:1fr}.dia-acc{justify-content:flex-start}.dia-mot{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272217">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272217">
-<script src="../movimiento.js?v=11272217"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11281815">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11281815">
+<script src="../movimiento.js?v=11281815"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -117,7 +136,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-s
 </div></header>
 <div class="wrap"><main id="app"><div class="centro">Cargando tu panel…</div></main></div>
 
-<script src="../rubros.js?v=11272217"></script>
+<script src="../rubros.js?v=11281815"></script>
 <script>
 const API = 'https://q3uhvgat.rpcld.co/webhook/portal-cliente';
 let T = new URLSearchParams(location.search).get('c') || '';
@@ -192,7 +211,7 @@ function textoCita(iso) { const d = new Date(iso); return DIAS[d.getDay()] + ' '
 function pintar() {
   $('yo').innerHTML = `<div><div style="font-size:14px;font-weight:600">${esc(C.contacto || '')}</div><div class="s">${esc(C.negocio)}</div></div><div class="a">${esc((C.contacto || C.negocio).split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase())}</div>`;
   const pie = `<footer><span>LE CODE ONE · Socia IA</span><span>¿Prefieres llenarlo con Paula? Escríbele y lo hacen juntas en llamada</span></footer>`;
-  if (C.paso >= 4 && C.plan && C.plan.grupos) { pintarPlan(pie); return; }
+  if (C.paso >= 4) { vistaN === 'plan' && C.plan && C.plan.grupos ? pintarPlan(pie) : pintarDia(pie); return; }
   if (C.enviada) {
     const cita = C.llamada_en || val('llamada', 'cuando');
     $('app').innerHTML = `<section class="listo">
@@ -229,12 +248,47 @@ function pintar() {
 }
 
 let abiertaG = -1; const ABRE = {};
+let vistaN = 'dia', DIA = null, fechaDia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+const MOTIVOS = ['Canceló', 'No llegó / no contestó', 'Se reprogramó', 'No pagó', 'Otro'];
+function navN() {
+  return `<nav class="tabsN" aria-label="Tu panel"><button type="button" data-vn="dia" aria-selected="${vistaN === 'dia'}">📋 Mi día</button><button type="button" data-vn="plan" aria-selected="${vistaN === 'plan'}">🚀 Mi plan</button>${C.panel_url ? `<a href="${esc(C.panel_url)}">💬 Conversaciones</a>` : ''}</nav>`;
+}
+function bindNav(pie) { document.querySelectorAll('[data-vn]').forEach(b => b.onclick = () => { vistaN = b.dataset.vn; pintar(); }); }
+function moverDia(n) { const d = new Date(fechaDia + 'T12:00:00'); d.setDate(d.getDate() + n); fechaDia = d.toISOString().slice(0, 10); DIA = null; pintar(); }
+function pintarDia(pie) {
+  if (!DIA) { $('app').innerHTML = navN() + '<div class="centro" style="min-height:30vh">Cargando tu día…</div>' + pie; bindNav(pie);
+    api('dia', { fecha: fechaDia }).then(r => { DIA = r.items || []; pintar(); }).catch(() => { DIA = []; pintar(); }); return; }
+  const d = new Date(fechaDia + 'T12:00:00'), hoy = fechaDia === new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+  const ok = DIA.filter(x => x.resultado === 'hecha_pagada'), no = DIA.filter(x => x.resultado === 'no_se_hizo'), falta = DIA.length - ok.length - no.length;
+  const valor = ok.reduce((a, x) => a + (+x.valor || 0), 0), pesos = n => '$' + Number(n || 0).toLocaleString('es-CO');
+  $('app').innerHTML = navN() + `
+    <section class="dia-top"><button type="button" class="btn s" id="diaAnt" aria-label="Día anterior">←</button>
+      <div><div class="kicker">${hoy ? 'Hoy' : ''}</div><h1 class="serif" style="font-size:clamp(28px,4vw,44px);text-transform:capitalize">${d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</h1></div>
+      <button type="button" class="btn s" id="diaSig" aria-label="Día siguiente">→</button></section>
+    <section class="dia-res"><div><b>${ok.length}</b><span>hechas y pagadas</span></div><div><b>${pesos(valor)}</b><span>vendido hoy</span></div><div><b>${no.length}</b><span>no se hicieron</span></div><div><b>${falta}</b><span>por marcar</span></div></section>
+    ${DIA.length ? `<section class="dia-lista">${DIA.map(x => `<div class="dia-it ${x.resultado || ''}">
+        <div class="dia-q"><b>${esc(x.nombre)}</b><span>${esc(x.hora)} · ${esc(x.detalle || (x.tipo === 'cita' ? 'Cita' : 'Pedido'))}</span>${x.valor ? `<span>${pesos(x.valor)}</span>` : ''}${x.motivo ? `<small>📝 ${esc(x.motivo)}</small>` : ''}</div>
+        <div class="dia-acc">${x.resultado === 'hecha_pagada' ? '<span class="dia-e ok">✓ Hecha y pagada</span>' : x.resultado === 'no_se_hizo' ? '<span class="dia-e no">✕ No se hizo</span>' : ''}
+          ${x.resultado ? `<button type="button" class="btn s mini" data-marca="" data-id="${x.id}" data-tipo="${x.tipo}">Cambiar</button>` :
+          `<button type="button" class="btn p mini" data-marca="hecha_pagada" data-id="${x.id}" data-tipo="${x.tipo}">✓ Hecha y pagada</button><button type="button" class="btn s mini" data-no="${x.id}" data-tipo="${x.tipo}">✕ No se hizo</button>`}</div>
+        <div class="dia-mot" id="mot-${x.id}" hidden><label>¿Qué pasó?<select id="sel-${x.id}">${MOTIVOS.map(m => `<option>${m}</option>`).join('')}</select></label>
+          <label>Nota (opcional)<input type="text" id="nota-${x.id}" placeholder="Ej: la reprogramó para el sábado"></label>
+          <button type="button" class="btn p mini" data-marca="no_se_hizo" data-id="${x.id}" data-tipo="${x.tipo}">Guardar</button></div>
+      </div>`).join('')}</section>` : '<div class="centro" style="min-height:20vh">No hay citas ni pedidos este día.</div>'}
+    <p style="color:var(--gris);font-size:13px">Lo que marcas aquí actualiza tus cuentas y las de LE CODE ONE al instante.</p>${pie}`;
+  bindNav(pie);
+  $('diaAnt').onclick = () => moverDia(-1); $('diaSig').onclick = () => moverDia(1);
+  document.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { $('mot-' + b.dataset.no).hidden = false; });
+  document.querySelectorAll('[data-marca]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id, res = b.dataset.marca, motivo = res === 'no_se_hizo' ? [$('sel-' + id).value, $('nota-' + id).value].filter(Boolean).join(' · ') : '';
+    b.disabled = true; try { const r = await api('marcar', { tipo: b.dataset.tipo, id, resultado: res, motivo, fecha: fechaDia }); DIA = r.items || DIA; } catch (e) {} pintar(); });
+}
 function pintarPlan(pie) {
   const P = C.plan, CU = ['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'], ICO = { falta: '○', en_curso: '●', hecho: '✓' };
   let va = -1; const E = P.grupos.map((g, k) => { const h = g.items.filter(i => i.estado === 'hecho').length;
     if (h === g.items.length && va < 0) return { h, n: g.items.length, est: 'ok' }; if (va < 0) { va = k; return { h, n: g.items.length, est: 'va' }; } return { h, n: g.items.length, est: 'lock' }; });
   const todos = P.grupos.flatMap(g => g.items), pct = Math.round(100 * todos.filter(i => i.estado === 'hecho').length / todos.length);
-  $('app').innerHTML = `<section style="display:flex;flex-direction:column;gap:6px">
+  $('app').innerHTML = navN() + `<section style="display:flex;flex-direction:column;gap:6px">
       <div class="kicker">// LE CODE ONE · Socia IA</div>
       <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)">Tu automatización</h1></section>
     <div class="plan">
@@ -246,6 +300,7 @@ function pintarPlan(pie) {
           <span class="et-n">${e.est === 'ok' ? 'Lista' : e.est === 'va' ? e.h + '/' + e.n : ''}</span><span class="et-fl">${abierta ? '▾' : '▸'}</span></button>
           ${abierta ? `<div class="et-items">${g.items.map(i => `<div class="plan-i ${i.estado}" style="cursor:default"><span class="pi-ic">${ICO[i.estado]}</span><span class="pi-t">${esc(i.t)}</span></div>`).join('')}</div>` : ''}</section>`; }).join('')}
     </div>${pie}`;
+  bindNav(pie);
   document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { ABRE[+b.dataset.grupo] = b.dataset.ab !== '1'; pintarPlan(pie); });
 }
 function campo(s, q) {
