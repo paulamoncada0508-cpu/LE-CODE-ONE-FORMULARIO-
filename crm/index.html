@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11271958">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11271958">
-<script src="../movimiento.js?v=11271958"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272046">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272046">
+<script src="../movimiento.js?v=11272046"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11271958"></script>
+<script src="../rubros.js?v=11272046"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -219,6 +219,31 @@ function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
 let etapa = 0;
+let vistaP = 'clientes', M = null, mFiltro = 'pendiente';
+async function mantApi(accion, extra) {
+  const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ accion, sesion: localStorage.getItem('lc1_sesion') }, extra || {})) });
+  const j = await r.json(); if (j.ok) M = j.mant; return j;
+}
+function fechaCorta(f) { const d = new Date(String(f).slice(0, 10) + 'T12:00:00'); return d.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }); }
+function mantHTML() {
+  if (!M) { mantApi('mant_datos').then(pintar); return '<div class="card" style="color:var(--suave)">Cargando mantenimiento…</div>'; }
+  const cuenta = e => M.filter(x => x.estado === e).length;
+  const l = mFiltro === 'todas' ? M : M.filter(x => x.estado === mFiltro);
+  const fechas = [...new Set(l.map(x => String(x.fecha).slice(0, 10)))];
+  const NEG = { 'Le Belle Lashes': '#E0628F', 'Alice Signature': '#5AAEE8' };
+  return `<p style="color:var(--suave);margin:0">Las mejoras que sugieren los informes de las 9:30 pm. Márcalas cuando se apliquen.</p>
+    <div class="filtros">${[['pendiente', 'Pendientes'], ['aplicada', 'Aplicadas'], ['descartada', 'Descartadas'], ['todas', 'Todas']].map(([k, t]) =>
+      `<button type="button" class="filtro" data-mf="${k}" aria-selected="${mFiltro === k}">${t} <b>${k === 'todas' ? M.length : cuenta(k)}</b></button>`).join('')}</div>
+    ${l.length ? fechas.map(f => `<section class="mant-dia"><h3>${fechaCorta(f)}</h3>
+      ${l.filter(x => String(x.fecha).slice(0, 10) === f).map(x => `<div class="mant-f ${x.estado}">
+        <span class="fc-et" style="--c:${NEG[x.negocio] || '#9C8CF5'}"><i></i>${esc(x.negocio)}</span>
+        <span class="mant-t">${esc(x.mejora)}</span>
+        <span class="mant-b">${x.estado === 'pendiente'
+          ? `<button type="button" class="btn p mini" data-mest="aplicada" data-mid="${x.id}">✓ Aplicada</button><button type="button" class="btn s mini" data-mest="descartada" data-mid="${x.id}">✕</button>`
+          : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Aplicada' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}">↺</button>`}</span>
+      </div>`).join('')}</section>`).join('') : '<div class="card" style="color:var(--suave)">No hay mejoras aquí. 🎉</div>'}`;
+}
 const PLAN_BASE = [
   ['Análisis y bases', [['a1', 'Clienta ideal con las estadísticas de Instagram'], ['a2', 'Competencia: qué hacen, precios y qué comentan sus clientas'], ['a3', 'Referentes de estilo'], ['a4', 'Arreglar bases: bio, destacados, fotos y Google con reseñas'], ['a5', 'Píxel en la web (si tiene web)']]],
   ['Asistente y piezas', [['b1', 'Asistente de WhatsApp montado y probado'], ['b2', 'Servicios / inventario cargados'], ['b5', 'Panel (CRM) e informe diario'], ['b3', '2 o 3 piezas de prueba para la pauta'], ['b4', 'Orgánico mínimo: 3 publicaciones por semana (1 semana antes de pautar)']]],
@@ -289,8 +314,12 @@ function pintar() {
         <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)"><span class="escribe" style="--chars:${saludo().length}">${saludo()}</span></h1></div>
       <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     <div id="form"></div>
-    ${listaHTML(cs)}`;
+    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP === 'clientes'}">👥 Clientes</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
+    ${vistaP === 'mant' ? mantHTML() : listaHTML(cs)}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
+  document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { vistaP = b.dataset.vista; pintar(); });
+  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFiltro = b.dataset.mf; pintar(); });
+  document.querySelectorAll('[data-mest]').forEach(b => b.onclick = async () => { b.disabled = true; await mantApi('mant_estado', { id: b.dataset.mid, estado: b.dataset.mest }); pintar(); });
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
   document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : 'speech'; } msg = ''; pintar(); window.scrollTo(0, 0); });
