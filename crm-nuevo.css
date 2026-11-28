@@ -163,7 +163,8 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .plan-pc{font-family:var(--f-gigante);font-weight:700;font-size:28px;color:#fff}
 .et{background:var(--sup);border:1px solid var(--linea);border-radius:18px;overflow:hidden}
 .et-h{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px 20px}
-.et-h[disabled]{cursor:default}
+.et-fl{color:var(--gris);font-size:14px;width:16px;text-align:center}
+.plan-i[disabled]{cursor:default}
 .et-ic{flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:#2A1D23;color:var(--gris)}
 .et-t{flex:1;font-weight:600;font-size:16px}
 .et-t small{display:block;font-weight:400;font-size:13px;color:var(--gris);margin-top:2px}
