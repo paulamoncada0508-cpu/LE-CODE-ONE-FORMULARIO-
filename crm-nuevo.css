@@ -266,3 +266,11 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .comp > div{border:1px solid var(--linea-2);border-radius:16px;padding:14px 16px;background:#120C0F}
 .comp h4{margin:0 0 6px;font-size:15px}.comp ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--texto)}
 @media (max-width:720px){.ventaja,.comp{grid-template-columns:1fr}.roi-in{grid-template-columns:1fr!important}}
+
+/* ===== Ventas y cobros ===== */
+.ventas{display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto;width:100%}
+.emb{display:flex;flex-direction:column;gap:10px}
+.emb-f{display:grid;grid-template-columns:190px 1fr 60px;gap:12px;align-items:center}
+.emb-t{font-size:14px;color:var(--suave)}.emb-f b{font-family:var(--f-gigante);font-size:22px;text-align:right}
+.emb-b{height:28px;background:#1A1216;border-radius:8px;overflow:hidden}.emb-b i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7A3B52,#E0628F)}
+@media (max-width:640px){.emb-f{grid-template-columns:1fr 50px}.emb-b{grid-column:1/-1;grid-row:2}}
