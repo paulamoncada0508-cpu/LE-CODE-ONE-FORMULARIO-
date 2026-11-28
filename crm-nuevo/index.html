@@ -152,9 +152,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gnav .btn{padding:14px 26px;font-size:15px}
 @media (max-width:640px){.gb .frases span{font-size:19px}}
 </style>
-<link rel="stylesheet" href="../oscuro.css?v=11272046">
-<link rel="stylesheet" href="../crm-nuevo.css?v=11272046">
-<script src="../movimiento.js?v=11272046"></script>
+<link rel="stylesheet" href="../oscuro.css?v=11272118">
+<link rel="stylesheet" href="../crm-nuevo.css?v=11272118">
+<script src="../movimiento.js?v=11272118"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <button type="button" class="btn s mini" id="salir" style="display:none">Salir</button>
 </div></header>
 <div class="wrap"><main id="app"></main></div>
-<script src="../rubros.js?v=11272046"></script>
+<script src="../rubros.js?v=11272118"></script>
 <script>
 const B = 'https://q3uhvgat.rpcld.co/webhook/';
 const PORTAL = location.href.split('/crm')[0] + '/portal/?c=';
@@ -219,6 +219,30 @@ function contador(n, k) {
   return String(n).split('').map((d, i) => `<span class="dig"><span data-n="${d}" style="--dd:${(k * 0.12 + i * 0.08).toFixed(2)}s">${'0123456789'.split('').map(x => `<b>${x}</b>`).join('')}</span></span>`).join('');
 }
 let etapa = 0;
+const VINC = [
+  ['meta', 'Portafolio de Meta', 'Que entre a business.facebook.com → Configuración → Socios → "Agregar socio" y ponga el ID de negocio de LE CODE ONE. Así manejamos su página, su Instagram y sus anuncios sin pedirle claves.'],
+  ['igfb', 'Instagram y Facebook', 'Que su Instagram sea cuenta PROFESIONAL y esté conectado a su página de Facebook dentro del portafolio. Así vemos sus estadísticas reales (edad, ciudad, horarios).'],
+  ['ads', 'Cuenta publicitaria', 'Dentro del portafolio: crear la cuenta publicitaria (Colombia, pesos, hora de Bogotá) o compartir la que ya tiene.'],
+  ['tarjeta', 'Tarjeta de pauta', 'La pone ELLA en Configuración de pagos de la cuenta publicitaria. Dile que nosotras nunca vemos su tarjeta.'],
+  ['whatsapp', 'WhatsApp del asistente', 'El número lo ponemos nosotras (chip de Tigo). Ella solo aprueba el nombre que va a ver la gente, por ejemplo el de su marca.'],
+  ['google', 'Google (ficha y reseñas)', 'Si ya tiene ficha: que nos agregue como administradoras (en su ficha → Personas y acceso). Si no tiene, la creamos juntas en la reunión.'],
+  ['datos', 'Política de datos', 'Le contamos que publicamos la política de datos a nombre de su marca, porque WhatsApp la exige. Ella solo confirma su nombre completo y su correo.']];
+function reunionHTML(c) {
+  const I = c.informe || {}, cx = c.conexiones || {}, f = c.ficha || {}, nombre = (c.contacto || '').split(' ')[0] || 'ella';
+  const P = planDe(c), n = VINC.filter(v => cx[v[0]]).length;
+  const parte = (k, titulo, guia, img) => `<section class="rp"><div class="rp-num">${k} · ${titulo}</div><div class="rp-guia">👉 ${guia}</div>${img ? `<div class="rp-img">${img}</div>` : ''}</section>`;
+  return `<div class="reunion">
+    ${parte(1, 'Bienvenida', `Salúdala, felicítala por arrancar y cuéntale el orden: cómo está su negocio, su plan, conectar sus cuentas y arrancar. Todavía no compartas pantalla.`, '')}
+    ${I.semaforo ? parte(2, 'Cómo está su negocio', `Verde = ya está bien · Amarillo = hay que pulir · Rojo = lo arreglamos primero. Empieza por lo bueno.${I.resumen ? ' En una frase: ' + esc(I.resumen) : ''}`, grafica('semaforo', I, c)) : ''}
+    ${I.ruta ? parte(3, 'De dónde parte y a dónde vamos', 'El primer punto es lo que vende hoy y la línea punteada es su meta. Aclárale que son estimados y que cada mes lo medimos en su panel.', grafica('ruta', I, c)) : ''}
+    ${parte(4, 'Su plan de ejecución', 'Muéstrale las 5 etapas. Explícale que cada etapa se abre cuando la anterior está lista, así nada queda a medias. Ella ve esto mismo en su panel.',
+      `<div class="rp-etapas">${P.grupos.map((g, k) => `<div><b>${k + 1}</b><span>${esc(g.titulo)}</span><small>${['Semana 1', 'Semana 2', 'Semana 3', 'Mes 2', 'Mes 3'][k] || ''}</small></div>`).join('')}</div>`)}
+    ${parte(5, 'Cómo trabajamos juntas', 'Ella pone su producto, su aprobación y la pauta cuando arranque; nosotras todo lo demás. No hables de porcentajes: eso va en el acuerdo.', grafica('modelo', I, c))}
+    ${parte(6, 'Vinculación de cuentas · ' + n + ' de ' + VINC.length, 'Esto se hace AHÍ MISMO, en la reunión, una por una. Marca cada casilla cuando quede conectada. Si algo no conecta, no te enredes: queda pendiente y lo terminan por WhatsApp.',
+      `<div class="vinc">${VINC.map(([k, t, g]) => `<label class="vi ${cx[k] ? 'ok' : ''}"><input type="checkbox" data-vinc="${k}" ${cx[k] ? 'checked' : ''}><span class="vi-t"><b>${t}</b><small>${g}</small></span></label>`).join('')}</div>`)}
+    ${parte(7, 'Cierre', `Cuéntale qué pasa ahora: esta semana arrancamos la Etapa 1 y en su panel le van llegando las cosas para aprobar. Pregúntale si le quedó alguna duda. Al terminar, pásala a Automatización.`, '')}
+  </div>`;
+}
 let vistaP = 'clientes', M = null, mFiltro = 'pendiente';
 async function mantApi(accion, extra) {
   const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -322,7 +346,7 @@ function pintar() {
   document.querySelectorAll('[data-mest]').forEach(b => b.onclick = async () => { b.disabled = true; await mantApi('mant_estado', { id: b.dataset.mid, estado: b.dataset.mest }); pintar(); });
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
-  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : 'speech'; } msg = ''; pintar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : x && etapaDe(x) === 2 ? 'reunion' : 'respuestas'; } msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
@@ -402,7 +426,7 @@ function speechHTML(I, c) {
     ${(I.objeciones || []).length && !compartir ? `<div class="card"><h3 style="margin:0 0 10px;color:var(--vino)">Si te pregunta o duda…</h3><div class="obj">${I.objeciones.map(o => `<div><b>“${esc(o.objecion)}”</b><br>${esc(o.respuesta)}</div>`).join('')}</div></div>` : ''}
   </div>`;
 }
-let vistaDet = 'speech';
+let vistaDet = 'reunion';
 function pintarDetalle() {
   const c = (D.clientes || []).find(x => x.id === abierta); if (!c) { abierta = null; return pintar(); }
   if (compartir && vistaDet === 'speech') {
@@ -427,8 +451,8 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link directo de su panel <span style="text-transform:none;letter-spacing:0">(por si no ha creado su cuenta)</span></div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
-    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Automatización</button><button type="button" class="tab" role="tab" data-v="speech" aria-selected="${vistaDet === 'speech'}">🎤 Guion de la reunión</button><button type="button" class="tab" role="tab" data-v="informe" aria-selected="${vistaDet === 'informe'}">📋 Informe</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
-    ${vistaDet === 'plan' ? planHTML(c) : vistaDet === 'speech' ? speechHTML(c.informe, c) : vistaDet === 'informe' ? informeHTML(c.informe) : `<div class="det">
+    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Automatización</button><button type="button" class="tab" role="tab" data-v="reunion" aria-selected="${vistaDet === 'reunion'}">🤝 Reunión</button><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">Lo que respondió</button></div>
+    ${vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
@@ -452,6 +476,10 @@ function pintarDetalle() {
   $('eliminar').onclick = () => { $('confirmaEliminar').style.display = 'block'; $('confirmaEliminar').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('noEliminar').onclick = () => { $('confirmaEliminar').style.display = 'none'; };
   $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; await accion({ accion: 'eliminar', id: c.id }, 'Clienta eliminada'); abierta = null; pintar(); };
+  document.querySelectorAll('[data-vinc]').forEach(x => x.onchange = async () => {
+    const cx = Object.assign({}, c.conexiones || {}); cx[x.dataset.vinc] = x.checked; c.conexiones = cx; pintar();
+    await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Vinculación guardada ✓');
+  });
   document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { const k = +b.dataset.grupo; abiertaG = abiertaG === k ? -1 : k; pintar(); });
   document.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const P = JSON.parse(JSON.stringify(planDe(c))); P.grupos.forEach(g => g.items.forEach(i => { if (i.id === b.dataset.plan) i.estado = SIG[i.estado]; }));
