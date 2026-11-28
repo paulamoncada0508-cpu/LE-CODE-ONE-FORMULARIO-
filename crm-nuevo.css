@@ -115,3 +115,15 @@ h1,h2,.serif{font-family:var(--f-gigante)!important;font-weight:700!important;le
 .etapas{grid-template-columns:repeat(3,minmax(0,1fr))}
 .etapas.tres{}
 .etapa{min-height:260px}
+
+/* ===== Lista única con filtros de color ===== */
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.filtro{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid var(--linea-2);background:var(--sup);font-weight:600;font-size:15px;color:var(--texto);transition:transform .2s,background .2s,border-color .2s}
+.filtro i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.filtro b{font-family:var(--f-mono);font-size:12px;background:#2A1D23;border-radius:999px;padding:2px 8px;color:var(--suave)}
+.filtro:hover{transform:translateY(-2px)}
+.filtro[aria-selected=true]{border-color:var(--c,#E0628F);background:#21161B;box-shadow:0 0 0 1px var(--c,#E0628F) inset}
+.fila-cab,.fila-cli{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr) 32px!important}
+.fc-et{display:inline-flex;align-items:center;gap:8px;justify-self:start;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.fc-et i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+@media (max-width:640px){.fila-cli{grid-template-columns:1fr 24px!important}.fc-c,.fc-et,.fc-e{grid-column:1}}
