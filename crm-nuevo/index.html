@@ -330,6 +330,31 @@ function semanaHTML(neg) {
       <div><b>${fe}</b><span>fallas del bot${cambio === null ? '' : ` · <i class="${cambio <= 0 ? 'bien' : 'mal'}">${cambio <= 0 ? '↓' : '↑'} ${Math.abs(cambio)}% vs. semana pasada</i>`}</span></div>
       <div><b>${ap}</b><span>mejoras arregladas</span></div><div><b>${pe}</b><span>por arreglar</span></div></div></div>`;
 }
+// 30-nov: cuadro Error · Solución · Nota · Arreglar
+function partesFalla(t) { t = String(t || ''); const m = t.match(/\*([^*]+)\*/);
+  const res = m ? m[1] : t, det = (m ? t.replace(m[0], '') : '').replace(/\*/g, '').replace(/^[\s:·-]+/, '').trim();
+  return [res.trim(), det]; }
+function botonesMant(x) {
+  return x.estado === 'pendiente' ? `<button type="button" class="btn p mini" data-mest="pedida" data-mid="${x.id}">🔧 Arreglar</button><button type="button" class="btn s mini" data-mest="descartada" data-mid="${x.id}" title="Descartar">✕</button>`
+    : x.estado === 'pedida' ? `<span class="mant-e pedida">⏳ Arreglándose</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`
+    : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Arreglada' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`; }
+function cuadroHTML(ms, fl) {
+  const filas = ms.slice().sort((a, b) => (a.orden || 99) - (b.orden || 99));
+  const usadas = filas.map(x => String(x.falla || '').replace(/\*/g, '').trim());
+  const sueltas = fl.filter(t => !usadas.includes(t.trim()));
+  if (!filas.length && !sueltas.length) return '<p style="color:var(--suave);margin:0">Sin fallas este día ✨</p>';
+  const celdaError = t => { if (!t) return '<span style="color:var(--suave)">Ver el informe completo</span>'; const [r, d] = partesFalla(t); return `<b>${esc(r)}</b>${d ? `<small>${esc(d)}</small>` : ''}`; };
+  return `<div class="mt" role="table" aria-label="Errores y soluciones del día">
+    <div class="mt-h" role="row"><span role="columnheader">❌ Error</span><span role="columnheader">🔧 Solución</span><span role="columnheader">📝 Nota</span><span role="columnheader"></span></div>
+    ${filas.map(x => `<div class="mt-f ${x.estado}" role="row">
+      <div class="mt-c" role="cell" data-l="❌ Error">${celdaError(x.falla)}</div>
+      <div class="mt-c mt-sol" role="cell" data-l="🔧 Solución">${esc(x.mejora)}</div>
+      <div class="mt-c" role="cell" data-l="📝 Nota"><textarea rows="2" data-mfnota="${x.id}" placeholder="Tu nota…">${esc(x.nota || '')}</textarea><small class="mt-ok" id="ok-${x.id}"></small></div>
+      <div class="mt-c mt-b" role="cell">${botonesMant(x)}</div></div>`).join('')}
+    ${sueltas.map(t => `<div class="mt-f" role="row"><div class="mt-c" role="cell" data-l="❌ Error">${celdaError(t)}</div>
+      <div class="mt-c" role="cell" data-l="🔧 Solución" style="color:var(--suave)">Sin solución propuesta</div><div class="mt-c" role="cell"></div><div class="mt-c" role="cell"></div></div>`).join('')}
+  </div>`;
+}
 function mantHTML() {
   if (!M) { mantApi('mant_datos').then(pintar); return '<div class="card" style="color:var(--suave)">Cargando mantenimiento…</div>'; }
   const negs = [...new Set(M.map(x => x.negocio).concat(INF.map(x => x.negocio)))];
@@ -347,14 +372,9 @@ function mantHTML() {
           <span class="dia-f">${fechaCorta(f)}</span><span class="dia-r">${fl.length} falla${fl.length === 1 ? '' : 's'} · ${ms.length} mejora${ms.length === 1 ? '' : 's'}${inf.nota ? ' · 📝' : ''}</span>
           <span class="fc-e ${pe ? 'proceso' : 'lista'}">${pe ? pe + ' por arreglar' : 'Al día ✓'}</span><span class="et-fl">${abierto ? '▾' : '▸'}</span></button>
         ${abierto ? `<div class="dia-b">
-          ${fl.length ? `<div class="dia-s"><h4>❌ Qué falló y por qué</h4><ol>${fl.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
-          ${ms.length ? `<div class="dia-s"><h4>🔧 Mejoras</h4>${ms.map(x => `<div class="mant-f ${x.estado}"><span class="mant-t">${esc(x.mejora)}</span><span class="mant-b">${
-            x.estado === 'pendiente' ? `<button type="button" class="btn p mini" data-mest="pedida" data-mid="${x.id}">🔧 Arreglar</button><button type="button" class="btn s mini" data-mest="descartada" data-mid="${x.id}" title="Descartar">✕</button>`
-            : x.estado === 'pedida' ? `<span class="mant-e pedida">⏳ Arreglándose</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`
-            : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Arreglada' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`}</span></div>`).join('')}</div>` : ''}
+          ${cuadroHTML(ms, fl)}
           ${inf.texto ? `<details class="pi-d" style="margin:0"><summary>📄 Ver el informe completo</summary><div>${esc(inf.texto)}</div></details>` : ''}
-          <div class="dia-s"><h4>📝 Tu nota</h4><textarea rows="2" id="nota-${f}" placeholder="Tu observación de este día…">${esc(inf.nota || '')}</textarea>
-            <button type="button" class="btn s mini" data-mnota="${f}" style="margin-top:6px">Guardar nota</button></div>
+          ${inf.nota ? `<div class="dia-s"><h4>📝 Nota del día</h4><p style="margin:0">${esc(inf.nota)}</p></div>` : ''}
         </div>` : ''}</section>`; }).join('')}`;
 }
 const PLAN_BASE = [
@@ -436,6 +456,8 @@ function pintar() {
   if ($('mVolver')) $('mVolver').onclick = () => { mNeg = ''; pintar(); };
   document.querySelectorAll('[data-mdia]').forEach(b => b.onclick = () => { mAbre[mNeg + b.dataset.mdia] = b.dataset.ab !== '1'; pintar(); });
   document.querySelectorAll('[data-mnota]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Guardando…'; await mantApi('mant_nota', { negocio: mNeg, fecha: b.dataset.mnota, nota: $('nota-' + b.dataset.mnota).value }); pintar(); });
+  document.querySelectorAll('[data-mfnota]').forEach(t => t.onchange = async () => { const ok = $('ok-' + t.dataset.mfnota); ok.textContent = 'Guardando…';
+    const j = await mantApi('mant_nota', { id: t.dataset.mfnota, nota: t.value }); ok.textContent = j.ok ? '✓ Guardada' : 'No se guardó, intenta otra vez'; });
   document.querySelectorAll('[data-mest]').forEach(b => b.onclick = async () => { b.disabled = true; await mantApi('mant_estado', { id: b.dataset.mid, estado: b.dataset.mest }); pintar(); });
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
@@ -602,5 +624,22 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
   (function mover() { cx += (x - cx) * .2; cy += (y - cy) * .2; c.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`; requestAnimationFrame(mover); })();
 })();
 </script>
+<style>
+/* 30-nov: cuadro de Mantenimiento */
+.mt{display:grid;gap:8px}
+.mt-h,.mt-f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:14px;align-items:start}
+.mt-h{padding:0 16px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+.mt-f{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px 16px}
+.mt-c{font-size:14px;line-height:1.5;min-width:0}
+.mt-c b{display:block;font-weight:600}
+.mt-c small{display:block;margin-top:4px;font-size:12.5px;color:var(--suave)}
+.mt-c textarea{min-height:44px;font-size:13px;padding:8px 10px;resize:vertical}
+.mt-ok{min-height:1em}
+.mt-b{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.mt-f.aplicada .mt-sol,.mt-f.descartada .mt-sol{color:var(--gris);text-decoration:line-through;text-decoration-color:#5A4650}
+@media (max-width:760px){.mt-h{display:none}.mt-f{grid-template-columns:1fr;gap:10px}
+  .mt-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+  .mt-b{justify-content:flex-start}}
+</style>
 </body>
 </html>
