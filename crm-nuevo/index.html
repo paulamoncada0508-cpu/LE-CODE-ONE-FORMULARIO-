@@ -439,7 +439,7 @@ function pintar() {
   document.querySelectorAll('[data-mest]').forEach(b => b.onclick = async () => { b.disabled = true; await mantApi('mant_estado', { id: b.dataset.mid, estado: b.dataset.mest }); pintar(); });
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
-  document.querySelectorAll('.cli,.fila-cli').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : x && etapaDe(x) === 2 ? 'reunion' : 'respuestas'; } msg = ''; pintar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.cli,.fila-cli:not([data-mneg])').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : x && etapaDe(x) === 2 ? 'reunion' : 'respuestas'; } msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
