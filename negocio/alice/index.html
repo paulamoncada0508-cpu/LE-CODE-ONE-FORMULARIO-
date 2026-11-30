@@ -80,6 +80,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .volver{display:none}@media (max-width:720px){.volver{display:inline-block}}
 </style>
 <title>Alice Signature · LE CODE ONE</title>
+<style>#login{display:none!important}</style>
 </head>
 <body>
 <div id="login">
@@ -140,11 +141,19 @@ const GRUPOS = {
   cancelados: ['Cancelados', p => p.estado === 'cancelado']
 };
 
+function lc1Volver() { try { sessionStorage.removeItem('alice_panel_auth'); sessionStorage.removeItem('alice_panel_auths'); localStorage.removeItem('lc1_sesion'); } catch (e) {} location.href = '../../app/'; }
+if (!auth) lc1Volver();
 async function llamar(ruta, cuerpo) {
   const op = { headers: { Authorization: auth } };
   if (cuerpo) { op.method = 'POST'; op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(cuerpo); }
   const r = await fetch(B + ruta, op);
-  if (r.status === 401 || r.status === 403) { salir(); throw new Error('clave'); }
+  if (r.status === 401 || r.status === 403) {
+    // 30-nov (Norte): sin login viejo. Prueba las otras variantes que guardó la entrada principal; si ninguna sirve, vuelve a /app/
+    let v = []; try { v = JSON.parse(sessionStorage.getItem('alice_panel_auths') || '[]'); } catch (e) {}
+    const i = v.indexOf(auth);
+    if (i >= 0 && i < v.length - 1) { auth = v[i + 1]; try { sessionStorage.setItem('alice_panel_auth', auth); } catch (e) {} return llamar(ruta, cuerpo); }
+    lc1Volver(); throw new Error('clave');
+  }
   if (!r.ok) throw new Error('servidor ' + r.status);
   return r.json();
 }
