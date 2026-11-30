@@ -337,7 +337,7 @@ function partesFalla(t) { t = String(t || ''); const m = t.match(/\*([^*]+)\*/);
 function botonesMant(x) {
   return x.estado === 'pendiente' ? `<button type="button" class="btn p mini" data-mest="pedida" data-mid="${x.id}">🔧 Arreglar</button><button type="button" class="btn s mini" data-mest="descartada" data-mid="${x.id}" title="Descartar">✕</button>`
     : x.estado === 'pedida' ? `<span class="mant-e pedida">⏳ Arreglándose</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`
-    : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Arreglada' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`; }
+    : `<span class="mant-e">${x.estado === 'aplicada' ? '✓ Arreglada' : x.estado === 'agrupada' ? '↪ Unido al problema de fondo' : '✕ Descartada'}</span><button type="button" class="btn s mini" data-mest="pendiente" data-mid="${x.id}" title="Deshacer">↺</button>`; }
 function cuadroHTML(ms, fl) {
   const filas = ms.slice().sort((a, b) => (a.orden || 99) - (b.orden || 99));
   const usadas = filas.map(x => String(x.falla || '').replace(/\*/g, '').trim());
@@ -636,7 +636,7 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .mt-c textarea{min-height:44px;font-size:13px;padding:8px 10px;resize:vertical}
 .mt-ok{min-height:1em}
 .mt-b{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
-.mt-f.aplicada .mt-sol,.mt-f.descartada .mt-sol{color:var(--gris);text-decoration:line-through;text-decoration-color:#5A4650}
+.mt-f.aplicada .mt-sol,.mt-f.descartada .mt-sol,.mt-f.agrupada .mt-sol{color:var(--gris);text-decoration:line-through;text-decoration-color:#5A4650}
 @media (max-width:760px){.mt-h{display:none}.mt-f{grid-template-columns:1fr;gap:10px}
   .mt-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
   .mt-b{justify-content:flex-start}}
