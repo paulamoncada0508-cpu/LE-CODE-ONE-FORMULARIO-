@@ -1,0 +1,26 @@
+/* CRM de Alice dentro de LE CODE ONE: mismo panel y mismas funciones, con el estilo oscuro del CRM (30-nov, Norte, igual que Le Belle). */
+:root{--negro:#F4EAEE;--crema:#0E090B;--blanco:#161013;--rosa:#E0628F;--rosa-suave:rgba(224,98,143,.16);--gris:#9E8791;--linea:#2C1E24;
+  --verde:#7FD1A7;--verde-suave:rgba(47,125,91,.22);--ambar:#F0C27A;--ambar-suave:rgba(168,107,18,.22);--rojo:#F09A9A;--rojo-suave:rgba(178,59,59,.22)}
+html,body{background:#0E090B!important;color:#F4EAEE!important;font-family:Inter,sans-serif!important}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(500px 400px at 80% 10%,rgba(224,98,143,.10),transparent 70%),radial-gradient(600px 450px at 10% 80%,rgba(122,59,82,.16),transparent 70%)}
+body > *{position:relative;z-index:1}
+header{background:rgba(14,9,11,.9)!important;border-bottom:1px solid #2C1E24;color:#F4EAEE!important;font-family:'Inter Tight',Inter,sans-serif!important;justify-content:flex-start!important;gap:12px}
+header::before{content:"LC1";width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7A3B52,#E0628F);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+header h1{letter-spacing:-.01em!important}header h1 span{color:#E7A3BC!important}
+#actualizado{color:#9E8791!important}
+nav{background:#161013!important;border-bottom-color:#2C1E24!important}
+nav button{color:#C7B1BA!important}
+nav button.activa,.btn{background:linear-gradient(135deg,#7A3B52,#E0628F)!important;color:#fff!important;border:0!important}
+.btn.sec,.btn.peligro{background:#1D1419!important;color:#E7A3BC!important;border:1px solid #3A2830!important}
+.btn.peligro{color:#F09A9A!important}
+.chip{background:#1D1419!important;border-color:#3A2830!important;color:#C7B1BA!important}
+.chip.activa{border-color:#E0628F!important;color:#F4EAEE!important}
+.lista .item.sel{border-color:#E0628F!important}
+.b-human{background:#1D1419!important;border:1px solid #3A2830}
+.b-ai{background:linear-gradient(135deg,#7A3B52,#C2507A)!important;color:#fff}
+.b-paula{background:#E7A3BC!important;color:#1B0F14!important}
+.e-gris{background:#2A1D23!important;color:#C7B1BA!important}
+input,textarea,select,.responder textarea{background:#1D1419!important;border:1px solid #3A2830!important;color:#F4EAEE!important}
+input::placeholder,textarea::placeholder{color:#6E5A63!important}
+#aviso{background:#2A1D23!important;color:#F4EAEE!important;border:1px solid #3A2830}
+.lc1-salir{color:#F4EAEE!important;border-color:#3A2830!important}
