@@ -542,6 +542,40 @@ function speechHTML(I, c) {
   </div>`;
 }
 let vistaDet = 'reunion';
+// 30-nov: conversaciones de los asistentes dentro del CRM (sin paneles aparte)
+const CHAT_NEG = ['Le Belle Lashes', 'Alice Signature'];
+const CH = { neg: '', lista: null, tel: '', msgs: null, q: '', cargando: false };
+async function chatApi(accion, extra) {
+  const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ accion, sesion: localStorage.getItem('lc1_sesion') }, extra || {})) });
+  return r.json();
+}
+function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
+function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
+function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').trim(); }
+function chatsHTML(c) {
+  if (CH.neg !== c.negocio) { CH.neg = c.negocio; CH.lista = null; CH.tel = ''; CH.msgs = null; CH.q = ''; }
+  if (!CH.lista) { if (!CH.cargando) { CH.cargando = true; chatApi('chats_lista', { negocio: c.negocio }).then(j => { CH.cargando = false; CH.lista = j.ok ? j.chats : []; pintar(); }).catch(() => { CH.cargando = false; CH.lista = []; pintar(); }); }
+    return '<div class="card" style="color:var(--suave)">Cargando conversaciones…</div>'; }
+  if (CH.tel) {
+    if (!CH.msgs) { if (!CH.cargando) { CH.cargando = true; chatApi('chat_ver', { negocio: c.negocio, whatsapp: CH.tel }).then(j => { CH.cargando = false; CH.msgs = j.ok ? j.mensajes : []; pintar(); }).catch(() => { CH.cargando = false; CH.msgs = []; pintar(); }); }
+      return '<div class="card" style="color:var(--suave)">Abriendo la conversación…</div>'; }
+    const info = CH.lista.find(x => x.telefono === CH.tel) || {};
+    const num = String(CH.tel).replace(/\D/g, '');
+    return `<div class="ch-top"><button type="button" class="btn s mini" id="chVolver">← Todas</button>
+        <div class="ch-quien"><b>${esc(info.nombre || telCorto(CH.tel))}</b><small>${esc(telCorto(CH.tel))}</small></div>
+        ${/^57\d{10}$/.test(num) ? `<a class="btn s mini" href="https://wa.me/${num}" target="_blank" rel="noopener">Escribirle en WhatsApp ↗</a>` : ''}</div>
+      <div class="ch-hilo">${CH.msgs.map(m => `<div class="ch-m ${m.dir === 'entrante' ? 'ella' : 'bot'}${m.auto ? ' auto' : ''}"><div>${esc(limpiaChat(m.texto))}</div><small>${m.dir === 'entrante' ? 'Clienta' : (m.auto ? 'Automático' : 'Asistente')} · ${horaChat(m.en)}</small></div>`).join('') || '<p style="color:var(--suave)">Sin mensajes.</p>'}<i id="chFin"></i></div>`;
+  }
+  const q = CH.q.trim().toLowerCase();
+  const l = CH.lista.filter(x => !q || String(x.nombre || '').toLowerCase().includes(q) || String(x.telefono).includes(q.replace(/\s/g, '')));
+  return `<div class="ch-top"><input id="chBuscar" type="text" placeholder="Buscar por nombre o número…" value="${esc(CH.q)}" autocomplete="off"><button type="button" class="btn s mini" id="chRecargar">↻ Actualizar</button></div>
+    <p style="color:var(--suave);margin:2px 0 10px">${l.length} conversaciones de los últimos 30 días · la más reciente arriba</p>
+    <div class="ch-lista">${l.map(x => `<button type="button" class="ch-f" data-chat="${esc(x.telefono)}">
+        <span class="ch-n">${esc(x.nombre || telCorto(x.telefono))}<small>${esc(telCorto(x.telefono))}</small></span>
+        <span class="ch-t">${x.dir === 'entrante' ? '<b>Ella:</b> ' : ''}${esc(limpiaChat(x.texto).slice(0, 90))}</span>
+        <span class="ch-h">${horaChat(x.ultimo)}</span></button>`).join('') || '<div class="card" style="color:var(--suave)">No hay conversaciones.</div>'}</div>`;
+}
 function pintarDetalle() {
   const c = (D.clientes || []).find(x => x.id === abierta); if (!c) { abierta = null; return pintar(); }
   if (compartir && vistaDet === 'speech') {
@@ -566,8 +600,8 @@ function pintarDetalle() {
     <div class="card"><div class="lbl" style="margin-bottom:8px">Link directo de su panel <span style="text-transform:none;letter-spacing:0">(por si no ha creado su cuenta)</span></div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
-    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">📋 Ficha de ${esc(c.negocio)}</button><button type="button" class="tab" role="tab" data-v="reunion" aria-selected="${vistaDet === 'reunion'}">🤝 Planeación</button><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Ejecución</button><button type="button" class="tab" role="tab" data-v="ventas" aria-selected="${vistaDet === 'ventas'}">💰 Ventas y cobros</button></div>
-    ${vistaDet === 'ventas' ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
+    <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">📋 Ficha de ${esc(c.negocio)}</button><button type="button" class="tab" role="tab" data-v="reunion" aria-selected="${vistaDet === 'reunion'}">🤝 Planeación</button><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Ejecución</button><button type="button" class="tab" role="tab" data-v="ventas" aria-selected="${vistaDet === 'ventas'}">💰 Ventas y cobros</button>${CHAT_NEG.includes(c.negocio) ? `<button type="button" class="tab" role="tab" data-v="chats" aria-selected="${vistaDet === 'chats'}">💬 Conversaciones</button>` : ''}</div>
+    ${vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
@@ -582,6 +616,11 @@ function pintarDetalle() {
     <div class="card"><label class="campo"><span>Tus notas sobre esta clienta (ella no las ve)</span><textarea id="notas" rows="3">${esc(c.notas_paula)}</textarea></label>
       <div style="margin-top:10px"><button type="button" class="btn p mini" id="gnotas">Guardar notas</button></div></div></div>`;
   $('volver').onclick = () => { abierta = null; msg = ''; parteG = 0; pintar(); };
+  document.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { CH.tel = b.dataset.chat; CH.msgs = null; pintar(); });
+  if ($('chVolver')) $('chVolver').onclick = () => { CH.tel = ''; pintar(); };
+  if ($('chBuscar')) $('chBuscar').oninput = e => { CH.q = e.target.value; const p = e.target.selectionStart; pintar(); const i = $('chBuscar'); if (i) { i.focus(); i.setSelectionRange(p, p); } };
+  if ($('chRecargar')) $('chRecargar').onclick = () => { CH.lista = null; CH.msgs = null; pintar(); };
+  if ($('chFin')) $('chFin').scrollIntoView({ block: 'end' });
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = b.dataset.v; msg = ''; pintar(); });
   if ($('compartir')) $('compartir').onclick = () => { compartir = !compartir; pintar(); };
   document.querySelectorAll('[data-parte]').forEach(b => b.onclick = () => { parteG = +b.dataset.parte; pintar(); });
@@ -640,6 +679,25 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 @media (max-width:760px){.mt-h{display:none}.mt-f{grid-template-columns:1fr;gap:10px}
   .mt-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
   .mt-b{justify-content:flex-start}}
+</style>
+<style>
+/* 30-nov: conversaciones en el CRM */
+.ch-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ch-top input{flex:1;min-width:200px}
+.ch-quien{flex:1;min-width:160px}.ch-quien b{display:block}.ch-quien small{color:var(--suave)}
+.ch-lista{display:grid;gap:6px}
+.ch-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:14px;align-items:center;text-align:left;background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;cursor:pointer}
+.ch-f:hover{border-color:var(--linea-2)}
+.ch-n{font-weight:600;min-width:0}.ch-n small{display:block;font-weight:400;font-size:12px;color:var(--suave)}
+.ch-t{font-size:13.5px;color:var(--suave);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch-t b{color:var(--texto);font-weight:600}
+.ch-h{font-size:12px;color:var(--suave);white-space:nowrap}
+.ch-hilo{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow:auto;padding:14px;background:var(--sup);border:1px solid var(--linea);border-radius:16px}
+.ch-m{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.ch-m small{display:block;margin-top:4px;font-size:11px;opacity:.7}
+.ch-m.ella{align-self:flex-start;background:var(--sup2);border:1px solid var(--linea)}
+.ch-m.bot{align-self:flex-end;background:rgba(224,98,143,.16);border:1px solid rgba(224,98,143,.35)}
+.ch-m.auto{opacity:.65}
+@media (max-width:720px){.ch-f{grid-template-columns:1fr;gap:4px}.ch-t{white-space:normal}.ch-m{max-width:92%}}
 </style>
 </body>
 </html>
