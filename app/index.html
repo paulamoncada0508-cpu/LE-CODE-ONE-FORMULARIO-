@@ -131,6 +131,8 @@ $('fEntrar').onsubmit = async e => { e.preventDefault(); const b = e.submitter; 
     if (r.ok) {
       // Paneles que ya existían (Le Belle): se les pasa el mismo usuario y clave que se escribió, para que no pidan entrar otra vez.
       if ((r.destino && /le-belle-lashes-site\/panel|negocio\/lebelle/.test(r.destino)) || r.nombre === 'Le Belle Lashes') { try { sessionStorage.setItem('lbl_panel_auth', 'Basic ' + btoa($('eEmail').value.trim() + ':' + $('eClave').value)); } catch (x) {} }
+      // 30-nov (Norte): Alice entra igual que Le Belle; su CRM usa el mismo login del panel de Le Belle (usuario paula)
+      if (r.nombre === 'Alice Signature') { try { sessionStorage.setItem('alice_panel_auth', 'Basic ' + btoa('paula:' + $('eClave').value)); } catch (x) {} }
       return ir(r);
     }
     $('eEntrar').textContent = ERR[r.error] || 'No pude entrar. Intenta de nuevo.'; }
