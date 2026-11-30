@@ -211,7 +211,7 @@ function textoCita(iso) { const d = new Date(iso); return DIAS[d.getDay()] + ' '
 function pintar() {
   $('yo').innerHTML = `<div><div style="font-size:14px;font-weight:600">${esc(C.contacto || '')}</div><div class="s">${esc(C.negocio)}</div></div><div class="a">${esc((C.contacto || C.negocio).split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase())}</div>`;
   const pie = `<footer><span>LE CODE ONE · Socia IA</span><span>¿Prefieres llenarlo con Paula? Escríbele y lo hacen juntas en llamada</span></footer>`;
-  if (C.paso >= 4) { vistaN === 'plan' && C.plan && C.plan.grupos ? pintarPlan(pie) : pintarDia(pie); return; }
+  if (C.paso >= 4) { vistaN === 'chats' && CHAT_NEG.includes(C.negocio) ? pintarChats(pie) : vistaN === 'plan' && C.plan && C.plan.grupos ? pintarPlan(pie) : pintarDia(pie); return; }
   if (C.enviada) {
     const cita = C.llamada_en || val('llamada', 'cuando');
     $('app').innerHTML = `<section class="listo">
@@ -247,11 +247,55 @@ function pintar() {
   pintarSeccion(); pintarAvance();
 }
 
+const CHAT_NEG = ['Alice Signature'];   // Le Belle sigue con su panel por ahora
+const CH = { neg: '', lista: null, tel: '', msgs: null, q: '', cargando: false };
+async function chatApi(accion, extra) {
+  const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ accion, sesion: localStorage.getItem('lc1_sesion') }, extra || {})) });
+  return r.json();
+}
+function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
+function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
+function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
+function chatsHTML(c) {
+  if (CH.neg !== c.negocio) { CH.neg = c.negocio; CH.lista = null; CH.tel = ''; CH.msgs = null; CH.q = ''; }
+  if (!CH.lista) { if (!CH.cargando) { CH.cargando = true; chatApi('chats_lista', { negocio: c.negocio }).then(j => { CH.cargando = false; CH.lista = j.ok ? j.chats : []; pintar(); }).catch(() => { CH.cargando = false; CH.lista = []; pintar(); }); }
+    return '<div class="card" style="color:var(--suave)">Cargando conversaciones…</div>'; }
+  if (CH.tel) {
+    if (!CH.msgs) { if (!CH.cargando) { CH.cargando = true; chatApi('chat_ver', { negocio: c.negocio, whatsapp: CH.tel }).then(j => { CH.cargando = false; CH.msgs = j.ok ? j.mensajes : []; pintar(); }).catch(() => { CH.cargando = false; CH.msgs = []; pintar(); }); }
+      return '<div class="card" style="color:var(--suave)">Abriendo la conversación…</div>'; }
+    const info = CH.lista.find(x => x.telefono === CH.tel) || {};
+    const num = String(CH.tel).replace(/\D/g, '');
+    return `<div class="ch-top"><button type="button" class="btn s mini" id="chVolver">← Todas</button>
+        <div class="ch-quien"><b>${esc(info.nombre || telCorto(CH.tel))}</b><small>${esc(telCorto(CH.tel))}</small></div>
+        </div>
+      <div class="ch-hilo">${CH.msgs.map(m => `<div class="ch-m ${m.dir === 'entrante' ? 'ella' : 'bot'}${m.auto ? ' auto' : ''}">${m.foto ? `<a href="${esc(m.foto)}" target="_blank" rel="noopener" class="ch-foto"><img src="${esc(m.foto)}" alt="Foto que mandó la clienta" loading="lazy"></a>` : ''}${(m.foto ? limpiaChat(m.texto).replace(/^📷 Foto\s*/, '') : limpiaChat(m.texto)) ? `<div>${esc(m.foto ? limpiaChat(m.texto).replace(/^📷 Foto\s*/, '') : limpiaChat(m.texto))}</div>` : ''}<small>${m.dir === 'entrante' ? 'Clienta' : (m.auto ? 'Automático' : 'Alice')} · ${horaChat(m.en)}</small></div>`).join('') || '<p style="color:var(--suave)">Sin mensajes.</p>'}<i id="chFin"></i></div>`;
+  }
+  const q = CH.q.trim().toLowerCase();
+  const l = CH.lista.filter(x => !q || String(x.nombre || '').toLowerCase().includes(q) || String(x.telefono).includes(q.replace(/\s/g, '')));
+  return `<div class="ch-top"><input id="chBuscar" type="text" placeholder="Buscar por nombre o número…" value="${esc(CH.q)}" autocomplete="off"><button type="button" class="btn s mini" id="chRecargar">↻ Actualizar</button></div>
+    <p style="color:var(--suave);margin:2px 0 10px">${l.length} conversaciones de Alice en los últimos 30 días · la más reciente arriba</p>
+    <div class="ch-lista">${l.map(x => `<button type="button" class="ch-f" data-chat="${esc(x.telefono)}">
+        <span class="ch-n">${esc(x.nombre || telCorto(x.telefono))}${x.nombre ? `<small>${esc(telCorto(x.telefono))}</small>` : ''}</span>
+        <span class="ch-t">${x.dir === 'entrante' ? '<b>Ella:</b> ' : ''}${esc(limpiaChat(x.texto).slice(0, 90))}</span>
+        <span class="ch-h">${horaChat(x.ultimo)}</span></button>`).join('') || '<div class="card" style="color:var(--suave)">No hay conversaciones.</div>'}</div>`;
+}
+function pintarChats(pie) {
+  $('app').innerHTML = navN() + `<section class="ch-cab"><div class="kicker">Tu asistente</div><h1 class="serif" style="font-size:clamp(28px,4vw,44px)">Conversaciones</h1>
+    <p style="color:var(--suave);margin:6px 0 0">Lo que Alice habla con tus clientas por WhatsApp, con las fotos que ellas mandan.</p></section>
+    <section>${chatsHTML(C)}</section>` + pie;
+  bindNav(pie);
+  document.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { CH.tel = b.dataset.chat; CH.msgs = null; pintar(); window.scrollTo({ top: 0 }); });
+  if ($('chVolver')) $('chVolver').onclick = () => { CH.tel = ''; pintar(); };
+  if ($('chBuscar')) $('chBuscar').oninput = e => { CH.q = e.target.value; const p = e.target.selectionStart; pintar(); const i = $('chBuscar'); if (i) { i.focus(); i.setSelectionRange(p, p); } };
+  if ($('chRecargar')) $('chRecargar').onclick = () => { CH.lista = null; CH.msgs = null; pintar(); };
+  if ($('chFin')) $('chFin').scrollIntoView({ block: 'nearest' });
+}
 let abiertaG = -1; const ABRE = {};
 let vistaN = 'dia', DIA = null, fechaDia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 const MOTIVOS = ['Canceló', 'No llegó / no contestó', 'Se reprogramó', 'No pagó', 'Otro'];
 function navN() {
-  return `<nav class="tabsN" aria-label="Tu panel"><button type="button" data-vn="dia" aria-selected="${vistaN === 'dia'}">📋 Mi día</button><button type="button" data-vn="plan" aria-selected="${vistaN === 'plan'}">🚀 Mi plan</button>${C.panel_url ? `<a href="${esc(C.panel_url)}">💬 Conversaciones</a>` : ''}</nav>`;
+  return `<nav class="tabsN" aria-label="Tu panel"><button type="button" data-vn="dia" aria-selected="${vistaN === 'dia'}">📋 Mi día</button><button type="button" data-vn="plan" aria-selected="${vistaN === 'plan'}">🚀 Mi plan</button>${CHAT_NEG.includes(C.negocio) ? `<button type="button" data-vn="chats" aria-selected="${vistaN === 'chats'}">💬 Conversaciones</button>` : C.panel_url ? `<a href="${esc(C.panel_url)}">💬 Conversaciones</a>` : ''}</nav>`;
 }
 function bindNav(pie) { document.querySelectorAll('[data-vn]').forEach(b => b.onclick = () => { vistaN = b.dataset.vn; pintar(); }); }
 function moverDia(n) { const d = new Date(fechaDia + 'T12:00:00'); d.setDate(d.getDate() + n); fechaDia = d.toISOString().slice(0, 10); DIA = null; pintar(); }
@@ -472,5 +516,28 @@ async function enviar() {
   (function mover() { cx += (x - cx) * .2; cy += (y - cy) * .2; c.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`; requestAnimationFrame(mover); })();
 })();
 </script>
+<style>
+/* 30-nov: conversaciones en el CRM */
+.ch-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ch-top input{flex:1;min-width:200px}
+.ch-quien{flex:1;min-width:160px}.ch-quien b{display:block}.ch-quien small{color:var(--suave)}
+.ch-lista{display:grid;gap:6px}
+.ch-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:14px;align-items:center;text-align:left;background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;cursor:pointer}
+.ch-f:hover{border-color:var(--linea-2)}
+.ch-n{font-weight:600;min-width:0}.ch-n small{display:block;font-weight:400;font-size:12px;color:var(--suave)}
+.ch-t{font-size:13.5px;color:var(--suave);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch-t b{color:var(--texto);font-weight:600}
+.ch-h{font-size:12px;color:var(--suave);white-space:nowrap}
+.ch-hilo{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow:auto;padding:14px;background:var(--sup);border:1px solid var(--linea);border-radius:16px}
+.ch-m{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.ch-m small{display:block;margin-top:4px;font-size:11px;opacity:.7}
+.ch-m.ella{align-self:flex-start;background:var(--sup2);border:1px solid var(--linea)}
+.ch-m.bot{align-self:flex-end;background:rgba(224,98,143,.16);border:1px solid rgba(224,98,143,.35)}
+.ch-m.auto{opacity:.65}
+@media (max-width:720px){.ch-f{grid-template-columns:1fr;gap:4px}.ch-t{white-space:normal}.ch-m{max-width:92%}}
+.ch-foto{display:block;margin:-2px -4px 6px}.ch-foto img{display:block;max-width:min(260px,100%);max-height:320px;border-radius:10px;object-fit:cover}
+.ch-top input{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:11px 14px}
+.ch-f{color:inherit;font:inherit;width:100%}
+</style>
+
 </body>
 </html>
