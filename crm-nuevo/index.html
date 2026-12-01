@@ -554,25 +554,30 @@ function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO')
 function planillaHTML(c) {
   const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
   if (!p) return '';
-  if (p.dias) return `<div style="margin-top:12px"><h4 class="ig-h">🎬 Contenido día a día · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
-    <div class="pl-dias">${p.dias.map(d => `<div class="card pl-dia"><h5>${esc(d.dia)}</h5><ul><li><b>📍 Dónde:</b> ${esc(d.lugar)}</li><li><b>🎬 Reel:</b> ${d.reel ? `<span class="pl-hook">${esc(d.reel)}</span>` : 'no hay reel este día'}</li><li><b>📱 Historias:</b> ${esc(d.historias)}</li></ul></div>`).join('')}</div></div>`;
+  if (p.dias) { const DS = ['Lun 30', 'Mar 1', 'Mié 2', 'Jue 3', 'Vie 4', 'Sáb 5', 'Dom 6'];
+    const por = {}; p.dias.forEach(d => { por[d.dia] = d; });
+    const corto = r => String(r || '').split(' · ').slice(0, 2).join(' · ');
+    return `<div style="margin-top:14px"><h4 class="ig-h">🗓️ Calendario de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
+    <div class="cal">${DS.map(k => { const d = por[k], [dn, num] = k.split(' '); return `<div class="cal-d${d && d.reel ? ' con-reel' : ''}${d ? '' : ' vacio'}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>${d ? `${d.reel ? `<div class="cal-r">🎬 ${esc(corto(d.reel))}</div>` : ''}<div class="cal-i">📍 ${esc(d.lugar)}</div><div class="cal-i">📱 ${esc(d.historias)}</div>` : '<div class="cal-i" style="color:var(--suave)">—</div>'}</div>`; }).join('')}</div>
+    <h4 class="ig-h" style="margin-top:16px">Detalle de los reels</h4><div class="pl-dias">${p.dias.filter(d => d.reel).map(d => `<div class="card pl-dia"><h5>${esc(d.dia)}</h5><p style="margin:0;font-size:14.5px;line-height:1.55">${esc(d.reel)}</p></div>`).join('')}</div></div>`; }
   return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Planilla de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
     <div style="overflow-x:auto"><table class="pl-t"><tr><th>Cuándo y dónde</th><th>Pilar</th><th>Hook</th><th>Tomas</th><th>Duración y formato</th></tr>
     ${(p.reels || []).map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="pl-hook">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</table></div>
     <h4 class="ig-h" style="margin-top:14px">Historias del día (3 en secuencia)</h4><div class="pl-h">${(p.historias || []).map(h => `<div><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('')}</div></div>`;
 }
-function ciHTML(c) {
+function ciHTML(c, parte) {
   const ci = (((c.ficha || {}).completo_30nov || {}).cliente_ideal) || null;
   if (!ci) return '';
   const L = (t, h) => h ? `<div class="ci-b"><h4>${t}</h4>${h}</div>` : '';
+  const metas = c.negocio === IG_PERSONAL ? parte === 'metas' : true, cont = c.negocio === IG_PERSONAL ? parte !== 'metas' : true;
   return `<div class="ci-g">
-    ${L('👥 Tu audiencia real', `<p>${esc(ci.audiencia_real_24nov || '')}</p>`)}
-    ${L('🎯 Cliente ideal', `<p>${esc(ci.cliente_ideal_propuesto || '')}</p>`)}
-    ${L('👩 Meta de público', ci.meta_publico ? `<p>${esc(ci.meta_publico)}</p>` : '')}
-    ${L('🎬 Pilares de contenido', `<ol>${(ci.pilares || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>`)}
-    ${L('🎞️ Estilo', ci.estilo ? `<p>${esc(ci.estilo)}</p>` : '')}
-    ${L('📍 Dónde grabar', `<p>${esc(ci.lugares || '')}</p>`)}
-    ${ci.pendiente ? L('⏳ Pendiente', `<p>${esc(ci.pendiente)}</p>`) : ''}</div>`;
+    ${metas ? L('👥 Tu audiencia real', `<p>${esc(ci.audiencia_real_24nov || '')}</p>`) : ''}
+    ${metas ? L('👩 Meta de público', ci.meta_publico ? `<p>${esc(ci.meta_publico)}</p>` : '') : ''}
+    ${cont ? L('🎯 Cliente ideal', `<p>${esc(ci.cliente_ideal_propuesto || '')}</p>`) : ''}
+    ${cont ? L('🎬 Pilares de contenido', `<ol>${(ci.pilares || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>`) : ''}
+    ${cont ? L('🎞️ Estilo', ci.estilo ? `<p>${esc(ci.estilo)}</p>` : '') : ''}
+    ${cont ? L('📍 Dónde grabar', `<p>${esc(ci.lugares || '')}</p>`) : ''}
+    ${metas && ci.pendiente ? L('⏳ Pendiente', `<p>${esc(ci.pendiente)}</p>`) : ''}</div>`;
 }
 function igHTML(c) {
   if (IG.neg !== c.negocio) { IG.neg = c.negocio; IG.d = null; }
@@ -622,7 +627,7 @@ function igHTML(c) {
       <div class="card"><h4 class="ig-h">Ciudades</h4>${barras(au.city, 7, k => String(k).split(',')[0])}</div>
     </div>
     <div class="card" style="margin-top:12px"><h4 class="ig-h">Publicaciones y reels · de más a menos alcance</h4>${posts.length ? `<div style="overflow-x:auto"><table class="ig-t"><tr><th>Fecha</th><th>Tipo</th><th>Texto</th><th>Alcance</th><th>Vistas</th><th>Me gusta</th><th>Coment.</th><th>Guardados</th><th>Compart.</th></tr>${posts.map(p => `<tr><td>${esc(String(p.fecha || '').slice(0, 10))}</td><td>${esc(p.tipo)}</td><td class="ig-tx"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${esc(p.texto || '(sin texto)')}</a></td><td>${igNum(p.reach)}</td><td>${igNum(p.views)}</td><td>${igNum(p.likes)}</td><td>${igNum(p.comentarios)}</td><td>${igNum(p.saved)}</td><td>${igNum(p.shares)}</td></tr>`).join('')}</table></div>` : '<p class="ig-vacio">Tus publicaciones están archivadas y Instagram no deja leerlas. Cuando subas reels nuevos (o restaures algunos), aquí ves cuál funciona mejor.</p>'}</div>
-    ${c.negocio === IG_PERSONAL ? '' : planillaHTML(c) + ciHTML(c)}`;
+    ${c.negocio === IG_PERSONAL ? ciHTML(c, 'metas') : planillaHTML(c) + ciHTML(c)}`;
 }
 const CH = { neg: '', lista: null, tel: '', msgs: null, q: '', cargando: false };
 async function chatApi(accion, extra) {
@@ -812,6 +817,12 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .ig-ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}.ig-ol li{margin-bottom:6px}
 .pl-t{width:100%;border-collapse:collapse;font-size:13.5px}.pl-t th,.pl-t td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}.pl-t th{color:var(--suave);font-weight:600;white-space:nowrap}
 .pl-t td{min-width:9em}.pl-t td:nth-child(4){min-width:18em}.pl-hook{color:#E7A3BC;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-d{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:10px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.cal-d.con-reel{border-color:#E0628F;box-shadow:0 0 0 1px rgba(224,98,143,.35) inset}.cal-d.vacio{opacity:.55}
+.cal-n{display:flex;justify-content:space-between;align-items:baseline}.cal-n span{font-size:12px;color:var(--suave);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.cal-n b{font:800 22px 'Inter Tight',Inter,sans-serif}
+.cal-r{font-size:12.5px;font-weight:700;color:#E7A3BC;line-height:1.35}.cal-i{font-size:12.5px;line-height:1.4;color:var(--texto)}
+@media (max-width:900px){.cal{grid-template-columns:1fr}.cal-d{min-height:0}}
 .pl-dias{display:grid;gap:10px}.pl-dia h5{margin:0 0 8px;font:700 18px 'Inter Tight',Inter,sans-serif;color:#E0628F}.pl-dia ul{margin:0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:14.5px;line-height:1.5}.pl-dia li b{color:var(--texto)}
 .pl-d td:nth-child(1){min-width:5em;white-space:nowrap}.pl-d td:nth-child(3){min-width:20em}
 .pl-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px}.pl-h div{background:var(--sup2);border-radius:12px;padding:10px 12px;font-size:13.5px}.pl-h b{display:block;color:#E7A3BC}
