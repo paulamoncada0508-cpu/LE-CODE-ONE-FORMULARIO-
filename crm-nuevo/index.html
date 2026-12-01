@@ -312,7 +312,7 @@ function carpetasHTML(cs) {
     const F = [['lc1', '🏢', 'LE CODE ONE'], ['paula', '💖', 'Paula']].concat(cs.map(c => ['n:' + c.negocio, EMO[c.negocio] || '🛍️', c.negocio]));
     return `<div class="lbl" style="margin:4px 0 10px">Tus carpetas</div><div class="cp-l">${F.map(f => `<button type="button" class="cp-f" data-carpeta="${esc(f[0])}"><span class="cp-ic">📁</span><span class="cp-e">${f[1]}</span><span class="cp-t"><b>${esc(f[2])}</b></span><span class="cp-fl">→</span></button>`).join('')}</div>`;
   }
-  const volver = `<button type="button" class="btn s mini" data-carpeta="" style="margin-bottom:10px;display:inline-flex;width:auto">← Carpetas</button>`;
+  const volver = `<div style="margin-bottom:10px"><button type="button" class="btn s mini" data-carpeta="" style="width:auto!important;display:inline-flex!important">← Carpetas</button></div>`;
   if (carpeta === 'lc1') {
     const T = { hecho: ['ok', '✓ Hecho'], listo: ['li', '🧪 Listo para probar'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'] };
     let cuerpo;
