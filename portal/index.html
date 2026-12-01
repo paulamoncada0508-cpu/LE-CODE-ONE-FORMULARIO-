@@ -173,7 +173,7 @@ const SECS = [
     q: [['meta_ventas', '¿Cuánto te gustaría vender al mes en 3 meses?', 'En pesos al mes, por ejemplo $6.000.000'], ['algo_mas', '¿Algo más que quieras contarnos?', '', 1, 1]],
     chips: ['prioridades', '¿Qué es lo más importante para ti ahora?', ['Vender más', 'Ordenar mis pedidos', 'Hacer pauta que funcione', 'Tener contenido constante', 'Verme más profesional', 'Tener más tiempo']] }
 ];
-const SUBIDAS = [['logo', 'Tu logo', 'PNG o JPG'], ['brandbook', 'Brandbook o manual de marca', 'PDF, si lo tienes'], ['catalogo', 'Catálogo y lista de precios', 'PDF, Excel o fotos'], ['marca', 'Fotos de tu marca', 'Tu local, tu equipo, tus empaques…']];
+const SUBIDAS = [['logo', 'Tu logo', 'PNG o JPG'], ['brandbook', 'Brandbook o manual de marca', 'PDF, si lo tienes'], ['marca', 'Fotos de tu marca', 'Tu local, tu equipo, tus empaques…']];
 
 let C = null, F = {}, sec = -1, guardando = null, cambio = false, confirmando = false, subiendo = {};
 
@@ -188,7 +188,7 @@ const arch = cat => (C.fotos || []).filter(f => (f.cat || 'productos') === cat);
 function llena(i) {
   const s = SECS[i];
   if (s.tipo === 'marca') return !!val('marca', 'logo');
-  if (s.tipo === 'catalogo') return (F.catalogo || []).some(f => f.nombre && f.precio) && arch('productos').length > 0;
+  if (s.tipo === 'catalogo') return (F.catalogo || []).some(f => f.nombre && f.precio) && ((F.catalogo || []).some(f => f.foto) || arch('productos').length > 0);
   if (s.tipo === 'llamada') return !!val('llamada', 'cuando');
   const qs = s.q.filter(q => q[0] !== 'g');
   if (s.alguno) return qs.some(q => val(s.k, q[0]));
@@ -234,7 +234,14 @@ function pintar() {
       <div class="ruedan">Vamos a hacer crecer <span class="caja"><span class="lista"><span>tu marca</span><span>tus ventas</span><span>tu negocio</span><span>tu marca</span></span></span></div>
       <p style="margin:18px 0 0;font-size:18px;line-height:1.6;color:#E6D3DA;max-width:640px">Cuéntanos de tu negocio en pasos cortos. Se guarda solo y puedes seguir cuando quieras con este mismo link. Al final, Paula te escribe para agendar tu llamada.</p>
       <div class="acciones" style="margin-top:28px"><button type="button" class="gran" id="empezar"><small>${pct() > 0 ? 'SIGUE DONDE IBAS' : 'EMPIEZA AQUÍ'}</small><b>SOCIA IA · CODE ONE</b></button></div>
-      <div style="margin-top:16px;font-size:13px;color:#C7B1BA">Toma unos 20 minutos · Ten a la mano tu logo y las fotos de tus productos</div>
+      <div class="antes"><b>📋 Ten listo antes de nuestra llamada</b><ul>
+        <li>Tu logo (y tu manual de marca, si tienes)</li>
+        <li>Una foto de cada producto, con fondo limpio y buena luz</li>
+        <li>Tu lista de productos con precios y cuántas unidades tienes</li>
+        <li>Tu celular con el WhatsApp que vas a usar para tu asistente (llega un código)</li>
+        <li>Tu usuario y clave de Facebook e Instagram, para conectarlos en la llamada</li>
+        <li>5 a 10 chats de WhatsApp con tus clientas, exportados</li></ul>
+        <span>¿Te falta algo, como logo, fotos o página web? No pasa nada: lo creamos nosotras.</span></div>
     </section>
     <div class="marquesina" aria-hidden="true"><div>${Array(2).fill('<span>Tu negocio</span><b>✦</b><span>Tu marca</span><b>✦</b><span>Tus redes</span><b>✦</b><span>Tu inventario</span><b>✦</b><span>Tus metas</span><b>✦</b>').join('')}</div></div>${pie}`;
     $('empezar').onclick = () => { const i = SECS.findIndex((s, k) => !llena(k)); sec = i < 0 ? 0 : i; pintar(); };
@@ -452,10 +459,8 @@ function pintarSeccion() {
     if (!F.catalogo || !F.catalogo.length) F.catalogo = [{}, {}];
     h += `<p class="desc" style="margin-top:-12px">Aquí va de una vez tu inventario: cada producto con su precio, cuántas unidades tienes hoy y ${R.extra}. Así tu asistente sabe qué hay y no vende lo que ya se agotó.</p>
       <label class="subir"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D4537E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-        <b>Sube las fotos de tus productos</b><span>Una por producto, con fondo limpio y buena luz · Puedes elegir varias a la vez</span>
-        <input type="file" data-cat="productos" multiple accept="image/*" aria-label="Subir fotos de productos"></label>
-      <div class="fotos" id="fotos"></div>
-      <div class="tabla"><div class="fila h">${R.cols.map(c => `<span>${c[1]}</span>`).join('')}<span></span></div><div id="filas"></div><button type="button" class="mas" id="mas">+ Agregar otro producto</button></div>
+        <b>Una foto de referencia por producto</b><span>En cada fila, toca 📷 y sube la foto de ese producto, con fondo limpio y buena luz. Así tu asistente lo reconoce cuando una clienta le mande una foto.</span></label>
+      <div class="tabla"><div class="fila h" style="grid-template-columns:64px repeat(${R.cols.length},minmax(0,1fr)) 36px"><span>Foto</span>${R.cols.map(c => `<span>${c[1]}</span>`).join('')}<span></span></div><div id="filas"></div><button type="button" class="mas" id="mas">+ Agregar otro producto</button></div>
       <label class="campo"><span class="t">Notas <span class="e">(opcional)</span></span><span class="e">Algo que se agotó, algo que viene en camino, un detalle especial…</span>
         <textarea data-s="catalogo_notas" data-k="notas" rows="3">${esc(val('catalogo_notas', 'notas'))}</textarea></label>`;
   } else if (s.tipo === 'llamada') {
@@ -507,9 +512,12 @@ function pintarSeccion() {
 }
 
 function pintarFilas() {
-  $('filas').innerHTML = F.catalogo.map((f, i) => `<div class="fila">${R.cols.map(c => `<input type="text" aria-label="${c[1]} ${i + 1}" data-i="${i}" data-c="${c[0]}" value="${esc(f[c[0]])}" placeholder="${i === 0 ? c[2] : ''}">`).join('')}
+  $('filas').innerHTML = F.catalogo.map((f, i) => `<div class="fila" style="grid-template-columns:64px repeat(${R.cols.length},minmax(0,1fr)) 36px"><label class="ffoto">${f.foto ? `<img src="${esc(f.foto)}" alt="">` : (subiendo['f' + i] ? '…' : '📷')}<input type="file" accept="image/*" data-fi="${i}" aria-label="Foto del producto ${i + 1}" hidden></label>${R.cols.map(c => `<input type="text" aria-label="${c[1]} ${i + 1}" data-i="${i}" data-c="${c[0]}" value="${esc(f[c[0]])}" placeholder="${i === 0 ? c[2] : ''}">`).join('')}
     <button type="button" class="quitar" data-i="${i}" aria-label="Quitar fila ${i + 1}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
   $('filas').querySelectorAll('input').forEach(x => x.oninput = () => { F.catalogo[+x.dataset.i][x.dataset.c] = x.value; guardarLuego(); });
+  $('filas').querySelectorAll('[data-fi]').forEach(x => x.onchange = async e => { const i = +x.dataset.fi, file = e.target.files[0]; if (!file) return; subiendo['f' + i] = 1; pintarFilas();
+    try { const b64 = await comprimir(file); const r = await api('foto', { nombre: (F.catalogo[i].nombre || 'producto') + '.jpg', cat: 'productos', b64 }); if (r.ok) { C.fotos = r.cliente.fotos; const ult = (C.fotos || []).filter(f => f.cat === 'productos').slice(-1)[0]; if (ult) F.catalogo[i].foto = ult.url; guardarLuego(); } } catch (er) { estado('No pude subir la foto. Intenta de nuevo.'); }
+    subiendo['f' + i] = 0; pintarFilas(); pintarAvance(); });
   $('filas').querySelectorAll('.quitar').forEach(b => b.onclick = () => { F.catalogo.splice(+b.dataset.i, 1); if (!F.catalogo.length) F.catalogo.push({}); pintarFilas(); guardarLuego(); });
 }
 
@@ -626,6 +634,8 @@ async function enviar() {
 .dac{margin:0;padding-left:22px;line-height:1.6}.dac li{padding:8px 0;border-bottom:1px solid var(--linea)}
 .dok{margin-top:14px;background:rgba(47,125,91,.22);color:#7FD1A7;border-radius:12px;padding:12px 14px;font-weight:600}
 @media (max-width:760px){.dgrid{grid-template-columns:1fr}}
+.ffoto{width:56px;height:56px;border-radius:10px;border:1px dashed var(--linea-2);display:grid;place-items:center;cursor:pointer;overflow:hidden;font-size:20px}.ffoto img{width:100%;height:100%;object-fit:cover}
+.antes{margin-top:22px;background:rgba(255,255,255,.04);border:1px solid rgba(231,163,188,.35);border-radius:16px;padding:16px 18px;max-width:640px}.antes b{display:block;margin-bottom:8px;color:#E7A3BC}.antes ul{margin:0 0 8px;padding-left:20px;line-height:1.65;color:#E6D3DA}.antes span{font-size:13px;color:#C7B1BA}
 </style>
 
 </body>
