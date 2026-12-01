@@ -171,10 +171,12 @@ const PASO_DE = [1, 2, 4];
 const etapaDe = c => c.paso <= 1 ? 1 : c.paso <= 3 ? 2 : 3;
 const SECS = [
   ['negocio', 'Negocio y números', [['vende','Qué vende'],['precio_prom','Precio promedio'],['ventas_mes','Vende hoy al mes'],['canales','Le llegan ventas por']]],
+  ['diadia', 'Su día a día (lo que hace a mano)', [['horas_wa','Horas al día en WhatsApp e Instagram'],['a_mano','Lo que hace a mano'],['de10','De cada 10 que escriben, compran'],['sin_resp','Mensajes sin responder o tarde']]],
   ['marca', 'Marca', [['logo','Logo y colores'],['brandbook','Brandbook']]],
   ['redes', 'Redes y referentes', [['instagram','Instagram'],['facebook','Facebook'],['tiktok','TikTok'],['google','Google'],['whatsapp','WhatsApp Business'],['web','Web o catálogo'],['referentes','Cuentas que la inspiran']]],
   ['ventas', 'Pagos, envíos y cambios', [['pagos','Medios de pago'],['promos','Promos'],['contraentrega','Contra entrega'],['medellin','Envíos en su ciudad'],['fuera','Envíos a otras ciudades'],['cuando_paga','Cuándo paga'],['casos','Casos de cambio'],['dias','Días para avisar']]],
   ['asistente', 'Clientas y asistente', [['clientas','Quiénes le compran'],['preguntas','Preguntas frecuentes'],['tono','Nombre y tono del asistente'],['autoriza_chats','Autorizó usar sus chats'],['nunca','Nunca decir'],['numero_avisos','Número para avisos']]],
+  ['contenido', 'Contenido', [['grabar','Puede grabar a la semana'],['quien_graba','Quién graba hoy'],['estilo','Cómo le gusta salir'],['organizar','Cómo prefiere organizarse']]],
   ['metas', 'Metas', [['meta_ventas','Meta al mes en 3 meses'],['prioridades','Lo más importante'],['algo_mas','Algo más']]]
 ];
 const CATS = [['logo','Logo'],['brandbook','Brandbook'],['catalogo','Catálogo y precios'],['marca','Fotos de marca'],['productos','Fotos de productos'],['chats','Chats de WhatsApp (privados)']];
@@ -204,8 +206,8 @@ function avanceFicha(c) {
   const f = c.ficha || {}; let n = 0; const v = (s, k) => [].concat((f[s] || {})[k] || []).join('').trim();
   if ((f.catalogo || []).some(x => x.nombre && x.precio) && (c.fotos || []).some(x => (x.cat || 'productos') === 'productos')) n++;
   if (v('llamada', 'cuando')) n++;
-  secsDe(c).forEach(s => { if (s[0] === 'redes' ? s[2].some(q => v(s[0], q[0])) : s[0] === 'metas' ? v('metas', 'meta_ventas') : s[2].filter(q => q[0] !== 'algo_mas').every(q => v(s[0], q[0]))) n++; });
-  return Math.round(n / 9 * 100);
+  secsDe(c).forEach(s => { if (s[0] === 'redes' ? s[2].some(q => v(s[0], q[0])) : s[0] === 'metas' ? v('metas', 'meta_ventas') : s[2].filter(q => !['algo_mas', 'sin_resp', 'estilo', 'organizar'].includes(q[0])).every(q => v(s[0], q[0]))) n++; });
+  return Math.round(n / (secsDe(c).length + 2) * 100);
 }
 function rub(c) { return RUBROS[c.rubro] || RUBROS.otro; }
 function secsDe(c) { return SECS.slice(0, 3).concat([['producto', 'Cómo es su producto', rub(c).q.map(q => [q[0], q[1]])]], SECS.slice(3)); }
