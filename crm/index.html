@@ -461,7 +461,7 @@ function pintar() {
   document.querySelectorAll('[data-mest]').forEach(b => b.onclick = async () => { b.disabled = true; await mantApi('mant_estado', { id: b.dataset.mid, estado: b.dataset.mest }); pintar(); });
   document.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => { etapa = +b.dataset.etapa; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('volverEtapa')) $('volverEtapa').onclick = () => { etapa = 0; pintar(); };
-  document.querySelectorAll('.cli,.fila-cli:not([data-mneg])').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && etapaDe(x) === 3 ? 'plan' : x && etapaDe(x) === 2 ? 'reunion' : 'respuestas'; } msg = ''; pintar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.cli,.fila-cli:not([data-mneg])').forEach(b => b.onclick = () => { abierta = b.dataset.id; { const x = (D.clientes || []).find(y => y.id === abierta); vistaDet = x && x.negocio === IG_PERSONAL ? 'ig' : x && etapaDe(x) === 3 ? 'plan' : x && etapaDe(x) === 2 ? 'reunion' : 'respuestas'; } msg = ''; pintar(); window.scrollTo(0, 0); });
   $('nueva').onclick = () => {
     $('form').innerHTML = `<form class="card" id="fn"><div class="fila2">
       <label class="campo"><span>Negocio</span><input type="text" id="neg" required placeholder="Ej: Estefany Yepez Lociones"></label>
@@ -546,6 +546,7 @@ let vistaDet = 'reunion';
 const CHAT_NEG = ['Le Belle Lashes', 'Alice Signature'];
 // 30-nov: métricas de Instagram dentro del CRM (mismo estilo, sin panel aparte)
 const IG_NEG = ['Le Belle Lashes', 'Paula Moncada · marca personal'];
+const IG_PERSONAL = 'Paula Moncada · marca personal';
 const IG = { neg: '', d: null, cargando: false, ventana: 'v7' };
 function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO'); }
 function ciHTML(c) {
@@ -563,15 +564,49 @@ function igHTML(c) {
   if (IG.neg !== c.negocio) { IG.neg = c.negocio; IG.d = null; }
   if (!IG.d) { if (!IG.cargando) { IG.cargando = true; chatApi('ig_datos', { negocio: c.negocio }).then(j => { IG.cargando = false; IG.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { IG.cargando = false; IG.d = { datos: {} }; pintar(); }); }
     return '<div class="card" style="color:var(--suave)">Cargando Instagram…</div>'; }
-  const x = IG.d.datos || {}, v = x[IG.ventana] || {}, a = x[IG.ventana + '_antes'] || {};
+  const x = IG.d.datos || {}, v = x[IG.ventana] || {}, a = x[IG.ventana + '_antes'] || {}, au = x.audiencia || {};
   const cuando = IG.d.extraido ? new Date(IG.d.extraido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
   const K = [['reach', 'Cuentas alcanzadas'], ['views', 'Visualizaciones'], ['profile_views', 'Visitas al perfil'], ['accounts_engaged', 'Cuentas que interactuaron'], ['total_interactions', 'Interacciones'], ['shares', 'Compartidos'], ['saves', 'Guardados'], ['comments', 'Comentarios']];
-  const cambio = k => { if (a[k] == null || !a[k] || v[k] == null) return ''; const p = Math.round(100 * (v[k] - a[k]) / a[k]); return `<small class="ig-c ${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '↑' : '↓'} ${Math.abs(p)}% vs. antes</small>`; };
+  const pc = k => (a[k] && v[k] != null) ? Math.round(100 * (v[k] - a[k]) / a[k]) : null;
+  const cambio = k => { const p = pc(k); return p == null ? '' : `<small class="ig-c ${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '↑' : '↓'} ${Math.abs(p)}% vs. antes</small>`; };
+  const S = (x.serie || {}).alcance || [], F = (x.serie || {}).seguidores || [];
+  const area = (() => { if (!S.length) return ''; const W = 600, H = 150, mx = Math.max(...S.map(s => s.valor || 0), 1);
+    const pts = S.map((s, i) => [i * W / Math.max(S.length - 1, 1), H - 8 - (s.valor || 0) / mx * (H - 24)]);
+    const d = 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ig-svg" aria-label="Alcance por día, últimos 30 días"><defs><linearGradient id="igA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0628F" stop-opacity=".55"/><stop offset="1" stop-color="#E0628F" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W},${H} L0,${H} Z" fill="url(#igA)"/><path d="${d}" fill="none" stroke="#E0628F" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="ig-ejes"><span>${esc(S[0].fecha.slice(5))}</span><span>máx. ${igNum(mx)} en un día</span><span>${esc(S[S.length - 1].fecha.slice(5))}</span></div>`; })();
+  const ganados = F.reduce((t, s) => t + (s.valor || 0), 0);
+  const barras = (lista, n, nom) => { const L = (lista || []).slice().sort((p, q) => q.valor - p.valor).slice(0, n), t = (lista || []).reduce((s, r) => s + r.valor, 0) || 1;
+    return L.map(r => { const p = Math.round(100 * r.valor / t); return `<div class="ig-bar"><span>${esc(nom ? nom(r.clave) : r.clave)}</span><i><b style="width:${Math.max(p, 2)}%"></b></i><em>${p}%</em></div>`; }).join('') || '<p class="ig-vacio">Sin datos</p>'; };
+  const gen = k => ({ M: 'Hombres', F: 'Mujeres', U: 'Sin dato' })[k] || k;
+  const pais = k => ({ CO: 'Colombia', US: 'EE. UU.', MX: 'México', EC: 'Ecuador', ES: 'España', BR: 'Brasil', AR: 'Argentina', VE: 'Venezuela', PE: 'Perú', CL: 'Chile' })[k] || k;
+  const posts = (x.posts || []).slice().sort((p, q) => (q.reach || 0) - (p.reach || 0));
+  const O = [];
+  const pr = pc('reach'); if (pr != null && pr < 0) O.push(`Tu alcance bajó ${Math.abs(pr)}% frente al periodo anterior: sube al menos 3 publicaciones por semana para recuperarlo.`);
+  if (x.publicaciones === 0) O.push('No tienes publicaciones visibles en el feed (las tienes archivadas): tu primer reel nuevo ya te pone a crecer.');
+  if (x.historias_hoy === 0) O.push('Hoy no has subido historias: tu meta son 3 al día, en secuencia del mismo momento.');
+  if ((v.saves || 0) === 0) O.push('Nadie está guardando tu contenido: haz piezas que se quieran guardar (tu rutina, listas, tips de tu día).');
+  if (v.profile_views && v.reach) O.push(`De cada 100 personas que te ven, ${Math.round(100 * v.profile_views / v.reach)} entran a tu perfil: una bio clara y 3 destacados hacen que se queden.`);
+  const top = k => ((au[k] || []).slice().sort((p, q) => q.valor - p.valor)[0] || {}).clave;
+  if (top('gender') && top('age')) O.push(`Tu público más grande: ${gen(top('gender')).toLowerCase()} de ${top('age')} años${top('city') ? ', en ' + String(top('city')).split(',')[0] : ''}. Cuéntale tu día pensando en esa persona.`);
+  const META = 10000, faltan = Math.max(META - (x.seguidores || 0), 0), ritmo = ganados / 30;
   return `<div class="ig-top"><div><b class="ig-cta">${esc(x.cuenta || '')}</b><small>Actualizado ${esc(cuando)} · se actualiza solo cada día a las 6 am</small></div>
       <div class="ig-v" role="group" aria-label="Periodo"><button type="button" data-igv="v7" aria-pressed="${IG.ventana === 'v7'}">7 días</button><button type="button" data-igv="v30" aria-pressed="${IG.ventana === 'v30'}">30 días</button></div></div>
     ${x.error ? `<div class="card ig-err">⚠️ ${esc(x.error)}</div>` : ''}
-    <div class="ig-g"><div class="card ig-k ig-big"><span>Seguidores</span><b>${igNum(x.seguidores)}</b></div><div class="card ig-k ig-big"><span>Publicaciones</span><b>${igNum(x.publicaciones)}</b></div>
+    <div class="ig-g"><div class="card ig-k ig-big"><span>Seguidores</span><b>${igNum(x.seguidores)}</b>${F.length ? `<small class="ig-c ${ganados >= 0 ? 'up' : 'down'}">${ganados >= 0 ? '+' : ''}${igNum(ganados)} en 30 días</small>` : ''}</div><div class="card ig-k ig-big"><span>Publicaciones visibles</span><b>${igNum(x.publicaciones)}</b><small style="color:var(--suave);font-size:12.5px">Historias hoy: ${igNum(x.historias_hoy)}</small></div>
       ${K.map(k => `<div class="card ig-k"><span>${k[1]}</span><b>${igNum(v[k[0]])}</b>${cambio(k[0])}</div>`).join('')}</div>
+    <div class="ig-2">
+      <div class="card"><h4 class="ig-h">Alcance por día · 30 días</h4>${area || '<p class="ig-vacio">Sin datos</p>'}</div>
+      <div class="card"><h4 class="ig-h">Meta: ${igNum(META)} seguidores</h4><div class="ig-meta"><i><b style="width:${Math.min(100, Math.round(100 * (x.seguidores || 0) / META))}%"></b></i></div>
+        <p class="ig-p">Te faltan <b>${igNum(faltan)}</b>. ${ritmo > 0 && faltan / ritmo / 30 <= 24 ? `A tu ritmo de los últimos 30 días (${igNum(Math.round(ritmo * 30))} al mes) llegarías en unos <b>${igNum(Math.ceil(faltan / ritmo / 30))} meses</b>.` : `Hoy ganas unos ${igNum(Math.round(ritmo * 30))} al mes sin publicar en el feed. Con contenido constante este ritmo cambia, y aquí verás en cuánto tiempo llegas.`}</p></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h4 class="ig-h">🚀 Oportunidades para crecer</h4><ol class="ig-ol">${O.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div>
+    <div class="ig-3">
+      <div class="card"><h4 class="ig-h">Edad</h4>${barras(au.age, 6)}</div>
+      <div class="card"><h4 class="ig-h">Género</h4>${barras(au.gender, 3, gen)}<h4 class="ig-h" style="margin-top:14px">Países</h4>${barras(au.country, 5, pais)}</div>
+      <div class="card"><h4 class="ig-h">Ciudades</h4>${barras(au.city, 7, k => String(k).split(',')[0])}</div>
+    </div>
+    <div class="card" style="margin-top:12px"><h4 class="ig-h">Publicaciones y reels · de más a menos alcance</h4>${posts.length ? `<div style="overflow-x:auto"><table class="ig-t"><tr><th>Fecha</th><th>Tipo</th><th>Texto</th><th>Alcance</th><th>Vistas</th><th>Me gusta</th><th>Coment.</th><th>Guardados</th><th>Compart.</th></tr>${posts.map(p => `<tr><td>${esc(String(p.fecha || '').slice(0, 10))}</td><td>${esc(p.tipo)}</td><td class="ig-tx"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${esc(p.texto || '(sin texto)')}</a></td><td>${igNum(p.reach)}</td><td>${igNum(p.views)}</td><td>${igNum(p.likes)}</td><td>${igNum(p.comentarios)}</td><td>${igNum(p.saved)}</td><td>${igNum(p.shares)}</td></tr>`).join('')}</table></div>` : '<p class="ig-vacio">Tus publicaciones están archivadas y Instagram no deja leerlas. Cuando subas reels nuevos (o restaures algunos), aquí ves cuál funciona mejor.</p>'}</div>
     ${ciHTML(c)}`;
 }
 const CH = { neg: '', lista: null, tel: '', msgs: null, q: '', cargando: false };
@@ -651,6 +686,7 @@ function pintarDetalle() {
   if ($('chBuscar')) $('chBuscar').oninput = e => { CH.q = e.target.value; const p = e.target.selectionStart; pintar(); const i = $('chBuscar'); if (i) { i.focus(); i.setSelectionRange(p, p); } };
   if ($('chRecargar')) $('chRecargar').onclick = () => { CH.lista = null; CH.msgs = null; pintar(); };
   if ($('chFin')) $('chFin').scrollIntoView({ block: 'end' });
+  { const cc = (D.clientes || []).find(y => y.id === abierta); if (cc && cc.negocio === IG_PERSONAL) document.querySelectorAll('.tab[data-v]').forEach(b => { if (b.dataset.v !== 'ig') b.hidden = true; }); }
   document.querySelectorAll('[data-igv]').forEach(b => b.onclick = () => { IG.ventana = b.dataset.igv; pintar(); });
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = b.dataset.v; msg = ''; pintar(); });
   if ($('compartir')) $('compartir').onclick = () => { compartir = !compartir; pintar(); };
@@ -745,6 +781,23 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .ig-big b{font-size:34px;background:linear-gradient(90deg,#F4EAEE,#E0628F);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ig-c{display:block;font-size:12.5px;font-weight:600;margin-top:4px}.ig-c.up{color:#7FD1A7}.ig-c.down{color:#F09A9A}
 .ig-err{border-color:#F0C27A!important;color:#F0C27A;margin-bottom:12px}
+.ig-2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.ig-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.ig-h{margin:0 0 10px;font-size:15px;color:#E7A3BC}
+.ig-svg{width:100%;height:150px;display:block}
+.ig-ejes{display:flex;justify-content:space-between;font-size:12px;color:var(--suave);margin-top:4px}
+.ig-bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13.5px;margin-bottom:7px}
+.ig-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ig-bar i,.ig-meta i{display:block;height:10px;border-radius:5px;background:var(--sup2)}
+.ig-bar b,.ig-meta b{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#7A3B52,#E0628F)}
+.ig-bar em{font-style:normal;text-align:right;color:var(--suave);font-variant-numeric:tabular-nums}
+.ig-meta i,.ig-meta b{height:14px;border-radius:7px}
+.ig-p{font-size:14px;line-height:1.55;margin:10px 0 0}
+.ig-ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}.ig-ol li{margin-bottom:6px}
+.ig-vacio{color:var(--suave);font-size:14px;margin:0}
+.ig-t{width:100%;border-collapse:collapse;font-size:13.5px}.ig-t th,.ig-t td{padding:8px 6px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}.ig-t th{color:var(--suave);font-weight:600}
+.ig-t th:nth-child(-n+3),.ig-t td:nth-child(-n+3){text-align:left}.ig-tx{max-width:260px;overflow:hidden;text-overflow:ellipsis}.ig-tx a{color:inherit}
+@media (max-width:820px){.ig-2,.ig-3{grid-template-columns:1fr}}
 .ci-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .ci-b{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:16px 18px}
 .ci-b h4{margin:0 0 8px;font-size:15px;color:#E7A3BC}
