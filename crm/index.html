@@ -332,7 +332,7 @@ function carpetasHTML(cs) {
   }
   return `${volver}<div class="cp-tit">📁 MARCA PERSONAL</div>
     <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="pig" aria-selected="${vistaP === 'pig'}">📊 Instagram y metas</button><button type="button" class="vista" data-vista="pcont" aria-selected="${vistaP === 'pcont'}">🎬 Contenido</button></div>
-    ${(() => { const pc = (D.clientes || []).find(c => c.negocio === IG_PERSONAL); if (vistaP === 'pig') return pc ? igHTML(pc) : ''; return pc ? ciHTML(pc) + planillaHTML(pc) : ''; })()}`;
+    ${(() => { const pc = (D.clientes || []).find(c => c.negocio === IG_PERSONAL); if (vistaP === 'pig') return pc ? igHTML(pc) : ''; return pc ? planillaHTML(pc) + ciHTML(pc) : ''; })()}`;
 }
 // 1-dic (Norte): Mi día y Mis finanzas
 const MP = { d: null, cargando: false };
@@ -679,8 +679,8 @@ function ciHTML(c, parte) {
   return `<div class="ci-g">
     ${metas ? L('👥 Tu audiencia real', `<p>${esc(ci.audiencia_real_24nov || '')}</p>`) : ''}
     ${metas ? L('👩 Meta de público', ci.meta_publico ? `<p>${esc(ci.meta_publico)}</p>` : '') : ''}
-    ${cont ? L('🎯 Cliente ideal', `<p>${esc(ci.cliente_ideal_propuesto || '')}</p>`) : ''}
-    ${cont ? L('🎬 Pilares de contenido', `<ol>${(ci.pilares || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>`) : ''}
+    ${metas ? L('🎯 Cliente ideal', `<p>${esc(ci.cliente_ideal_propuesto || '')}</p>`) : ''}
+    ${metas ? L('🎬 Pilares de contenido', `<ol>${(ci.pilares || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>`) : ''}
     ${cont ? L('🎞️ Estilo', ci.estilo ? `<p>${esc(ci.estilo)}</p>` : '') : ''}
     ${cont ? L('📍 Dónde grabar', `<p>${esc(ci.lugares || '')}</p>`) : ''}
     ${metas && ci.pendiente ? L('⏳ Pendiente', `<p>${esc(ci.pendiente)}</p>`) : ''}</div>`;
@@ -797,7 +797,7 @@ function pintarDetalle() {
       <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`}
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
     <div class="tabs" role="tablist">${(((c.ficha || {}).completo_30nov || {}).estado) && c.negocio !== IG_PERSONAL ? `<button type="button" class="tab" role="tab" data-v="falta" aria-selected="${vistaDet === 'falta'}">✅ Qué falta</button>` : ''}${c.negocio === IG_PERSONAL ? '' : `<button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">📋 Ficha de ${esc(c.negocio)}</button><button type="button" class="tab" role="tab" data-v="reunion" aria-selected="${vistaDet === 'reunion'}">🤝 Planeación</button><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Ejecución</button>`}${PROPIAS.includes(c.negocio) ? '' : `<button type="button" class="tab" role="tab" data-v="ventas" aria-selected="${vistaDet === 'ventas'}">💰 Ventas y cobros</button>`}${CHAT_NEG.includes(c.negocio) ? `<button type="button" class="tab" role="tab" data-v="chats" aria-selected="${vistaDet === 'chats'}">💬 Conversaciones</button>` : ''}${IG_NEG.includes(c.negocio) ? `<button type="button" class="tab" role="tab" data-v="ig" aria-selected="${vistaDet === 'ig'}">📊 Instagram y metas</button>` : ''}${c.negocio === IG_PERSONAL ? `<button type="button" class="tab" role="tab" data-v="cont" aria-selected="${vistaDet === 'cont'}">🎬 Contenido</button>` : ''}</div>
-    ${vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${ciHTML(c)}${planillaHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
+    ${vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
