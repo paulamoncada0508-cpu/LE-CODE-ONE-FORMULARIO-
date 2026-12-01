@@ -354,7 +354,8 @@ function diagHTML() {
     ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + plata(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', '<b>Paso 3 · Mes 1:</b> cliente ideal y oferta · <b>Paso 4 · Mes 2:</b> pauta en Medellín y otras ciudades', 'Clientas nuevas cada semana, en varias ciudades'],
     ['🎬 Contenido', graba ? 'Puedes grabar ' + graba : 'Cuando se puede', 'Planilla cada lunes; grabas tú o grabamos juntas', 'Constante, con planilla'],
     ['📍 Presencia', (pres.join(', ') || 'Poca presencia') + (val('redes', 'google') ? ', Google' : ', sin Google'), 'Te creamos lo que falte: link en la bio, ficha de Google, catálogo ordenado', 'Te encuentran fácil y te dejan reseñas'],
-    ['💛 Que vuelvan', 'Nada después de la compra', '<b>Paso 5 · Mes 3:</b> recompra y reseñas', 'Clientas que repiten sin pauta']];
+    ['💛 Que vuelvan', 'Nada después de la compra', '<b>Paso 5 · Mes 3:</b> recompra y reseñas', 'Clientas que repiten sin pauta'],
+    ['📈 Tu retorno', hoy ? 'Punto de partida: ' + plata(hoy) + ' al mes' : 'Tu punto de partida: lo que vendes hoy', 'Cada mes medimos cuánto subieron tus ventas frente a hoy y cuánto invertiste (IA + pauta)', 'Ves mes a mes cuánto subió y cuánto te dejó']];
   return `<div class="dcard"><h3>${esc(C.negocio)}: antes y después</h3>
     <div class="ad4"><span></span><span class="ad-h">Hoy</span><span class="ad-h">Cómo lo hacemos</span><span class="ad-h">Con nosotras</span>
       ${R.map(r => `<span class="ad-t">${r[0]}</span><span class="ad-a">${esc(r[1])}</span><span class="ad-c">${r[2]}</span><span class="ad-d">${esc(r[3])}</span>`).join('')}</div>
