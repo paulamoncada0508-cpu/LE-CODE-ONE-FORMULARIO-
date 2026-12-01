@@ -548,6 +548,17 @@ const CHAT_NEG = ['Le Belle Lashes', 'Alice Signature'];
 const IG_NEG = ['Le Belle Lashes', 'Paula Moncada · marca personal'];
 const IG = { neg: '', d: null, cargando: false, ventana: 'v7' };
 function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO'); }
+function ciHTML(c) {
+  const ci = (((c.ficha || {}).completo_30nov || {}).cliente_ideal) || null;
+  if (!ci) return '';
+  const L = (t, h) => h ? `<div class="ci-b"><h4>${t}</h4>${h}</div>` : '';
+  return `<div class="ci-g">
+    ${L('👥 Tu audiencia real', `<p>${esc(ci.audiencia_real_24nov || '')}</p>`)}
+    ${L('🎯 Cliente ideal', `<p>${esc(ci.cliente_ideal_propuesto || '')}</p>`)}
+    ${L('🎬 Pilares de contenido', `<ol>${(ci.pilares || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>`)}
+    ${L('📍 Dónde grabar', `<p>${esc(ci.lugares || '')}</p>`)}
+    ${ci.pendiente ? L('⏳ Pendiente', `<p>${esc(ci.pendiente)}</p>`) : ''}</div>`;
+}
 function igHTML(c) {
   if (IG.neg !== c.negocio) { IG.neg = c.negocio; IG.d = null; }
   if (!IG.d) { if (!IG.cargando) { IG.cargando = true; chatApi('ig_datos', { negocio: c.negocio }).then(j => { IG.cargando = false; IG.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { IG.cargando = false; IG.d = { datos: {} }; pintar(); }); }
@@ -560,7 +571,8 @@ function igHTML(c) {
       <div class="ig-v" role="group" aria-label="Periodo"><button type="button" data-igv="v7" aria-pressed="${IG.ventana === 'v7'}">7 días</button><button type="button" data-igv="v30" aria-pressed="${IG.ventana === 'v30'}">30 días</button></div></div>
     ${x.error ? `<div class="card ig-err">⚠️ ${esc(x.error)}</div>` : ''}
     <div class="ig-g"><div class="card ig-k ig-big"><span>Seguidores</span><b>${igNum(x.seguidores)}</b></div><div class="card ig-k ig-big"><span>Publicaciones</span><b>${igNum(x.publicaciones)}</b></div>
-      ${K.map(k => `<div class="card ig-k"><span>${k[1]}</span><b>${igNum(v[k[0]])}</b>${cambio(k[0])}</div>`).join('')}</div>`;
+      ${K.map(k => `<div class="card ig-k"><span>${k[1]}</span><b>${igNum(v[k[0]])}</b>${cambio(k[0])}</div>`).join('')}</div>
+    ${ciHTML(c)}`;
 }
 const CH = { neg: '', lista: null, tel: '', msgs: null, q: '', cargando: false };
 async function chatApi(accion, extra) {
@@ -733,6 +745,11 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .ig-big b{font-size:34px;background:linear-gradient(90deg,#F4EAEE,#E0628F);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ig-c{display:block;font-size:12.5px;font-weight:600;margin-top:4px}.ig-c.up{color:#7FD1A7}.ig-c.down{color:#F09A9A}
 .ig-err{border-color:#F0C27A!important;color:#F0C27A;margin-bottom:12px}
+.ci-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ci-b{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:16px 18px}
+.ci-b h4{margin:0 0 8px;font-size:15px;color:#E7A3BC}
+.ci-b p,.ci-b ol{margin:0;font-size:14.5px;line-height:1.55}.ci-b ol{padding-left:18px}.ci-b li{margin-bottom:4px}
+@media (max-width:720px){.ci-g{grid-template-columns:1fr}}
 </style>
 </body>
 </html>
