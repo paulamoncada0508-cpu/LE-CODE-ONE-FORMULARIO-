@@ -296,6 +296,9 @@ function pintarDiagAcuerdo(pie) {
     <h1 class="gigante" style="font-size:clamp(36px,6vw,64px)">${vistaD === 'diag' ? 'Tu diagnóstico' : 'Nuestro acuerdo'}</h1></section>${nav}<div id="dcuerpo">${vistaD === 'diag' ? diagHTML() : acuerdoHTML()}</div>${pie}`;
   document.querySelectorAll('[data-vd]').forEach(b => b.onclick = () => { vistaD = b.dataset.vd; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('irAcuerdo')) $('irAcuerdo').onclick = () => { vistaD = 'acuerdo'; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  // 1-dic: en la llamada, apenas Paula pone la comisión en su CRM, aquí aparece «Acepto» solo (revisa cada 8 s)
+  clearTimeout(window._espera);
+  if (vistaD === 'acuerdo' && !(C.acuerdo || {}).comision) window._espera = setTimeout(async () => { try { const r = await api('leer'); if (r.ok && (r.cliente.acuerdo || {}).comision) { C = Object.assign(C, r.cliente); C.enviada = true; } } catch (e) {} if (vistaD === 'acuerdo') pintar(); }, 8000);
   if ($('acepto')) $('acepto').onclick = async () => { const b = $('acepto'); b.disabled = true; b.textContent = 'Guardando…';
     try { const r = await api('aceptar', { version: 'v1-2026-12-01' }); if (r.ok) { C = Object.assign(C, r.cliente); C.enviada = true; pintar(); } else throw new Error(); }
     catch (e) { b.disabled = false; b.textContent = 'Acepto'; } };
