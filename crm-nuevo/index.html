@@ -333,8 +333,8 @@ function carpetasHTML(cs) {
       ${cuerpo}`;
   }
   return `${volver}<div class="cp-tit">📁 MARCA PERSONAL</div>
-    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="pig" aria-selected="${vistaP === 'pig'}">📊 Instagram y metas</button><button type="button" class="vista" data-vista="pcont" aria-selected="${vistaP === 'pcont'}">🗓️ Planeación</button></div>
-    ${(() => { const pc = (D.clientes || []).find(c => c.negocio === IG_PERSONAL); if (vistaP === 'pig') return pc ? igHTML(pc) : ''; return pc ? planillaHTML(pc) + ciHTML(pc) : ''; })()}`;
+    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="pig" aria-selected="${vistaP === 'pig'}">📊 Instagram y metas</button><button type="button" class="vista" data-vista="pcont" aria-selected="${vistaP === 'pcont'}">🗓️ Planeación</button><button type="button" class="vista" data-vista="psem" aria-selected="${vistaP === 'psem'}">✅ Mi semana</button><button type="button" class="vista" data-vista="pfin" aria-selected="${vistaP === 'pfin'}">💰 Finanzas</button></div>
+    ${(() => { const pc = (D.clientes || []).find(c => c.negocio === IG_PERSONAL); if (vistaP === 'psem') return miSemanaHTML(); if (vistaP === 'pfin') return `<div class="fz">${finanzasHTML()}</div>`; if (vistaP === 'pig') return pc ? igHTML(pc) : ''; return pc ? planillaHTML(pc) + ciHTML(pc) : ''; })()}`;
 }
 // 1-dic (Norte): Mi día y Mis finanzas
 const MP = { d: null, cargando: false };
@@ -385,6 +385,16 @@ function miDiaHTML() {
     <div class="lbl" style="margin:18px 0 8px">Lo que sigue en la semana</div>
     <div class="md-sem">${resto.map(d => { const L = delDia(mpYmd(d)); return `<div class="card"><div class="cal-n"><span>${MPDIA[d.getUTCDay()]}</span><b>${d.getUTCDate()}</b></div>${L.length ? `<ul class="md-lista">${L.map(i => mpFila(i, hoyF)).join('')}</ul>` : '<p style="color:var(--suave);margin:6px 0 0;font-size:13px">—</p>'}</div>`; }).join('')}</div>
     <p style="color:var(--suave);font-size:13px;margin-top:10px">Tus citas salen solas del Calendar (cada 15 min) y tus tareas del plan. El chulito solo se puede poner el mismo día.</p>`;
+}
+function miSemanaHTML() {
+  if (!MP.d) { mpCargar(); return '<div class="card" style="color:var(--suave)">Cargando tu semana…</div>'; }
+  if (MP.d.error) return '<div class="card">No pude cargar tu semana. Recarga la página.</div>';
+  const hoy = mpHoy(), hoyF = mpYmd(hoy), lun = new Date(hoy.getTime() - ((hoy.getUTCDay() + 6) % 7) * 864e5), it = mpItems();
+  const dias = [0, 1, 2, 3, 4, 5, 6].map(k => new Date(lun.getTime() + k * 864e5));
+  return `<div class="sm-w"><div class="sm">${dias.map(d => { const f = mpYmd(d), L = it.filter(i => i.fecha === f).sort((a, b) => mpMin(a.hora) - mpMin(b.hora)), ok = L.filter(i => mpHecho(f, i.titulo)).length;
+    return `<div class="sm-d${f === hoyF ? ' hoy' : ''}${f < hoyF ? ' pas' : ''}"><div class="sm-n"><span>${MPDIA[d.getUTCDay()]} <b>${d.getUTCDate()}</b></span>${L.length ? `<small>${ok}/${L.length}</small>` : ''}</div>
+      ${L.length ? L.map(i => { const h = mpHecho(f, i.titulo); return `<label class="sm-i${h ? ' ok' : ''}"><input type="checkbox" data-chulo="${esc(i.titulo)}" data-f="${f}" ${h ? 'checked' : ''} ${f === hoyF ? '' : 'disabled'} aria-label="Marcar ${esc(i.titulo)}"><span>${i.hora ? `<b>${esc(i.hora)}</b> ` : ''}${esc(i.titulo)}</span></label>`; }).join('') : '<p class="sm-v">—</p>'}</div>`; }).join('')}</div></div>
+    <p style="color:var(--suave);font-size:12px;margin-top:8px">Tus citas salen del Calendar y tus tareas del plan. La casillita solo se marca el mismo día.</p>`;
 }
 function finanzasHTML() {
   if (!MP.d) { mpCargar(); return '<div class="card" style="color:var(--suave)">Cargando tus finanzas…</div>'; }
@@ -954,6 +964,8 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .lc-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:14px}.lc-res span{display:block;font-size:13px;color:var(--suave)}.lc-res b{display:block;font:800 28px/1.1 'Inter Tight',Inter,sans-serif;margin-top:4px}.lc-res i{display:block;height:8px;border-radius:4px;background:var(--sup2);margin-top:8px}.lc-res em{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#7A3B52,#E0628F)}
 @media (max-width:700px){.cp-g{grid-template-columns:1fr}}
 .md-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.sm-w{overflow-x:auto}.sm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:820px}.sm-d{background:var(--sup,#161013);border:1px solid var(--linea);border-radius:10px;padding:7px 7px 8px;min-width:0}.sm-d.hoy{border-color:#E0628F;box-shadow:0 0 0 1px #E0628F inset}.sm-d.pas{opacity:.55}.sm-n{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--suave);margin-bottom:5px}.sm-n b{color:var(--texto,#F4EAEE);font-size:13px}.sm-d.hoy .sm-n span{color:#E0628F}.sm-n small{font-size:10.5px;color:#E7A3BC}.sm-i{display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px;align-items:start;font-size:11.5px;line-height:1.3;padding:4px 0;border-top:1px solid var(--linea);cursor:pointer}.sm-i input{width:13px;height:13px;margin:1px 0 0;accent-color:#E0628F}.sm-i input:disabled{opacity:.35;cursor:default}.sm-i b{color:#E0628F;font-weight:700}.sm-i.ok span{text-decoration:line-through;color:var(--suave)}.sm-v{margin:0;color:var(--suave);font-size:12px}
+.fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12.5px}.fz>.md-k{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:6px}.fz .md-k .card{padding:8px 10px}.fz .md-k b{font-size:16px!important}.fz .md-k span{font-size:11px}.fz>.md-g{display:contents}.fz>.md-g>.card:first-child{grid-column:1/-1}.fz .card{padding:10px 12px;margin:0!important}.fz table{font-size:12px}.fz td,.fz th{padding:3px 6px!important}.fz .lbl{font-size:10.5px}@media(max-width:760px){.fz{grid-template-columns:1fr}}
 .md-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.md-it label{display:grid;grid-template-columns:auto 5.6em minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px;padding:7px 4px;border-bottom:1px solid var(--linea);cursor:pointer}.md-it input{width:20px;height:20px;accent-color:#E0628F}.md-it input:disabled{opacity:.35;cursor:default}.md-it b{color:#E0628F;white-space:nowrap;font-size:13.5px}.md-it.ok span{text-decoration:line-through;color:var(--suave)}
 .md-sem{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
 .md-hoy,.md-metas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.md-hoy li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--linea)}.md-hoy b{color:#E0628F;white-space:nowrap}
