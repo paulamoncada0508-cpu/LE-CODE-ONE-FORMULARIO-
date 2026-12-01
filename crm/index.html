@@ -308,22 +308,22 @@ let vistaP = 'clientes', M = null, mFiltro = 'pendiente', carpeta = '';
 // 1-dic (Paula): dos carpetas afuera
 function carpetasHTML(cs) {
   if (!carpeta) {
-    const ext = cs.filter(c => !PROPIAS.includes(c.negocio)), act = ext.filter(c => etapaDe(c) === 3).length;
-    const neg = n => (D.clientes || []).find(c => c.negocio === n);
-    const F = [['lc1', '🏢', 'LE CODE ONE', 'La agencia: tus clientas externas, su proceso y el mantenimiento de los bots', `${ext.length} ${ext.length === 1 ? 'clienta' : 'clientas'} · ${act} con automatización activa · meta 10`],
-      ['paula', '💖', 'Paula', 'Tu vida personal: tu día, tus finanzas y tu marca personal', 'Mi día · Mis finanzas · Marca personal'],
-      ['n:Le Belle Lashes', '💅', 'Le Belle Lashes', 'Su proceso: asistente, conversaciones, Instagram y lo que falta', neg('Le Belle Lashes') ? 'Paso ' + etapaDe(neg('Le Belle Lashes')) + ' · ' + PASOS[etapaDe(neg('Le Belle Lashes')) - 1] : ''],
-      ['n:Alice Signature', '👗', 'Alice Signature', 'Su proceso: asistente, conversaciones y lo que falta', neg('Alice Signature') ? 'Paso ' + etapaDe(neg('Alice Signature')) + ' · ' + PASOS[etapaDe(neg('Alice Signature')) - 1] : '']];
+    const EMO = { 'Le Belle Lashes': '💅', 'Alice Signature': '👗' };
+    const F = [['lc1', '🏢', 'LE CODE ONE'], ['paula', '💖', 'Paula']].concat(cs.map(c => ['n:' + c.negocio, EMO[c.negocio] || '🛍️', c.negocio]));
     return `<div class="lbl" style="margin:4px 0 10px">Tus carpetas</div><div class="cp-l">${F.map(f => `<button type="button" class="cp-f" data-carpeta="${esc(f[0])}"><span class="cp-ic">📁</span><span class="cp-e">${f[1]}</span><span class="cp-t"><b>${esc(f[2])}</b></span><span class="cp-fl">→</span></button>`).join('')}</div>`;
   }
   const volver = `<button type="button" class="btn s mini" data-carpeta="" style="margin-bottom:10px">← Carpetas</button>`;
   if (carpeta === 'lc1') {
-    cs = cs.filter(c => !PROPIAS.includes(c.negocio));
-    const act = cs.filter(c => etapaDe(c) === 3).length;
-    return `${volver}<div class="cp-tit">📁 LE CODE ONE</div>
-      <div class="lc-res"><div class="card"><span>Clientas</span><b>${cs.length}</b></div><div class="card"><span>Automatización activa</span><b>${act}</b></div><div class="card"><span>Meta de empresas</span><b>${act} / 10</b><i><em style="width:${Math.min(100, act * 10)}%"></em></i></div><div class="card"><span>Acuerdos aceptados</span><b>${cs.filter(c => (c.acuerdo || {}).aceptado_en).length}</b></div></div>
-      <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP === 'clientes'}">👥 Clientes</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
-      ${vistaP === 'mant' ? mantHTML() : listaHTML(cs)}`;
+    const T = { hecho: ['ok', '✓ Hecho'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'] };
+    let cuerpo;
+    if (vistaP === 'mant') cuerpo = mantHTML();
+    else if (!MP.d) { mpCargar(); cuerpo = '<div class="card" style="color:var(--suave)">Cargando el proceso…</div>'; }
+    else { const P = MP.d.proceso || [], n = k => P.filter(x => x.estado === k).length;
+      cuerpo = `<div class="fa-g"><div class="card fa-k"><b style="color:#7FD1A7">${n('hecho')}</b><span>hechos</span></div><div class="card fa-k"><b style="color:#F0C27A">${n('parcial')}</b><span>a medias</span></div><div class="card fa-k"><b style="color:#F09A9A">${n('falta')}</b><span>por hacer</span></div></div>
+        <div class="card" style="overflow-x:auto"><table class="fa-t"><tr><th>#</th><th>Pieza del sistema</th><th>Estado</th><th>Con quién</th><th>Cuándo</th></tr>${P.map(x => `<tr><td style="color:var(--suave)">${x.orden}</td><td><b>${esc(x.pieza)}</b>${x.nota ? `<small style="display:block;color:var(--suave);font-size:12.5px;margin-top:2px">${esc(x.nota)}</small>` : ''}</td><td><span class="fa-c ${(T[x.estado] || T.falta)[0]}">${(T[x.estado] || T.falta)[1]}</span></td><td>${esc(x.con_quien || '')}</td><td style="white-space:nowrap">${esc(x.cuando || '')}</td></tr>`).join('')}</table></div>`; }
+    return `${volver}<div class="cp-tit">📁 LE CODE ONE · el proceso de automatización</div>
+      <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP !== 'mant'}">🧩 El proceso</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
+      ${cuerpo}`;
   }
   return `${volver}<div class="cp-tit">📁 Paula</div>
     <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="dia" aria-selected="${vistaP === 'dia'}">🗓️ Mi día</button><button type="button" class="vista" data-vista="plata" aria-selected="${vistaP === 'plata'}">💰 Mis finanzas</button><button type="button" class="vista" data-vista="personal" aria-selected="${vistaP === 'personal'}">💖 Marca personal</button></div>
