@@ -554,6 +554,8 @@ function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO')
 function planillaHTML(c) {
   const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
   if (!p) return '';
+  if (p.dias) return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Contenido día a día · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
+    <div style="overflow-x:auto"><table class="pl-t pl-d"><tr><th>Día</th><th>Dónde</th><th>Reel</th><th>Historias</th></tr>${p.dias.map(d => `<tr><td><b>${esc(d.dia)}</b></td><td>${esc(d.lugar)}</td><td>${d.reel ? `<span class="pl-hook">${esc(d.reel)}</span>` : '<span style="color:var(--suave)">—</span>'}</td><td>${esc(d.historias)}</td></tr>`).join('')}</table></div></div>`;
   return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Planilla de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
     <div style="overflow-x:auto"><table class="pl-t"><tr><th>Cuándo y dónde</th><th>Pilar</th><th>Hook</th><th>Tomas</th><th>Duración y formato</th></tr>
     ${(p.reels || []).map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="pl-hook">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</table></div>
@@ -566,7 +568,9 @@ function ciHTML(c) {
   return `<div class="ci-g">
     ${L('👥 Tu audiencia real', `<p>${esc(ci.audiencia_real_24nov || '')}</p>`)}
     ${L('🎯 Cliente ideal', `<p>${esc(ci.cliente_ideal_propuesto || '')}</p>`)}
+    ${L('👩 Meta de público', ci.meta_publico ? `<p>${esc(ci.meta_publico)}</p>` : '')}
     ${L('🎬 Pilares de contenido', `<ol>${(ci.pilares || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>`)}
+    ${L('🎞️ Estilo', ci.estilo ? `<p>${esc(ci.estilo)}</p>` : '')}
     ${L('📍 Dónde grabar', `<p>${esc(ci.lugares || '')}</p>`)}
     ${ci.pendiente ? L('⏳ Pendiente', `<p>${esc(ci.pendiente)}</p>`) : ''}</div>`;
 }
@@ -598,7 +602,8 @@ function igHTML(c) {
   if ((v.saves || 0) === 0) O.push('Nadie está guardando tu contenido: haz piezas que se quieran guardar (tu rutina, listas, tips de tu día).');
   if (v.profile_views && v.reach) O.push(`De cada 100 personas que te ven, ${Math.round(100 * v.profile_views / v.reach)} entran a tu perfil: una bio clara y 3 destacados hacen que se queden.`);
   const top = k => ((au[k] || []).slice().sort((p, q) => q.valor - p.valor)[0] || {}).clave;
-  if (top('gender') && top('age')) O.push(`Tu público más grande: ${gen(top('gender')).toLowerCase()} de ${top('age')} años${top('city') ? ', en ' + String(top('city')).split(',')[0] : ''}. Cuéntale tu día pensando en esa persona.`);
+  if (c.negocio === IG_PERSONAL && top('gender') === 'M') O.push('Hoy tu público es en su mayoría hombres y tu meta son las mujeres: contenido de rutina, autocuidado, emprender y estilo, pensado para ellas.');
+  else if (top('gender') && top('age')) O.push(`Tu público más grande: ${gen(top('gender')).toLowerCase()} de ${top('age')} años${top('city') ? ', en ' + String(top('city')).split(',')[0] : ''}. Cuéntale tu día pensando en esa persona.`);
   const META = 10000, faltan = Math.max(META - (x.seguidores || 0), 0), ritmo = ganados / 30;
   return `<div class="ig-top"><div><b class="ig-cta">${esc(x.cuenta || '')}</b><small>Actualizado ${esc(cuando)} · se actualiza solo cada día a las 6 am</small></div>
       <div class="ig-v" role="group" aria-label="Periodo"><button type="button" data-igv="v7" aria-pressed="${IG.ventana === 'v7'}">7 días</button><button type="button" data-igv="v30" aria-pressed="${IG.ventana === 'v30'}">30 días</button></div></div>
@@ -677,7 +682,7 @@ function pintarDetalle() {
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Ingreso al ${avanceFicha(c)}% · última visita ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'enviada ' + fecha(c.enviada_en) : 'sin enviar todavía'}</div></div>
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
     <div class="tabs" role="tablist">${c.negocio === IG_PERSONAL ? '' : `<button type="button" class="tab" role="tab" data-v="respuestas" aria-selected="${vistaDet === 'respuestas'}">📋 Ficha de ${esc(c.negocio)}</button><button type="button" class="tab" role="tab" data-v="reunion" aria-selected="${vistaDet === 'reunion'}">🤝 Planeación</button><button type="button" class="tab" role="tab" data-v="plan" aria-selected="${vistaDet === 'plan'}">🚀 Ejecución</button>`}${PROPIAS.includes(c.negocio) ? '' : `<button type="button" class="tab" role="tab" data-v="ventas" aria-selected="${vistaDet === 'ventas'}">💰 Ventas y cobros</button>`}${CHAT_NEG.includes(c.negocio) ? `<button type="button" class="tab" role="tab" data-v="chats" aria-selected="${vistaDet === 'chats'}">💬 Conversaciones</button>` : ''}${IG_NEG.includes(c.negocio) ? `<button type="button" class="tab" role="tab" data-v="ig" aria-selected="${vistaDet === 'ig'}">📊 Instagram y metas</button>` : ''}${c.negocio === IG_PERSONAL ? `<button type="button" class="tab" role="tab" data-v="cont" aria-selected="${vistaDet === 'cont'}">🎬 Contenido</button>` : ''}</div>
-    ${vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
+    ${vistaDet === 'cont' ? `<div style="margin-top:4px">${ciHTML(c)}${planillaHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : `<div class="det">
     <div class="kpis"><div class="card kpi"><div class="lbl">Vende hoy al mes</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).ventas_mes) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Meta en 3 meses</div><b style="font-size:22px">${esc(mostrar((f.metas || {}).meta_ventas) || '—')}</b></div>
       <div class="card kpi"><div class="lbl">Precio promedio</div><b style="font-size:22px">${esc(mostrar((f.negocio || {}).precio_prom) || '—')}</b></div>
@@ -807,6 +812,7 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .ig-ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}.ig-ol li{margin-bottom:6px}
 .pl-t{width:100%;border-collapse:collapse;font-size:13.5px}.pl-t th,.pl-t td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}.pl-t th{color:var(--suave);font-weight:600;white-space:nowrap}
 .pl-t td{min-width:9em}.pl-t td:nth-child(4){min-width:18em}.pl-hook{color:#E7A3BC;font-weight:600}
+.pl-d td:nth-child(1){min-width:5em;white-space:nowrap}.pl-d td:nth-child(3){min-width:20em}
 .pl-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px}.pl-h div{background:var(--sup2);border-radius:12px;padding:10px 12px;font-size:13.5px}.pl-h b{display:block;color:#E7A3BC}
 .ig-vacio{color:var(--suave);font-size:14px;margin:0}
 .ig-t{width:100%;border-collapse:collapse;font-size:13.5px}.ig-t th,.ig-t td{padding:8px 6px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}.ig-t th{color:var(--suave);font-weight:600}
