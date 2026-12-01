@@ -304,7 +304,65 @@ function reunionHTML(c) {
     ${parte(7, 'Cierre', `¡Listo, ${esc(nombre)}! Quedamos así: esta semana arrancamos la Etapa 1, y en tu panel te van llegando las cosas para que las apruebes. Cualquier cosa me escribes por WhatsApp. ¿Te quedó alguna duda?`, '')}
   </div>`;
 }
-let vistaP = 'clientes', M = null, mFiltro = 'pendiente';
+let vistaP = 'dia', M = null, mFiltro = 'pendiente';
+// 1-dic (Norte): Mi día y Mis finanzas
+const MP = { d: null, cargando: false };
+function mpCargar() { if (MP.d || MP.cargando) return; MP.cargando = true;
+  fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'mi_plan', sesion: localStorage.getItem('lc1_sesion') }) })
+    .then(r => r.json()).then(j => { MP.cargando = false; MP.d = j.ok ? j : { error: true }; pintar(); }).catch(() => { MP.cargando = false; MP.d = { error: true }; pintar(); }); }
+const MPMES = { ENE: 0, FEB: 1, MAR: 2, ABR: 3, MAY: 4, JUN: 5, JUL: 6, AGO: 7, SEP: 8, OCT: 9, NOV: 10, DIC: 11 };
+const MPDIA = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], MPMESN = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function mpHoy() { const d = new Date(Date.now() - 5 * 36e5); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
+function mpYmd(d) { return d.toISOString().slice(0, 10); }
+function mpSemana(tareas) {
+  const hoy = mpHoy(), items = [];
+  (tareas || []).forEach(t => { const notas = String(t.notas || ''); const k = notas.lastIndexOf('SEMANA '); if (k < 0 || /NO ponerla/.test(notas)) return;
+    const cab = notas.slice(k + 7).split(':')[0].toUpperCase(), resto = notas.slice(k + 7).split(':').slice(1).join(':');
+    const m = cab.match(/(\d{1,2})\s*([A-Z]{3})?\s*-\s*(\d{1,2})\s*([A-Z]{3})/); if (!m) return;
+    const m2 = MPMES[m[4]], m1 = MPMES[m[2] || m[4]]; if (m1 == null || m2 == null) return;
+    const anio = hoy.getUTCFullYear() + (m2 < hoy.getUTCMonth() - 6 ? 1 : 0);
+    const ini = new Date(Date.UTC(anio - (m1 > m2 ? 1 : 0), m1, +m[1])), fin = new Date(Date.UTC(anio, m2, +m[3]));
+    resto.split(' | ')[0].split(' · ').forEach(p => { const x = p.trim().match(/^(LUN|MAR|MI[ÉE]|JUE|VIE|S[ÁA]B|DOM)\s+(\d{1,2}),?\s*(.*)$/i); if (!x) return;
+      for (let f = new Date(ini); f <= fin; f = new Date(f.getTime() + 864e5)) if (f.getUTCDate() === +x[2]) {
+        const hora = (x[3].split(/,|\. | \(/)[0] || '').trim().replace(/\.$/, '');
+        items.push({ fecha: mpYmd(f), hora: /^\d/.test(hora) ? hora : '', titulo: t.titulo, area: t.area, quien: t.quien }); } }); });
+  return items;
+}
+function mpMin(h) { const m = String(h || '').match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i); if (!m) return 9999; let hh = +m[1]; const ap = (String(h).match(/(am|pm)/i) || [])[1]; if (ap && /pm/i.test(ap) && hh < 12) hh += 12; return hh * 60 + (+m[2] || 0); }
+function mpPlata(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('es-CO'); }
+function miDiaHTML() {
+  if (!MP.d) { mpCargar(); return '<div class="card" style="color:var(--suave)">Cargando tu día…</div>'; }
+  if (MP.d.error) return '<div class="card">No pude cargar tu plan. Recarga la página.</div>';
+  const hoy = mpHoy(), lunes = new Date(hoy.getTime() - ((hoy.getUTCDay() + 6) % 7) * 864e5);
+  const sem = mpSemana(MP.d.tareas).filter(i => i.quien !== 'claude');
+  (MP.d.citas || []).forEach(c => { const d = new Date(new Date(c.en).getTime() - 5 * 36e5); sem.push({ fecha: mpYmd(d), hora: d.getUTCHours() % 12 + (d.getUTCHours() % 12 === 0 ? 12 : 0) + (d.getUTCMinutes() ? ':' + String(d.getUTCMinutes()).padStart(2, '0') : '') + (d.getUTCHours() < 12 ? ' am' : ' pm'), titulo: '💅 Cita: ' + (c.nombre || '') + (c.servicio ? ' · ' + c.servicio : ''), area: 'Le Belle' }); });
+  const delDia = f => sem.filter(i => i.fecha === f).sort((a, b) => mpMin(a.hora) - mpMin(b.hora));
+  const hoyL = delDia(mpYmd(hoy));
+  const dias = Array.from({ length: 7 }, (_, k) => new Date(lunes.getTime() + k * 864e5));
+  const metas = (MP.d.metas || []).filter(m => m.estado !== 'cumplida');
+  return `<div class="md-g">
+    <div class="card"><div class="lbl">Hoy · ${MPDIA[hoy.getUTCDay()]} ${hoy.getUTCDate()} de ${MPMESN[hoy.getUTCMonth()]}</div>
+      ${hoyL.length ? `<ul class="md-hoy">${hoyL.map(i => `<li><b>${esc(i.hora || '—')}</b><span>${esc(i.titulo)}</span></li>`).join('')}</ul>` : '<p style="color:var(--suave);margin:8px 0 0">Nada agendado para hoy.</p>'}</div>
+    <div class="card"><div class="lbl">Mis metas</div><ul class="md-metas">${metas.slice(0, 10).map(m => `<li>${esc(m.nombre)}${m.monto ? ` · <b>${mpPlata(m.monto)}</b>` : ''}</li>`).join('') || '<li>Sin metas</li>'}</ul></div></div>
+    <div class="lbl" style="margin:18px 0 8px">Esta semana</div>
+    <div class="cal">${dias.map(d => { const L = delDia(mpYmd(d)), esHoy = mpYmd(d) === mpYmd(hoy); return `<div class="cal-d md-d${esHoy ? ' con-reel' : ''}${d < hoy ? ' vacio' : ''}"><div class="cal-n"><span>${MPDIA[d.getUTCDay()]}</span><b>${d.getUTCDate()}</b></div>${L.map(i => `<div class="md-i"><b>${esc(i.hora)}</b>${esc(i.titulo)}</div>`).join('') || '<div class="md-i" style="color:var(--suave)">—</div>'}</div>`; }).join('')}</div>
+    <p style="color:var(--suave);font-size:13px;margin-top:10px">Sale de tus tareas con día y hora y de las citas de Le Belle. Para mover algo, díselo a Norte.</p>`;
+}
+function finanzasHTML() {
+  if (!MP.d) { mpCargar(); return '<div class="card" style="color:var(--suave)">Cargando tus finanzas…</div>'; }
+  if (MP.d.error) return '<div class="card">No pude cargar tus finanzas. Recarga la página.</div>';
+  const INI = { 'Tarjeta de crédito': 1358000, 'Crédito Bancolombia': 3139000 }, CUPO = 5000000;
+  const deu = MP.d.deudas || [], tj = deu.find(d => /Tarjeta/.test(d.nombre)) || {};
+  const mes = mpYmd(mpHoy()).slice(0, 7), movs = MP.d.movimientos || [];
+  const sum = t => movs.filter(m => String(m.fecha).slice(0, 7) === mes && m.tipo === t).reduce((s, m) => s + Number(m.monto || 0), 0);
+  return `<div class="md-k">${(MP.d.cuentas || []).map(c => `<div class="card"><span>${esc(c.nombre)}</span><b>${mpPlata(c.saldo)}</b></div>`).join('')}
+      <div class="card"><span>Tarjeta · disponible</span><b>${mpPlata(CUPO - Number(tj.saldo || 0))}</b><small>de ${mpPlata(CUPO)}</small></div>
+      <div class="card"><span>Este mes entró</span><b style="color:#7FD1A7">${mpPlata(sum('ingreso'))}</b></div><div class="card"><span>Este mes salió</span><b style="color:#F09A9A">${mpPlata(sum('gasto'))}</b></div></div>
+    <div class="md-g" style="margin-top:12px">
+      <div class="card"><div class="lbl">Mis deudas · primero la deuda</div>${deu.map(d => { const ini = INI[d.nombre] || Number(d.saldo), p = Math.max(0, Math.min(100, Math.round(100 * (ini - d.saldo) / ini))); return `<div class="md-deu"><div><b>${esc(d.nombre)}</b><span>${mpPlata(d.saldo)}</span></div><i><em style="width:${p}%"></em></i><small>Cuota ${mpPlata(d.cuota)} · paga el ${esc(d.dia_pago)} · ${p}% pagado desde el inicio</small></div>`; }).join('')}</div>
+      <div class="card"><div class="lbl">Gastos fijos · se pagan los sábados</div><table class="fa-t">${(MP.d.fijos || []).map(f => `<tr><td>${esc(f.nombre)}</td><td style="text-align:right;white-space:nowrap">${mpPlata(f.monto)}</td><td style="color:var(--suave);white-space:nowrap">día ${esc(f.dia_pago || '—')}</td></tr>`).join('')}</table></div></div>
+    <div class="card" style="margin-top:12px;overflow-x:auto"><div class="lbl">Últimos movimientos</div><table class="fa-t"><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th style="text-align:right">Valor</th><th>Nota</th></tr>${movs.slice(0, 20).map(m => `<tr><td style="white-space:nowrap">${esc(String(m.fecha).slice(5, 10))}</td><td>${esc(m.tipo)}</td><td>${esc(m.categoria || '')}</td><td style="text-align:right;white-space:nowrap;color:${m.tipo === 'ingreso' ? '#7FD1A7' : 'inherit'}">${mpPlata(m.monto)}</td><td style="color:var(--suave)">${esc(m.nota || '')}</td></tr>`).join('')}</table></div>`;
+}
 async function mantApi(accion, extra) {
   const r = await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ accion, sesion: localStorage.getItem('lc1_sesion') }, extra || {})) });
@@ -447,8 +505,8 @@ function pintar() {
         <h1 class="gigante" style="font-size:clamp(40px,6vw,84px)"><span class="escribe" style="--chars:${saludo().length}">${saludo()}</span></h1></div>
       <button type="button" class="btn p" id="nueva">+ Nueva clienta</button></div>
     <div id="form"></div>
-    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP === 'clientes'}">👥 Clientes</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
-    ${vistaP === 'mant' ? mantHTML() : listaHTML(cs)}`;
+    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="dia" aria-selected="${vistaP === 'dia'}">🗓️ Mi día</button><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP === 'clientes'}">👥 Clientes</button><button type="button" class="vista" data-vista="plata" aria-selected="${vistaP === 'plata'}">💰 Mis finanzas</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
+    ${vistaP === 'dia' ? miDiaHTML() : vistaP === 'plata' ? finanzasHTML() : vistaP === 'mant' ? mantHTML() : listaHTML(cs)}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { vistaP = b.dataset.vista; pintar(); });
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFiltro = b.dataset.mf; pintar(); });
@@ -839,6 +897,13 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .cal-n{display:flex;justify-content:space-between;align-items:baseline}.cal-n span{font-size:12px;color:var(--suave);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.cal-n b{font:800 22px 'Inter Tight',Inter,sans-serif}
 .cal-r{font-size:12.5px;font-weight:700;color:#E7A3BC;line-height:1.35}.cal-i{font-size:12.5px;line-height:1.4;color:var(--texto)}
 @media (max-width:900px){.cal{grid-template-columns:1fr}.cal-d{grid-template-rows:auto}}
+.md-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.md-hoy,.md-metas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.md-hoy li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--linea)}.md-hoy b{color:#E0628F;white-space:nowrap}
+.md-metas li{font-size:14px;padding:6px 10px;background:var(--sup2);border-radius:10px}
+.md-d{min-height:140px;display:flex!important;flex-direction:column;gap:6px}.md-i{font-size:12.5px;line-height:1.35;border-top:1px solid var(--linea);padding-top:6px}.md-i b{display:block;color:#E7A3BC;font-size:11.5px}
+.md-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px}.md-k span{display:block;font-size:13px;color:var(--suave)}.md-k b{display:block;font:800 26px/1.15 'Inter Tight',Inter,sans-serif;margin-top:4px;white-space:nowrap}.md-k small{color:var(--suave);font-size:12px}
+.md-deu{display:grid;gap:5px;padding:10px 0;border-bottom:1px solid var(--linea)}.md-deu div{display:flex;justify-content:space-between;gap:10px}.md-deu i{display:block;height:10px;border-radius:5px;background:var(--sup2)}.md-deu em{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#7A3B52,#E0628F)}.md-deu small{color:var(--suave);font-size:12.5px}
+@media (max-width:800px){.md-g{grid-template-columns:1fr}}
 .fa-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.fa-k b{display:block;font:800 34px/1 'Inter Tight',Inter,sans-serif}.fa-k span{font-size:13px;color:var(--suave)}
 .fa-t{width:100%;border-collapse:collapse;font-size:14px}.fa-t th,.fa-t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--linea);vertical-align:top}.fa-t th{color:var(--suave);font-weight:600}.fa-t td:first-child{white-space:nowrap}
 .fa-c{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}.fa-c.ok{background:rgba(47,125,91,.22);color:#7FD1A7}.fa-c.md{background:rgba(168,107,18,.22);color:#F0C27A}.fa-c.no{background:rgba(178,59,59,.22);color:#F09A9A}
