@@ -309,24 +309,28 @@ let vistaP = 'clientes', M = null, mFiltro = 'pendiente', carpeta = '';
 function carpetasHTML(cs) {
   if (!carpeta) {
     const EMO = { 'Le Belle Lashes': '💅', 'Alice Signature': '👗' };
-    const F = [['lc1', '🤖', 'SOCIA IA'], ['paula', '💖', 'Marca personal']];
+    const F = [['lc1', '🤖', 'SOCIO IA'], ['paula', '💖', 'MARCA PERSONAL']];
     return `<div class="lbl" style="margin:4px 0 10px">Tus carpetas</div><div class="cp-l">${F.map(f => `<button type="button" class="cp-f" data-carpeta="${esc(f[0])}"><span class="cp-ic">📁</span><span class="cp-e">${f[1]}</span><span class="cp-t"><b>${esc(f[2])}</b></span><span class="cp-fl">→</span></button>`).join('')}</div>`;
   }
   const volver = `<div style="margin-bottom:10px"><button type="button" class="btn s mini" data-carpeta="" style="width:auto!important;display:inline-flex!important">← Carpetas</button></div>`;
   if (carpeta === 'lc1') {
     const T = { hecho: ['ok', '✓ Hecho'], listo: ['li', '🧪 Listo para probar'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'] };
     let cuerpo;
+    if (vistaP === 'lista' || vistaP === 'clientes') {
+      const EMO = { 'Le Belle Lashes': '💅', 'Alice Signature': '👗' };
+      const L = [['code', '🧩', 'CODE ONE']].concat(cs.map(c => ['n:' + c.negocio, EMO[c.negocio] || '🛍️', c.negocio]));
+      return `${volver}<div class="cp-tit">📁 SOCIO IA</div><div class="cp-l">${L.map(f => `<button type="button" class="cp-f" ${f[0] === 'code' ? 'data-vista="proceso"' : `data-carpeta="${esc(f[0])}"`}><span class="cp-ic">📁</span><span class="cp-e">${f[1]}</span><span class="cp-t"><b>${esc(f[2])}</b></span><span class="cp-fl">→</span></button>`).join('')}</div>`;
+    }
     if (vistaP === 'mant') cuerpo = mantHTML();
-    else if (vistaP === 'clientes') cuerpo = listaHTML(cs);
     else if (!MP.d) { mpCargar(); cuerpo = '<div class="card" style="color:var(--suave)">Cargando el proceso…</div>'; }
     else { const P = MP.d.proceso || [], n = k => P.filter(x => x.estado === k).length;
       cuerpo = `<div class="fa-g"><div class="card fa-k"><b style="color:#7FD1A7">${n('hecho')}</b><span>hechos</span></div><div class="card fa-k"><b style="color:#9DB8F2">${n('listo')}</b><span>listos para probar</span></div><div class="card fa-k"><b style="color:#F0C27A">${n('parcial')}</b><span>a medias</span></div><div class="card fa-k"><b style="color:#F09A9A">${n('falta')}</b><span>por hacer</span></div></div>
         <div class="card" style="overflow-x:auto"><table class="fa-t"><tr><th>#</th><th>Pieza del sistema</th><th>Estado</th><th>Con quién</th><th>Cuándo</th></tr>${P.map(x => `<tr><td style="color:var(--suave)">${x.orden}</td><td><b>${esc(x.pieza)}</b>${x.nota ? `<small style="display:block;color:var(--suave);font-size:12.5px;margin-top:2px">${esc(x.nota)}</small>` : ''}</td><td><span class="fa-c ${(T[x.estado] || T.falta)[0]}">${(T[x.estado] || T.falta)[1]}</span></td><td>${esc(x.con_quien || '')}</td><td style="white-space:nowrap">${esc(x.cuando || '')}</td></tr>`).join('')}</table></div>`; }
-    return `${volver}<div class="cp-tit">📁 SOCIA IA</div>
-      <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="proceso" aria-selected="${vistaP === 'proceso'}">🧩 El proceso</button><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP === 'clientes'}">👥 Clientes</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
+    return `<div style="margin-bottom:10px"><button type="button" class="btn s mini" data-vista="lista" style="width:auto!important;display:inline-flex!important">← SOCIO IA</button></div><div class="cp-tit">📁 CODE ONE</div>
+      <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="proceso" aria-selected="${vistaP === 'proceso'}">🧩 El proceso</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
       ${cuerpo}`;
   }
-  return `${volver}<div class="cp-tit">📁 Marca personal</div>
+  return `${volver}<div class="cp-tit">📁 MARCA PERSONAL</div>
     <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="pig" aria-selected="${vistaP === 'pig'}">📊 Instagram y metas</button><button type="button" class="vista" data-vista="pcont" aria-selected="${vistaP === 'pcont'}">🎬 Contenido</button></div>
     ${(() => { const pc = (D.clientes || []).find(c => c.negocio === IG_PERSONAL); if (vistaP === 'pig') return pc ? igHTML(pc) : ''; return pc ? ciHTML(pc) + planillaHTML(pc) : ''; })()}`;
 }
@@ -543,7 +547,7 @@ function pintar() {
   document.querySelectorAll('[data-chulo]').forEach(x => x.onchange = async () => { const si = x.checked; try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'mi_marcar', sesion: localStorage.getItem('lc1_sesion'), fecha: x.dataset.f, nota: x.dataset.chulo, estado: si ? 'si' : 'no' }) }); } catch (er) {} MP.d.hechos = (MP.d.hechos || []).filter(h => !(String(h.fecha).slice(0, 10) === x.dataset.f && h.clave === x.dataset.chulo)); if (si) MP.d.hechos.push({ fecha: x.dataset.f, clave: x.dataset.chulo }); pintar(); });
   document.querySelectorAll('[data-igv]').forEach(b => b.onclick = () => { IG.ventana = b.dataset.igv; pintar(); });
   if ($('igYa')) $('igYa').onclick = async () => { const b = $('igYa'); b.disabled = true; b.textContent = 'Actualizando… (1 min)'; try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-instagram-actualizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (x) {} IG.d = null; pintar(); };
-  document.querySelectorAll('[data-carpeta]').forEach(b => b.onclick = () => { if (b.dataset.carpeta.startsWith('n:')) { const x = (D.clientes || []).find(y => y.negocio === b.dataset.carpeta.slice(2)); if (x) { carpeta = ''; abierta = x.id; vistaDet = 'falta'; pintar(); window.scrollTo({ top: 0 }); } return; } carpeta = b.dataset.carpeta; vistaP = carpeta === 'paula' ? 'pig' : carpeta === 'lc1' ? 'proceso' : vistaP; pintar(); window.scrollTo({ top: 0 }); });
+  document.querySelectorAll('[data-carpeta]').forEach(b => b.onclick = () => { if (b.dataset.carpeta.startsWith('n:')) { const x = (D.clientes || []).find(y => y.negocio === b.dataset.carpeta.slice(2)); if (x) { carpeta = 'lc1'; vistaP = 'lista'; abierta = x.id; vistaDet = 'falta'; pintar(); window.scrollTo({ top: 0 }); } return; } carpeta = b.dataset.carpeta; vistaP = carpeta === 'paula' ? 'pig' : carpeta === 'lc1' ? 'lista' : vistaP; pintar(); window.scrollTo({ top: 0 }); });
   if ($('abrirPersonal')) $('abrirPersonal').onclick = () => { const x = (D.clientes || []).find(y => y.negocio === IG_PERSONAL); if (x) { abierta = x.id; vistaDet = 'ig'; pintar(); window.scrollTo({ top: 0 }); } };
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFiltro = b.dataset.mf; pintar(); });
   document.querySelectorAll('[data-mneg]').forEach(b => b.onclick = () => { mNeg = b.dataset.mneg; pintar(); window.scrollTo({ top: 0 }); });
