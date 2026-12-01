@@ -149,13 +149,17 @@ const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], MESES = ['ene'
 let R = RUBROS.otro;
 // q: [clave, pregunta, ayuda, opcional, largo]  ·  ['g', título] = subtítulo
 const SECS = [
+  { k: 'quienes', t: 'Quiénes son', h: 'Tu historia y tu marca', d: 'Para conocerte de verdad: de dónde viene tu marca y a dónde la quieres llevar.',
+    q: [['historia', '¿Cómo empezó tu marca?', 'Cuéntalo corto, con tus palabras', 0, 1], ['anios', '¿Hace cuánto vendes?', 'Meses o años'], ['diferencial', '¿Qué te hace diferente de las demás?', '', 0, 1],
+        ['vision', '¿A dónde quieres llevar tu marca?', 'Tu sueño con la marca, no solo la plata', 0, 1], ['competencia', 'Tu competencia', 'Links de 2 o 3 marcas que venden lo mismo que tú', 1, 1]] },
   { k: 'negocio', t: 'Tu negocio', h: 'Tu negocio y tus números', d: 'Lo que vendes y cuánto vendes hoy. Es tu punto de partida para medir cuánto creces.',
-    q: [['vende', '¿Qué vendes?', 'Tus productos principales', 0, 1], ['precio_prom', 'Precio promedio', '$00.000'], ['ventas_mes', '¿Cuánto vendes hoy al mes?', 'Ventas o pesos al mes, aproximado']],
+    q: [['vende', '¿Qué vendes?', 'Tus productos principales', 0, 1], ['precio_prom', 'Precio promedio', '$00.000'], ['ventas_mes', '¿Cuánto vendes hoy al mes en pesos?', 'Aproximado, por ejemplo $3.000.000'], ['ventas_n', '¿Cuántas ventas haces al mes?', 'Número aproximado'],
+        ['pauta_mes', '¿Cuánto inviertes en pauta al mes?', 'Si no inviertes, escribe 0', 1], ['pauta_antes', '¿Has hecho pauta antes? ¿Qué te funcionó?', '', 1, 1]],
     chips: ['canales', '¿Por dónde te llegan las ventas hoy?', ['WhatsApp', 'Instagram', 'Facebook', 'TikTok', 'Tienda física', 'Voz a voz', 'Página web']] },
   { k: 'marca', t: 'Tu marca', h: 'Tu marca', d: 'Cuéntanos qué tienes y sube tus archivos. Si te falta algo, no pasa nada: lo construimos.', tipo: 'marca' },
   { k: 'redes', t: 'Tus redes', h: 'Dónde estás hoy', d: 'Los links de tus redes y canales. Deja vacío lo que no tengas.',
     q: [['instagram', 'Instagram', 'instagram.com/tumarca', 1], ['facebook', 'Facebook', 'facebook.com/tumarca', 1], ['tiktok', 'TikTok', 'tiktok.com/@tumarca', 1], ['google', 'Google (reseñas)', 'Link de tu ficha en Google', 1],
-        ['whatsapp', 'WhatsApp Business', 'Número', 1], ['web', 'Página web o catálogo', 'Link, si tienes', 1],
+        ['whatsapp', 'WhatsApp Business', 'Número', 1], ['web', 'Página web o catálogo', 'Link, si tienes', 1], ['otros', 'Otro canal', 'Pega aquí cualquier otro link', 1, 0, 'lista'],
         ['referentes', '3 cuentas que te inspiran', 'Marcas o creadoras cuyo estilo te gusta. Es para inspirarnos, no para copiar.', 1, 1]], alguno: true },
   { k: 'catalogo', t: 'Catálogo e inventario', h: 'Tu catálogo e inventario', tipo: 'catalogo' },
   { k: 'producto', t: 'Cómo es tu producto', h: 'Cómo es tu producto', d: 'Lo que hace especial a tus productos, para que tu asistente los recomiende bien.', q: [] },
@@ -164,9 +168,9 @@ const SECS = [
         ['g', 'Envíos'], ['medellin', 'En tu ciudad: costo, zonas y tiempo', ''], ['fuera', 'A otras ciudades: transportadora, costo y tiempo', ''], ['cuando_paga', '¿Se paga antes o al recibir?', ''],
         ['g', 'Cambios'], ['casos', '¿En qué casos haces cambio?', 'Producto dañado, roto en el envío…'], ['dias', '¿Cuántos días tiene la clienta para avisar?', '']] },
   { k: 'asistente', chatsSube: true, t: 'Tus clientas y tu asistente', h: 'Tus clientas y tu asistente', d: 'A quién le vendes y cómo quieres que suene tu asistente. El número de tu asistente lo ponemos nosotros.',
-    q: [['clientas', '¿Quiénes te compran más?', 'Edad, para regalo, para ellas mismas…', 0, 1], ['preguntas', 'Las preguntas que más te hacen y cómo las respondes', '', 0, 1], ['tono', 'Nombre y tono de tu asistente', 'Cercano, elegante, divertido…'], ['nunca', 'Lo que tu asistente nunca debe decir o prometer', ''], ['numero_avisos', '¿A qué número te avisamos cada pedido y cada pago?', 'Tu WhatsApp personal o el de tu negocio']] },
+    q: [['clientas', '¿Quiénes te compran más?', 'Edad, para regalo, para ellas mismas…', 0, 1], ['preguntas_lista', 'Las preguntas que más te hacen', 'Una por casilla. Agrega las que quieras', 0, 0, 'lista'], ['atiende', '¿Quién atiende hoy y en qué horario?', 'Tú, alguien de tu equipo…'], ['tono', 'Nombre y tono de tu asistente', 'Cercano, elegante, divertido…'], ['nunca', 'Lo que tu asistente nunca debe decir o prometer', ''], ['numero_avisos', '¿A qué número te avisamos cada pedido y cada pago?', 'Tu WhatsApp personal o el de tu negocio']] },
   { k: 'metas', t: 'Tus metas', h: 'Tus metas', d: 'A dónde quieres llegar. Con esto armamos tu plan.',
-    q: [['meta_ventas', '¿Cuánto te gustaría vender al mes en 3 meses?', 'Ventas o pesos al mes'], ['algo_mas', '¿Algo más que quieras contarnos?', '', 1, 1]],
+    q: [['meta_ventas', '¿Cuánto te gustaría vender al mes en 3 meses?', 'En pesos al mes, por ejemplo $6.000.000'], ['algo_mas', '¿Algo más que quieras contarnos?', '', 1, 1]],
     chips: ['prioridades', '¿Qué es lo más importante para ti ahora?', ['Vender más', 'Ordenar mis pedidos', 'Hacer pauta que funcione', 'Tener contenido constante', 'Verme más profesional', 'Tener más tiempo']] }
 ];
 const SUBIDAS = [['logo', 'Tu logo', 'PNG o JPG'], ['brandbook', 'Brandbook o manual de marca', 'PDF, si lo tienes'], ['catalogo', 'Catálogo y lista de precios', 'PDF, Excel o fotos'], ['marca', 'Fotos de tu marca', 'Tu local, tu equipo, tus empaques…']];
@@ -188,7 +192,7 @@ function llena(i) {
   if (s.tipo === 'llamada') return !!val('llamada', 'cuando');
   const qs = s.q.filter(q => q[0] !== 'g');
   if (s.alguno) return qs.some(q => val(s.k, q[0]));
-  return qs.filter(q => !q[3]).every(q => val(s.k, q[0]));
+  return qs.filter(q => !q[3]).every(q => q[5] === 'lista' ? (((F[s.k] || {})[q[0]]) || []).some(x => String(x || '').trim()) : val(s.k, q[0]));
 }
 function pct() { let n = 0; SECS.forEach((s, i) => { if (llena(i)) n++; }); return Math.round(n / SECS.length * 100); }
 
@@ -212,7 +216,8 @@ function pintar() {
   $('yo').innerHTML = `<div><div style="font-size:14px;font-weight:600">${esc(C.contacto || '')}</div><div class="s">${esc(C.negocio)}</div></div><div class="a">${esc((C.contacto || C.negocio).split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase())}</div>`;
   const pie = `<footer><span>LE CODE ONE · Socia IA</span><span>¿Prefieres llenarlo con Paula? Escríbele y lo hacen juntas en llamada</span></footer>`;
   if (C.paso >= 4) { vistaN === 'chats' && CHAT_NEG.includes(C.negocio) ? pintarChats(pie) : vistaN === 'plan' && C.plan && C.plan.grupos ? pintarPlan(pie) : pintarDia(pie); return; }
-  if (C.enviada) {
+  if (C.enviada) { pintarDiagAcuerdo(pie); return; }
+  if (false) {
     const cita = C.llamada_en || val('llamada', 'cuando');
     $('app').innerHTML = `<section class="listo">
       <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2E7D52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -279,6 +284,67 @@ function chatsHTML(c) {
         <span class="ch-n">${esc(x.nombre || telCorto(x.telefono))}${x.nombre ? `<small>${esc(telCorto(x.telefono))}</small>` : ''}</span>
         <span class="ch-t">${x.dir === 'entrante' ? '<b>Ella:</b> ' : ''}${esc(limpiaChat(x.texto).slice(0, 90))}</span>
         <span class="ch-h">${horaChat(x.ultimo)}</span></button>`).join('') || '<div class="card" style="color:var(--suave)">No hay conversaciones.</div>'}</div>`;
+}
+// 1-dic (Norte): diagnóstico y acuerdo de socias en el portal
+let vistaD = 'diag';
+const num = s => { const n = String(s || '').replace(/[^0-9]/g, ''); return n ? Number(n) : 0; };
+const plata = n => '$' + Math.round(n).toLocaleString('es-CO');
+function pintarDiagAcuerdo(pie) {
+  const ac = C.acuerdo || {}, aceptado = !!ac.aceptado_en;
+  const nav = `<nav class="dnav" role="tablist"><button type="button" data-vd="diag" aria-selected="${vistaD === 'diag'}">📊 Tu diagnóstico</button><button type="button" data-vd="acuerdo" aria-selected="${vistaD === 'acuerdo'}">🤝 Tu acuerdo${aceptado ? ' ✓' : ''}</button></nav>`;
+  $('app').innerHTML = `<section class="hero-crm" style="text-align:left;padding-bottom:8px"><div class="eyebrow"><i></i>// LE CODE ONE · Socia IA · ${esc(C.negocio)}</div>
+    <h1 class="gigante" style="font-size:clamp(36px,6vw,64px)">${vistaD === 'diag' ? 'Tu diagnóstico' : 'Nuestro acuerdo'}</h1></section>${nav}<div id="dcuerpo">${vistaD === 'diag' ? diagHTML() : acuerdoHTML()}</div>${pie}`;
+  document.querySelectorAll('[data-vd]').forEach(b => b.onclick = () => { vistaD = b.dataset.vd; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  if ($('irAcuerdo')) $('irAcuerdo').onclick = () => { vistaD = 'acuerdo'; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if ($('acepto')) $('acepto').onclick = async () => { const b = $('acepto'); b.disabled = true; b.textContent = 'Guardando…';
+    try { const r = await api('aceptar', { version: 'v1-2026-12-01' }); if (r.ok) { C = Object.assign(C, r.cliente); C.enviada = true; pintar(); } else throw new Error(); }
+    catch (e) { b.disabled = false; b.textContent = 'Acepto'; } };
+}
+function diagHTML() {
+  const hoy = num(val('negocio', 'ventas_mes')), n = num(val('negocio', 'ventas_n')), meta = num(val('metas', 'meta_ventas')), pauta = num(val('negocio', 'pauta_mes'));
+  const ticket = num(val('negocio', 'precio_prom')) || (hoy && n ? hoy / n : 0);
+  const canales = ((F.negocio || {}).canales || []);
+  const bien = [], fugas = [];
+  if (canales.length) bien.push('Ya vendes por ' + canales.join(', '));
+  if (val('redes', 'instagram')) bien.push('Tienes Instagram activo');
+  if ((F.catalogo || []).some(f => f.nombre && f.precio)) bien.push('Tu catálogo con precios ya está organizado');
+  if (val('marca', 'logo') === 'si') bien.push('Tienes logo y colores definidos');
+  if (val('negocio', 'pauta_antes')) bien.push('Ya probaste pauta: tenemos de dónde aprender');
+  fugas.push(['Respondes tú, entre otras tareas: los mensajes que llegan tarde se enfrían', 'el asistente responde en 1 minuto, a toda hora']);
+  fugas.push(['Nadie le hace seguimiento a quien preguntó y no compró', 'seguimiento automático a los 3 y 7 días']);
+  if (!pauta) fugas.push(['Sin pauta medida, las clientas nuevas dependen del voz a voz', 'campaña pequeña con tu cliente ideal']);
+  if (!val('redes', 'google')) fugas.push(['Sin ficha de Google ni reseñas, cuesta más que confíen', 'ficha de Google y reseñas automáticas']);
+  const m = [1.25, 1.55, 1.9].map(k => meta ? Math.min(meta, hoy * k) : hoy * k);
+  const inv = 40000 + (pauta || 300000);
+  const roi = hoy ? `<div class="dcard"><h3>💰 Tu retorno · proyección prudente</h3><div style="overflow-x:auto"><table class="dtab"><tr><th></th><th>Hoy</th><th>Mes 1</th><th>Mes 2</th><th>Mes 3</th></tr>
+      <tr><td>Ventas al mes</td><td>${plata(hoy)}</td>${m.map(v => `<td>${plata(v)}</td>`).join('')}</tr>
+      <tr><td>Inviertes (IA ${plata(40000)} + pauta)</td><td>—</td>${m.map(() => `<td>${plata(inv)}</td>`).join('')}</tr>
+      <tr><td><b>Vendes de más</b></td><td>—</td>${m.map(v => `<td><b>+${plata(v - hoy)}</b></td>`).join('')}</tr></table></div>
+      <p class="dnota">La comisión de LE CODE ONE va aparte, en tu acuerdo. ${meta ? 'Tu meta: ' + plata(meta) + ' al mes.' : ''} Esta proyección la ajustamos juntas en la llamada.</p></div>`
+    : `<div class="dcard"><h3>💰 Tu retorno</h3><p class="dnota">Escribe cuánto vendes hoy al mes en «Tu negocio» y aquí sale tu proyección mes a mes.</p></div>`;
+  return `<div class="dgrid">
+    <div class="dcard"><h3>📸 Tu marca hoy</h3><div class="dnums"><div><b>${hoy ? plata(hoy) : '—'}</b><span>vendes al mes</span></div><div><b>${n || '—'}</b><span>ventas al mes</span></div><div><b>${ticket ? plata(ticket) : '—'}</b><span>por venta</span></div><div><b>${meta ? plata(meta) : '—'}</b><span>tu meta al mes</span></div></div>
+      ${val('quienes', 'vision') ? `<p class="dnota"><b>A dónde vas:</b> ${esc(val('quienes', 'vision'))}</p>` : ''}</div>
+    <div class="dcard"><h3>✅ Lo que ya haces bien</h3><ul>${bien.map(x => `<li>${esc(x)}</li>`).join('') || '<li>Lo vemos juntas en la llamada</li>'}</ul></div>
+    <div class="dcard"><h3>🕳️ Dónde se te escapan ventas y cómo lo arreglamos</h3>${fugas.map(f => `<div class="dfuga"><span>${esc(f[0])}</span><b>→ ${esc(f[1])}</b></div>`).join('')}</div>
+    <div class="dcard"><h3>🗺️ Cómo lo mejoramos y en cuánto tiempo</h3><div class="dplan"><div><b>Semana 1</b><span>Tu asistente de WhatsApp, probado</span></div><div><b>Semana 2</b><span>Tu cliente ideal y tu oferta</span></div><div><b>Semana 3</b><span>Contenido y pauta activa</span></div><div><b>Cada mes</b><span>Planilla de contenido, medición y ajustes</span></div></div></div>
+    ${roi}
+    <div class="dcard"><h3>🙋 Lo que necesitamos de ti</h3><ul><li>Conectar tus cuentas (Meta, Instagram y WhatsApp) con Paula en vivo</li><li>Aprobar lo que te mostremos en máximo 48 horas</li><li>Tener tu inventario y tus precios al día</li></ul>
+      <button type="button" class="btn p" id="irAcuerdo" style="margin-top:12px">Ver nuestro acuerdo →</button></div></div>`;
+}
+function acuerdoHTML() {
+  const ac = C.acuerdo || {}, com = ac.comision;
+  const P = ['LE CODE ONE pone tu asistente, el contenido, la pauta y tus reportes. Tú pones tu producto, tus aprobaciones y el presupuesto de pauta. <b>No hay pago de entrada.</b>',
+    `Comisión: <b>${com ? esc(com) : 'la que acordemos en la llamada'}</b>, sobre las ventas que traen tu asistente y la pauta.`,
+    'Solo cuentan las ventas que tú confirmas en tu panel.', 'Pagos cada quincena (del 1 al 15 y del 16 a fin de mes).',
+    'Tú pagas el consumo de la inteligencia artificial de tu asistente: unos <b>$40.000 al mes</b>.',
+    'Duración: trabajamos mínimo 3 meses juntas. Después seguimos mes a mes, y si alguna quiere terminar avisa con 15 días.',
+    'El asistente, el sistema y la información que se genera en él quedan en LE CODE ONE. Si terminamos, el asistente se apaga y te entregamos una copia de tus clientas y conversaciones.',
+    'Usamos fotos y el nombre de tu marca solo para tu contenido y tu pauta.', 'Los datos de tus clientas se usan solo para atenderlas y venderles (Ley 1581).',
+    'Te comprometes a aprobar en 48 horas, responder el mismo día lo que el asistente te pase y tener tu inventario al día.'];
+  const fecha = ac.aceptado_en ? new Date(ac.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  return `<div class="dcard"><ol class="dac">${P.map(x => `<li>${x}</li>`).join('')}</ol>
+    ${ac.aceptado_en ? `<div class="dok">✓ Aceptaste este acuerdo el ${esc(fecha)}. ¡Arrancamos! 💛</div>` : com ? '<button type="button" class="btn p" id="acepto" style="margin-top:14px">Acepto</button>' : '<p class="dnota" style="margin-top:14px">Paula te confirma la comisión en la llamada y aquí mismo le das «Acepto».</p>'}</div>`;
 }
 function pintarChats(pie) {
   $('app').innerHTML = navN() + `<section class="ch-cab"><div class="kicker">Tu asistente</div><h1 class="serif" style="font-size:clamp(28px,4vw,44px)">Conversaciones</h1>
@@ -349,6 +415,12 @@ function pintarPlan(pie) {
 }
 function campo(s, q) {
   if (q[0] === 'g') return `<div class="grupo">${q[1]}</div>`;
+  if (q[5] === 'lista') {
+    const l = ((F[s] || {})[q[0]] || []); const items = l.length ? l : [''];
+    return `<div class="campo ancho"><span class="t">${q[1]}${q[3] ? ' <span class="e">(opcional)</span>' : ''}</span>${q[2] ? `<span class="e">${q[2]}</span>` : ''}
+      <div class="lista-c">${items.map((v, i) => `<input type="text" data-ls="${s}" data-lk="${q[0]}" data-li="${i}" value="${esc(v)}">`).join('')}</div>
+      <button type="button" class="mas" data-add-s="${s}" data-add-k="${q[0]}">+ Añadir</button></div>`;
+  }
   const v = esc(val(s, q[0])), largo = q[4];
   return `<label class="campo ${largo ? 'ancho' : ''}"><span class="t">${q[1]}${q[3] ? ' <span class="e">(opcional)</span>' : ''}</span>${q[2] ? `<span class="e">${q[2]}</span>` : ''}
     ${largo ? `<textarea data-s="${s}" data-k="${q[0]}" rows="3">${v}</textarea>` : `<input type="text" data-s="${s}" data-k="${q[0]}" value="${v}">`}</label>`;
@@ -412,6 +484,8 @@ function pintarSeccion() {
   $('art').innerHTML = h;
 
   $('art').querySelectorAll('[data-s][data-k]').forEach(x => x.oninput = () => { F[x.dataset.s] = F[x.dataset.s] || {}; F[x.dataset.s][x.dataset.k] = x.value; guardarLuego(); });
+  $('art').querySelectorAll('[data-ls]').forEach(x => x.oninput = () => { const g = F[x.dataset.ls] = F[x.dataset.ls] || {}; const l = g[x.dataset.lk] = Array.isArray(g[x.dataset.lk]) ? g[x.dataset.lk] : []; l[+x.dataset.li] = x.value; guardarLuego(); });
+  $('art').querySelectorAll('[data-add-s]').forEach(b => b.onclick = () => { const g = F[b.dataset.addS] = F[b.dataset.addS] || {}; const l = g[b.dataset.addK] = Array.isArray(g[b.dataset.addK]) ? g[b.dataset.addK] : ['']; if (!l.length) l.push(''); l.push(''); pintarSeccion(); });
   $('art').querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => { const g = F[b.dataset.s] = F[b.dataset.s] || {}; const l = g[b.dataset.c] = g[b.dataset.c] || []; const i = l.indexOf(b.dataset.o); if (i < 0) l.push(b.dataset.o); else l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); guardarLuego(); });
   $('art').querySelectorAll('.chip[data-uno]').forEach(b => b.onclick = () => { const g = F[b.dataset.s] = F[b.dataset.s] || {}; g[b.dataset.uno] = b.dataset.o; $('art').querySelectorAll(`.chip[data-uno="${b.dataset.uno}"]`).forEach(o => o.setAttribute('aria-pressed', o === b)); guardarLuego(); pintarAvance(); });
   $('art').querySelectorAll('input[type=file]').forEach(x => x.onchange = e => subir([...e.target.files], x.dataset.cat));
@@ -503,7 +577,7 @@ async function enviar() {
     const r = await api('leer');
     if (!r.ok) { $('app').innerHTML = '<div class="centro">No encontramos este link. Pídele a Paula tu link 💛</div>'; return; }
     C = r.cliente; F = C.ficha || {}; R = RUBROS[C.rubro] || RUBROS.otro;
-    SECS[4].q = R.q;
+    SECS.find(s => s.k === 'producto').q = R.q;
     pintar();
   } catch (e) { $('app').innerHTML = '<div class="centro">No pudimos cargar tu panel. Revisa tu internet y vuelve a abrir el link.</div>'; }
 })();
@@ -537,6 +611,18 @@ async function enviar() {
 .ch-foto{display:block;margin:-2px -4px 6px}.ch-foto img{display:block;max-width:min(260px,100%);max-height:320px;border-radius:10px;object-fit:cover}
 .ch-top input{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:11px 14px}
 .ch-f{color:inherit;font:inherit;width:100%}
+.lista-c{display:grid;gap:8px;margin:6px 0}.lista-c input{width:100%}
+.dnav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.dnav button{border:1px solid var(--linea-2);background:var(--sup);color:var(--suave);font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
+.dnav button[aria-selected=true]{background:linear-gradient(135deg,#7A3B52,#E0628F);color:#fff;border-color:transparent}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dcard{background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:18px}
+.dcard h3{margin:0 0 10px;font-size:17px;color:#E7A3BC}.dcard ul{margin:0;padding-left:18px;line-height:1.6}
+.dnums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dnums b{display:block;font:800 24px 'Inter Tight',Inter,sans-serif}.dnums span{font-size:13px;color:var(--suave)}
+.dnota{font-size:14px;color:var(--suave);margin:10px 0 0;line-height:1.5}.dfuga{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--linea);font-size:14.5px}.dfuga b{color:#E7A3BC;font-weight:600}
+.dplan{display:grid;gap:8px}.dplan div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;background:var(--sup2);border-radius:12px;padding:9px 12px;font-size:14.5px}.dplan b{color:#E0628F}
+.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab th,.dtab td{padding:9px 6px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}.dtab th:first-child,.dtab td:first-child{text-align:left;white-space:normal}.dtab th{color:var(--suave);font-weight:600}
+.dac{margin:0;padding-left:22px;line-height:1.6}.dac li{padding:8px 0;border-bottom:1px solid var(--linea)}
+.dok{margin-top:14px;background:rgba(47,125,91,.22);color:#7FD1A7;border-radius:12px;padding:12px 14px;font-weight:600}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}}
 </style>
 
 </body>
