@@ -554,8 +554,8 @@ function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO')
 function planillaHTML(c) {
   const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
   if (!p) return '';
-  if (p.dias) return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Contenido día a día · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
-    <div style="overflow-x:auto"><table class="pl-t pl-d"><tr><th>Día</th><th>Dónde</th><th>Reel</th><th>Historias</th></tr>${p.dias.map(d => `<tr><td><b>${esc(d.dia)}</b></td><td>${esc(d.lugar)}</td><td>${d.reel ? `<span class="pl-hook">${esc(d.reel)}</span>` : '<span style="color:var(--suave)">—</span>'}</td><td>${esc(d.historias)}</td></tr>`).join('')}</table></div></div>`;
+  if (p.dias) return `<div style="margin-top:12px"><h4 class="ig-h">🎬 Contenido día a día · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
+    <div class="pl-dias">${p.dias.map(d => `<div class="card pl-dia"><h5>${esc(d.dia)}</h5><ul><li><b>📍 Dónde:</b> ${esc(d.lugar)}</li><li><b>🎬 Reel:</b> ${d.reel ? `<span class="pl-hook">${esc(d.reel)}</span>` : 'no hay reel este día'}</li><li><b>📱 Historias:</b> ${esc(d.historias)}</li></ul></div>`).join('')}</div></div>`;
   return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Planilla de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
     <div style="overflow-x:auto"><table class="pl-t"><tr><th>Cuándo y dónde</th><th>Pilar</th><th>Hook</th><th>Tomas</th><th>Duración y formato</th></tr>
     ${(p.reels || []).map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="pl-hook">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</table></div>
@@ -812,6 +812,7 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .ig-ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}.ig-ol li{margin-bottom:6px}
 .pl-t{width:100%;border-collapse:collapse;font-size:13.5px}.pl-t th,.pl-t td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}.pl-t th{color:var(--suave);font-weight:600;white-space:nowrap}
 .pl-t td{min-width:9em}.pl-t td:nth-child(4){min-width:18em}.pl-hook{color:#E7A3BC;font-weight:600}
+.pl-dias{display:grid;gap:10px}.pl-dia h5{margin:0 0 8px;font:700 18px 'Inter Tight',Inter,sans-serif;color:#E0628F}.pl-dia ul{margin:0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:14.5px;line-height:1.5}.pl-dia li b{color:var(--texto)}
 .pl-d td:nth-child(1){min-width:5em;white-space:nowrap}.pl-d td:nth-child(3){min-width:20em}
 .pl-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px}.pl-h div{background:var(--sup2);border-radius:12px;padding:10px 12px;font-size:13.5px}.pl-h b{display:block;color:#E7A3BC}
 .ig-vacio{color:var(--suave);font-size:14px;margin:0}
