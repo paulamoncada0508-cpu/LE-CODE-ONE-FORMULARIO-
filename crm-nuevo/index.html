@@ -308,15 +308,17 @@ let vistaP = 'clientes', M = null, mFiltro = 'pendiente', carpeta = '';
 // 1-dic (Paula): dos carpetas afuera
 function carpetasHTML(cs) {
   if (!carpeta) {
-    const act = cs.filter(c => etapaDe(c) === 3).length, acep = cs.filter(c => (c.acuerdo || {}).aceptado_en).length;
-    return `<div class="cp-g">
-      <button type="button" class="cp" data-carpeta="lc1"><span class="cp-ic">📁</span><b>LE CODE ONE</b><span class="cp-d">Todo el proceso de automatización: tus clientas, cada una en su paso, y el mantenimiento de los bots.</span>
-        <span class="cp-n">${cs.length} clientas · ${act} con automatización activa · meta: 10</span></button>
-      <button type="button" class="cp" data-carpeta="paula"><span class="cp-ic">📁</span><b>Paula</b><span class="cp-d">Tu vida personal: tu día, tus finanzas y tu marca personal.</span>
-        <span class="cp-n">Mi día · Mis finanzas · Marca personal</span></button></div>`;
+    const ext = cs.filter(c => !PROPIAS.includes(c.negocio)), act = cs.filter(c => etapaDe(c) === 3).length;
+    const neg = n => (D.clientes || []).find(c => c.negocio === n);
+    const F = [['lc1', '🏢', 'LE CODE ONE', 'La agencia: tus clientas externas, su proceso y el mantenimiento de los bots', `${ext.length} clientas · ${act} con automatización activa · meta 10`],
+      ['paula', '💖', 'Paula', 'Tu vida personal: tu día, tus finanzas y tu marca personal', 'Mi día · Mis finanzas · Marca personal'],
+      ['n:Le Belle Lashes', '💅', 'Le Belle Lashes', 'Su proceso: asistente, conversaciones, Instagram y lo que falta', neg('Le Belle Lashes') ? 'Paso ' + etapaDe(neg('Le Belle Lashes')) + ' · ' + PASOS[etapaDe(neg('Le Belle Lashes')) - 1] : ''],
+      ['n:Alice Signature', '👗', 'Alice Signature', 'Su proceso: asistente, conversaciones y lo que falta', neg('Alice Signature') ? 'Paso ' + etapaDe(neg('Alice Signature')) + ' · ' + PASOS[etapaDe(neg('Alice Signature')) - 1] : '']];
+    return `<div class="lbl" style="margin:4px 0 10px">Tus carpetas</div><div class="cp-l">${F.map(f => `<button type="button" class="cp-f" data-carpeta="${esc(f[0])}"><span class="cp-ic">📁</span><span class="cp-e">${f[1]}</span><span class="cp-t"><b>${esc(f[2])}</b><small>${esc(f[3])}</small></span><span class="cp-n">${esc(f[4])}</span><span class="cp-fl">→</span></button>`).join('')}</div>`;
   }
   const volver = `<button type="button" class="btn s mini" data-carpeta="" style="margin-bottom:10px">← Carpetas</button>`;
   if (carpeta === 'lc1') {
+    cs = cs.filter(c => !PROPIAS.includes(c.negocio));
     const act = cs.filter(c => etapaDe(c) === 3).length;
     return `${volver}<div class="cp-tit">📁 LE CODE ONE</div>
       <div class="lc-res"><div class="card"><span>Clientas</span><b>${cs.length}</b></div><div class="card"><span>Automatización activa</span><b>${act}</b></div><div class="card"><span>Meta de empresas</span><b>${act} / 10</b><i><em style="width:${Math.min(100, act * 10)}%"></em></i></div><div class="card"><span>Acuerdos aceptados</span><b>${cs.filter(c => (c.acuerdo || {}).aceptado_en).length}</b></div></div>
@@ -530,7 +532,7 @@ function pintar() {
     ${carpetasHTML(cs)}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { vistaP = b.dataset.vista; pintar(); });
-  document.querySelectorAll('[data-carpeta]').forEach(b => b.onclick = () => { carpeta = b.dataset.carpeta; vistaP = carpeta === 'paula' ? 'dia' : carpeta === 'lc1' ? 'clientes' : vistaP; pintar(); window.scrollTo({ top: 0 }); });
+  document.querySelectorAll('[data-carpeta]').forEach(b => b.onclick = () => { if (b.dataset.carpeta.startsWith('n:')) { const x = (D.clientes || []).find(y => y.negocio === b.dataset.carpeta.slice(2)); if (x) { carpeta = ''; abierta = x.id; vistaDet = 'falta'; pintar(); window.scrollTo({ top: 0 }); } return; } carpeta = b.dataset.carpeta; vistaP = carpeta === 'paula' ? 'dia' : carpeta === 'lc1' ? 'clientes' : vistaP; pintar(); window.scrollTo({ top: 0 }); });
   if ($('abrirPersonal')) $('abrirPersonal').onclick = () => { const x = (D.clientes || []).find(y => y.negocio === IG_PERSONAL); if (x) { abierta = x.id; vistaDet = 'ig'; pintar(); window.scrollTo({ top: 0 }); } };
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFiltro = b.dataset.mf; pintar(); });
   document.querySelectorAll('[data-mneg]').forEach(b => b.onclick = () => { mNeg = b.dataset.mneg; pintar(); window.scrollTo({ top: 0 }); });
@@ -924,6 +926,9 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .cp{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--sup);border:1px solid var(--linea);border-radius:22px;padding:26px;cursor:pointer;color:inherit;font:inherit;min-height:220px;transition:border-color .2s,transform .2s}
 .cp:hover{border-color:#E0628F;transform:translateY(-2px)}.cp-ic{font-size:34px}.cp b{font:800 clamp(26px,3vw,36px)/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
 .cp-d{color:var(--suave);font-size:15px;line-height:1.5}.cp-n{margin-top:auto;font-size:13px;font-weight:600;color:#E7A3BC}
+.cp-l{display:grid;gap:10px}.cp-f{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:14px;align-items:center;text-align:left;background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:18px 22px;cursor:pointer;color:inherit;font:inherit;transition:border-color .2s,transform .2s}
+.cp-f:hover{border-color:#E0628F;transform:translateY(-1px)}.cp-f .cp-ic{font-size:28px}.cp-e{font-size:24px}.cp-t b{display:block;font:800 22px/1.15 'Inter Tight',Inter,sans-serif}.cp-t small{display:block;color:var(--suave);font-size:14px;margin-top:2px}.cp-f .cp-n{font-size:13px;font-weight:600;color:#E7A3BC;white-space:nowrap}.cp-fl{font-size:20px;color:var(--suave)}
+@media (max-width:700px){.cp-f{grid-template-columns:auto minmax(0,1fr) auto}.cp-f .cp-ic,.cp-f .cp-n{display:none}}
 .cp-tit{font:800 clamp(26px,3vw,34px)/1.1 'Inter Tight',Inter,sans-serif;margin-bottom:12px}
 .lc-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:14px}.lc-res span{display:block;font-size:13px;color:var(--suave)}.lc-res b{display:block;font:800 28px/1.1 'Inter Tight',Inter,sans-serif;margin-top:4px}.lc-res i{display:block;height:8px;border-radius:4px;background:var(--sup2);margin-top:8px}.lc-res em{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#7A3B52,#E0628F)}
 @media (max-width:700px){.cp-g{grid-template-columns:1fr}}
