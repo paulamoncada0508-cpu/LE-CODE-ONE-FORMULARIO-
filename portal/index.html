@@ -304,19 +304,86 @@ const num = s => { const n = String(s || '').replace(/[^0-9]/g, ''); return n ? 
 const plata = n => '$' + Math.round(n).toLocaleString('es-CO');
 function pintarDiagAcuerdo(pie) {
   const ac = C.acuerdo || {}, aceptado = !!ac.aceptado_en;
-  const nav = `<nav class="dnav" role="tablist"><button type="button" data-vd="diag" aria-selected="${vistaD === 'diag'}">📊 Tu diagnóstico</button><button type="button" data-vd="acuerdo" aria-selected="${vistaD === 'acuerdo'}">🤝 Tu acuerdo${aceptado ? ' ✓' : ''}</button></nav>`;
+  const TABS = [['ficha', '📋 Tu ficha'], ['diag', '📊 Tu diagnóstico'], ['acuerdo', '🤝 Tu acuerdo' + (aceptado ? ' ✓' : '')], ['con', '🔗 Conexiones'], ['plan', '🗺️ Tu plan']];
+  const nav = `<nav class="dnav" role="tablist">${TABS.map(x => `<button type="button" data-vd="${x[0]}" aria-selected="${vistaD === x[0]}">${x[1]}</button>`).join('')}</nav>`;
+  const TIT = { ficha: 'Tu ficha', diag: 'Tu diagnóstico', acuerdo: 'Nuestro acuerdo', con: 'Conectemos tus cuentas', plan: 'Tu plan, paso a paso' };
+  const CUERPO = { ficha: fichaVerHTML, diag: diagHTML, acuerdo: acuerdoHTML, con: conexHTML, plan: planCHTML };
   $('app').innerHTML = `<section class="hero-crm" style="text-align:left;padding-bottom:8px"><div class="eyebrow"><i></i>// LE CODE ONE · Socia IA · ${esc(C.negocio)}</div>
-    <h1 class="gigante" style="font-size:clamp(36px,6vw,64px)">${vistaD === 'diag' ? 'Tu diagnóstico' : 'Nuestro acuerdo'}</h1></section>${nav}<div id="dcuerpo">${vistaD === 'diag' ? diagHTML() : acuerdoHTML()}</div>${pie}`;
+    <h1 class="gigante" style="font-size:clamp(32px,5vw,56px)">${TIT[vistaD] || 'Tu diagnóstico'}</h1></section>${nav}<div id="dcuerpo">${(CUERPO[vistaD] || diagHTML)()}</div>${pie}`;
   document.querySelectorAll('[data-vd]').forEach(b => b.onclick = () => { vistaD = b.dataset.vd; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if ($('irAcuerdo')) $('irAcuerdo').onclick = () => { vistaD = 'acuerdo'; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   // 1-dic: en la llamada, apenas Paula pone la comisión en su CRM, aquí aparece «Acepto» solo (revisa cada 8 s)
   clearTimeout(window._espera);
+  if ($('pregN')) $('pregN').oninput = () => { clearTimeout(window._preg); window._preg = setTimeout(() => api('pregunta', { texto: $('pregN').value }).catch(() => {}), 1200); };
+  document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { vistaD = b.dataset.ir; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  if (vistaD === 'con' && !CONX.every(v => (C.conexiones || {})[v[0]])) window._espera = setTimeout(async () => { try { const r = await api('leer'); if (r.ok) { C = Object.assign(C, r.cliente); C.enviada = true; } } catch (e) {} if (vistaD === 'con') pintar(); }, 8000);
   if (vistaD === 'acuerdo' && !(C.acuerdo || {}).comision) window._espera = setTimeout(async () => { try { const r = await api('leer'); if (r.ok && (r.cliente.acuerdo || {}).comision) { C = Object.assign(C, r.cliente); C.enviada = true; } } catch (e) {} if (vistaD === 'acuerdo') pintar(); }, 8000);
   if ($('acepto')) $('acepto').onclick = async () => { const b = $('acepto'); b.disabled = true; b.textContent = 'Guardando…';
     try { const r = await api('aceptar', { version: 'v1-2026-12-01' }); if (r.ok) { C = Object.assign(C, r.cliente); C.enviada = true; pintar(); } else throw new Error(); }
     catch (e) { b.disabled = false; b.textContent = 'Acepto'; } };
 }
+const FAQ = [
+  ['¿Cuánto me cuesta empezar?', 'Nada de entrada. Solo pagas la IA de tu asistente (unos $40.000 al mes) y la comisión por las ventas que tú confirmas.'],
+  ['¿Y si no vendo más?', 'Nosotras tampoco ganamos. Por eso nos importa lo mismo que a ti: cada mes medimos con tus números y ajustamos.'],
+  ['¿Cuándo empiezo a ver cambios?', 'La respuesta rápida, desde la semana 1. Las primeras ventas del seguimiento, en las semanas 2 y 3. La pauta, desde el mes 2. Es de a poco y con constancia.'],
+  ['¿Cuánto tiempo me toca dedicarle?', 'Grabar con la planilla unas 2 veces por semana (o lo hacemos juntas) y aprobar lo que te mandemos en máximo 2 días. El resto lo hacemos nosotras.'],
+  ['¿Y si el asistente se equivoca?', 'Al inicio puede pasar. Por eso las primeras 2 semanas revisamos cada día sus conversaciones y lo pulimos de una.'],
+  ['¿Mis clientas sabrán que hablan con una IA?', 'Sí: se presenta como tu asistente. Cuando algo necesita de ti, te avisa de una.'],
+  ['¿Cómo sé cómo vamos?', 'Aquí en tu panel lo ves todo cuando quieras. Además, un resumen cada viernes y una reunión de 30 minutos cada mes.'],
+  ['¿Qué pasa con mis datos y mis clientas?', 'Se usan solo para atenderlas y venderles. Si un día terminamos, te entregamos una copia de tus clientas y conversaciones.'],
+  ['¿Por cuánto tiempo es?', 'Mínimo 3 meses, que es lo que toma ver el cambio. Después, mes a mes, avisando con 15 días.'],
+  ['¿Qué tengo que tener listo?', 'Tu logo, una foto de cada producto, tu lista con precios e inventario, un celular con línea Tigo y tus accesos de Facebook e Instagram.']];
+const CONX = [['meta', 'Acceso de socia a tu Meta', 'Nos agregas como socias en tu Business. Sin darnos ninguna clave.'], ['igfb', 'Tu Instagram conectado', 'Entras tú con tu usuario y tu clave; nosotras no las vemos.'], ['tarjeta', 'Tu tarjeta para la pauta', 'La pones tú en Meta. Solo se gasta lo que apruebes.'], ['wa', 'El número de tu asistente', 'Con la línea Tigo: llega un código por SMS y lo pones ahí mismo.'], ['google', 'Google', 'Si ya tienes ficha, nos agregas. Si no, te la creamos.']];
+function fichaVerHTML() {
+  const fila = (s, q) => { const v = (F[s] || {})[q[0]]; const t = Array.isArray(v) ? v.filter(x => String(x || '').trim()).join(' · ') : String(v || '').trim(); return t ? `<li><b>${esc(q[1])}</b> ${esc(t)}</li>` : ''; };
+  const bloques = SECS.map(s => { let L = '';
+    if (s.tipo === 'catalogo') { const P = (F.catalogo || []).filter(f => f.nombre); L = P.length ? `<li><b>${P.length} productos</b> ${esc(P.slice(0, 6).map(f => f.nombre + (f.precio ? ' (' + f.precio + ')' : '')).join(' · '))}${P.length > 6 ? '…' : ''}</li>` : ''; }
+    else if (s.tipo === 'marca') L = `<li><b>Logo</b> ${val('marca', 'logo') === 'si' ? 'Sí' : val('marca', 'logo') ? esc(val('marca', 'logo')) : '—'}</li>`;
+    else { L = (s.q || []).filter(q => q[0] !== 'g').map(q => fila(s.k, q)).join(''); if (s.chips) { const v = (F[s.k] || {})[s.chips[0]]; if (v && [].concat(v).length) L += `<li><b>${esc(s.chips[1])}</b> ${esc([].concat(v).join(' · '))}</li>`; } }
+    return `<details class="fv"><summary><span>${esc(s.t)}</span><span class="fv-ok">${L ? '✓' : '—'}</span></summary><ul>${L || '<li>Sin llenar</li>'}</ul></details>`; }).join('');
+  return `<div class="dcard"><p class="dnota" style="margin:0 0 6px">Toca cada sección para ver lo que llenaste. ¿Algo cambió? Avísale a Paula y lo actualizamos.</p>${bloques}</div>`;
+}
 function diagHTML() {
+  const hoy = num(val('negocio', 'ventas_mes')), n = num(val('negocio', 'ventas_n')), meta = num(val('metas', 'meta_ventas')), pauta = num(val('negocio', 'pauta_mes'));
+  const horas = val('diadia', 'horas_wa'), de10 = num(val('diadia', 'de10')), canales = ((F.negocio || {}).canales || []), graba = val('contenido', 'grabar');
+  const pres = [val('redes', 'instagram') && 'Instagram', val('redes', 'whatsapp') && 'WhatsApp', val('redes', 'tiktok') && 'TikTok', val('redes', 'web') && 'web'].filter(Boolean);
+  const R = [
+    ['💰 Ventas', hoy ? plata(hoy) + ' al mes' + (n ? ' · ' + n + ' ventas' : '') : 'Lo vemos en la llamada', 'Todo lo de abajo, paso a paso', meta ? 'Meta: ' + plata(meta) + ' al mes' : 'La meta que definimos juntas'],
+    ['💬 Responder', (val('asistente', 'atiende') || 'Tú') + ', cuando puedes' + (horas ? ' · ' + horas + ' al día' : ''), '<b>Paso 1 · Semana 1:</b> tu asistente de WhatsApp', 'En 1 minuto, a toda hora'],
+    ['🔁 Las que preguntan', de10 && de10 < 10 ? (10 - de10) + ' de cada 10 se van sin comprar' : 'Muchas se van y nadie les vuelve a escribir', '<b>Paso 2 · Semanas 2 y 3:</b> seguimiento a los 3 y 7 días', 'Seguimiento a todas'],
+    ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + plata(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', '<b>Paso 3 · Mes 1:</b> cliente ideal y oferta · <b>Paso 4 · Mes 2:</b> pauta en Medellín y otras ciudades', 'Clientas nuevas cada semana, en varias ciudades'],
+    ['🎬 Contenido', graba ? 'Puedes grabar ' + graba : 'Cuando se puede', 'Planilla cada lunes; grabas tú o grabamos juntas', 'Constante, con planilla'],
+    ['📍 Presencia', (pres.join(', ') || 'Poca presencia') + (val('redes', 'google') ? ', Google' : ', sin Google'), 'Te creamos lo que falte: link en la bio, ficha de Google, catálogo ordenado', 'Te encuentran fácil y te dejan reseñas'],
+    ['💛 Que vuelvan', 'Nada después de la compra', '<b>Paso 5 · Mes 3:</b> recompra y reseñas', 'Clientas que repiten sin pauta']];
+  return `<div class="dcard"><h3>${esc(C.negocio)}: antes y después</h3>
+    <div class="ad4"><span></span><span class="ad-h">Hoy</span><span class="ad-h">Cómo lo hacemos</span><span class="ad-h">Con nosotras</span>
+      ${R.map(r => `<span class="ad-t">${r[0]}</span><span class="ad-a">${esc(r[1])}</span><span class="ad-c">${r[2]}</span><span class="ad-d">${esc(r[3])}</span>`).join('')}</div>
+    <p class="dnota" style="margin-top:10px">Son metas de avance, no promesas: cada mes las revisamos con tus números reales. <b>Sin pago de entrada:</b> ganamos solo si vendes más. La clave es la constancia.</p>
+    <h4 class="faq-h">❓ Preguntas que te pueden surgir</h4><div class="faq">${FAQ.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
+    <label class="nt"><span>✍️ ¿Te queda otra pregunta? Escríbela aquí</span><textarea id="pregN" rows="3" placeholder="Paula te la responde en la llamada">${esc((C.ficha || F).preguntas_nuevas || '')}</textarea></label>
+    <button type="button" class="btn p" data-ir="acuerdo" style="margin-top:14px">Ver nuestro acuerdo →</button></div>`;
+}
+function conexHTML() {
+  const cx = C.conexiones || {}, todas = CONX.every(v => cx[v[0]]);
+  return `<div class="dcard"><p class="dnota" style="margin:0 0 6px">Las conectamos juntas en la llamada. Paula marca cada una cuando queda lista y aquí te sale el ✓.</p>
+    ${CONX.map((v, i) => `<div class="cx"><i>${cx[v[0]] ? '✓' : i + 1}</i><div><b>${v[1]}</b><p>${v[2]}</p></div><span class="cx-e${cx[v[0]] ? ' ok' : ''}">${cx[v[0]] ? '✓ Listo' : 'Pendiente'}</span></div>`).join('')}
+    ${todas ? '<div class="dok">✓ Todo conectado. Empezamos a armar tu asistente 💛</div><button type="button" class="btn p" data-ir="plan" style="margin-top:12px">Ver tu plan →</button>' : ''}</div>`;
+}
+function planCHTML() {
+  const ac = C.acuerdo || {}, base = ac.aceptado_en ? new Date(ac.aceptado_en) : new Date(), lun = new Date(base); lun.setDate(lun.getDate() + ((8 - lun.getDay()) % 7 || 7));
+  const d = k => { const x = new Date(lun); x.setDate(x.getDate() + k); return x; }, f = x => x.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+  const paso = +((C.conexiones || {}).paso_plan || 0);
+  const P = [
+    [`Semana 1 · ${f(d(0))} al ${f(d(6))}`, 'Que nadie se quede sin respuesta', 'Tu asistente activo, respondiendo en 1 minuto', 'Una semana con todo respondido en menos de 5 minutos', `Cada día revisamos sus conversaciones y lo pulimos · viernes ${f(d(4))}: resumen por WhatsApp`],
+    [`Semanas 2 y 3 · ${f(d(7))} al ${f(d(20))}`, 'Recuperar a las que se van', 'Seguimiento a los 3 y 7 días', 'Llegan las primeras ventas del seguimiento', `Viernes ${f(d(11))} y ${f(d(18))}: resumen por WhatsApp`],
+    [`Mes 1 · hasta el ${f(d(30))}`, 'Atraer a las correctas', 'Cliente ideal, oferta y contenido con la planilla', 'Cliente ideal aprobado y el contenido del mes publicado', `${f(d(30))}: reunión de 30 minutos con tu informe`],
+    [`Mes 2 · hasta el ${f(d(60))}`, 'Acelerar con pauta', 'Pauta en Medellín y otras ciudades en paralelo, ajustada cada semana', 'Dos semanas seguidas con ventas que vienen de la pauta', `Cada viernes: revisión de la pauta · ${f(d(60))}: reunión del mes`],
+    [`Mes 3 · hasta el ${f(d(90))}`, 'Que vuelvan y te recomienden', 'Recompra, reseñas y clientas fieles', 'Clientas que vuelven a comprar sin pauta', `${f(d(90))}: revisión de los 3 meses y renovación del acuerdo`]];
+  return `<div class="dcard"><p class="dnota" style="margin:0 0 8px">Arrancamos el ${f(lun)}. Pasamos al siguiente paso solo cuando el anterior se cumple.</p>
+    <ol class="pln">${P.map((x, i) => { const st = i < paso ? 'hecho' : i === paso ? 'ahora' : 'sigue'; return `<li class="${st}"><i>${i < paso ? '✓' : i + 1}</i><div><div class="pl-t"><b>${x[1]}</b><span class="est ${st}">${st === 'hecho' ? '✓ Cumplido' : st === 'ahora' ? 'Ahora' : 'Sigue'}</span></div><small>${x[0]}</small><p>${x[2]}</p><p class="meta">✓ Se cumple cuando: ${x[3]}</p><p class="rev">🔎 Revisamos: ${x[4]}</p></div></li>`; }).join('')}</ol>
+    <h4 class="faq-h">Cómo revisamos</h4><ul class="dlis"><li><b>Las primeras 2 semanas, cada día:</b> revisamos las conversaciones de tu asistente y lo pulimos si algo falla</li><li><b>Cada viernes:</b> resumen corto por WhatsApp</li><li><b>Cada mes:</b> reunión de 30 minutos con tu informe</li><li><b>A los 3 meses:</b> revisión completa y renovación del acuerdo</li></ul></div>`;
+}
+function diagViejoHTML() {
   const hoy = num(val('negocio', 'ventas_mes')), n = num(val('negocio', 'ventas_n')), meta = num(val('metas', 'meta_ventas')), pauta = num(val('negocio', 'pauta_mes'));
   const ticket = num(val('negocio', 'precio_prom')) || (hoy && n ? hoy / n : 0);
   const canales = ((F.negocio || {}).canales || []);
@@ -357,7 +424,7 @@ function acuerdoHTML() {
     'Duración: trabajamos mínimo 3 meses juntas. Después seguimos mes a mes, y si alguna quiere terminar avisa con 15 días.',
     'El asistente, el sistema y la información que se genera en él quedan en LE CODE ONE. Si terminamos, el asistente se apaga y te entregamos una copia de tus clientas y conversaciones.',
     'Usamos fotos y el nombre de tu marca solo para tu contenido y tu pauta.', 'Los datos de tus clientas se usan solo para atenderlas y venderles (Ley 1581).',
-    'Te comprometes a aprobar en 48 horas, responder el mismo día lo que el asistente te pase y tener tu inventario al día.'];
+    'Te comprometes a aprobar en 48 horas, grabar tu contenido con la planilla (o lo organizamos juntas), responder el mismo día lo que el asistente te pase y tener tu inventario al día.'];
   const fecha = ac.aceptado_en ? new Date(ac.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   return `<div class="dcard"><ol class="dac">${P.map(x => `<li>${x}</li>`).join('')}</ol>
     ${ac.aceptado_en ? `<div class="dok">✓ Aceptaste este acuerdo el ${esc(fecha)}. ¡Arrancamos! 💛</div>` : com ? '<button type="button" class="btn p" id="acepto" style="margin-top:14px">Acepto</button>' : '<p class="dnota" style="margin-top:14px">Paula te confirma la comisión en la llamada y aquí mismo le das «Acepto».</p>'}</div>`;
@@ -642,6 +709,14 @@ async function enviar() {
 @media (max-width:760px){.dgrid{grid-template-columns:1fr}}
 .ffoto{width:56px;height:56px;border-radius:10px;border:1px dashed var(--linea-2);display:grid;place-items:center;cursor:pointer;overflow:hidden;font-size:20px}.ffoto img{width:100%;height:100%;object-fit:cover}
 .antes{margin-top:22px;background:rgba(255,255,255,.04);border:1px solid rgba(231,163,188,.35);border-radius:16px;padding:16px 18px;max-width:640px}.antes b{display:block;margin-bottom:8px;color:#E7A3BC}.antes ul{margin:0 0 8px;padding-left:20px;line-height:1.65;color:#E6D3DA}.antes span{font-size:13px;color:#C7B1BA}
+
+.ad4{display:grid;grid-template-columns:minmax(8em,.8fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.1fr);font-size:13.5px;line-height:1.45;margin-top:8px}.ad4>span{padding:8px;border-bottom:1px solid rgba(231,163,188,.18)}.ad-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9E8791}.ad-t{font-weight:600}.ad-a{color:#F09A9A}.ad-c{color:#C7B1BA}.ad-c b{color:#E7A3BC;font-weight:600}.ad-d{color:#7FD1A7;font-weight:600}
+@media(max-width:700px){.ad4{grid-template-columns:1fr}.ad4 .ad-h,.ad4>span:first-child{display:none}.ad4 .ad-t{border:0;padding-top:12px}.ad4 .ad-a::before{content:'Hoy: ';color:#9E8791}.ad4 .ad-c::before{content:'Cómo: ';color:#9E8791}.ad4 .ad-d::before{content:'Con nosotras: ';color:#9E8791;font-weight:400}.ad4 .ad-a,.ad4 .ad-c{border:0;padding:2px 8px}}
+.faq-h{margin:18px 0 6px;font-size:15px;color:#E7A3BC}.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:22px}.faq details,.fv{border-bottom:1px solid rgba(231,163,188,.18)}.faq summary,.fv summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary::-webkit-details-marker,.fv summary::-webkit-details-marker{display:none}.faq summary::after{content:'+';color:#E0628F;font-weight:700}.faq details[open] summary::after{content:'−'}.faq p{margin:0 0 10px;font-size:13.5px;color:#C7B1BA;line-height:1.5}
+.fv-ok{color:#7FD1A7}.fv ul,.dlis{margin:0 0 10px;padding-left:20px;font-size:13.5px;color:#C7B1BA;line-height:1.65}.fv li b,.dlis b{color:#F4EAEE}
+.nt{display:grid;gap:5px;margin-top:14px}.nt span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9E8791}.nt textarea{background:rgba(0,0,0,.25);border:1px solid rgba(231,163,188,.3);border-radius:10px;color:inherit;font:inherit;font-size:14px;padding:10px 12px;resize:vertical}
+.cx{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(231,163,188,.18)}.cx i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,255,255,.06);color:#E7A3BC}.cx p{margin:2px 0 0;font-size:13px;color:#C7B1BA}.cx-e{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:#9E8791}.cx-e.ok{background:rgba(47,125,91,.25);color:#7FD1A7}
+.pln{list-style:none;margin:0;padding:0}.pln>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(231,163,188,.18)}.pln>li>i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,255,255,.06);color:#9E8791}.pln>li.ahora>i{background:#E0628F;color:#fff}.pln>li.hecho>i{background:rgba(47,125,91,.35);color:#7FD1A7}.pln>li.sigue{opacity:.75}.pl-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pln small{color:#9E8791;font-size:12.5px}.pln p{margin:3px 0 0;font-size:14px;color:#C7B1BA}.pln .meta{color:#7FD1A7}.pln .rev{color:#E7A3BC}.est{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:#9E8791}.est.ahora{background:#E0628F;color:#fff}.est.hecho{background:rgba(47,125,91,.25);color:#7FD1A7}
 </style>
 
 </body>
