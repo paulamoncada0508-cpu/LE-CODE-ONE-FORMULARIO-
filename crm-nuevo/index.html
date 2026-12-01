@@ -326,8 +326,8 @@ function carpetasHTML(cs) {
       ${cuerpo}`;
   }
   return `${volver}<div class="cp-tit">📁 Paula</div>
-    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="dia" aria-selected="${vistaP === 'dia'}">🗓️ Mi día</button><button type="button" class="vista" data-vista="plata" aria-selected="${vistaP === 'plata'}">💰 Mis finanzas</button><button type="button" class="vista" data-vista="personal" aria-selected="${vistaP === 'personal'}">💖 Marca personal</button></div>
-    ${vistaP === 'plata' ? finanzasHTML() : vistaP === 'personal' ? `<div class="card" style="text-align:center;padding:28px"><p style="margin:0 0 14px;color:var(--suave)">Tu Instagram, tus metas y tu calendario de contenido.</p><button type="button" class="btn p" id="abrirPersonal">Abrir mi marca personal →</button></div>` : miDiaHTML()}`;
+    <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="dia" aria-selected="${vistaP === 'dia'}">🗓️ Mi día</button><button type="button" class="vista" data-vista="plata" aria-selected="${vistaP === 'plata'}">💰 Mis finanzas</button><button type="button" class="vista" data-vista="pig" aria-selected="${vistaP === 'pig'}">📊 Instagram y metas</button><button type="button" class="vista" data-vista="pcont" aria-selected="${vistaP === 'pcont'}">🎬 Contenido</button></div>
+    ${(() => { const pc = (D.clientes || []).find(c => c.negocio === IG_PERSONAL); if (vistaP === 'plata') return finanzasHTML(); if (vistaP === 'pig') return pc ? igHTML(pc) : ''; if (vistaP === 'pcont') return pc ? ciHTML(pc) + planillaHTML(pc) : ''; return miDiaHTML(); })()}`;
 }
 // 1-dic (Norte): Mi día y Mis finanzas
 const MP = { d: null, cargando: false };
@@ -354,23 +354,30 @@ function mpSemana(tareas) {
 }
 function mpMin(h) { const m = String(h || '').match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i); if (!m) return 9999; let hh = +m[1]; const ap = (String(h).match(/(am|pm)/i) || [])[1]; if (ap && /pm/i.test(ap) && hh < 12) hh += 12; return hh * 60 + (+m[2] || 0); }
 function mpPlata(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('es-CO'); }
+function mpHora(iso) { const d = new Date(new Date(iso).getTime() - 5 * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes(); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }
+function mpItems() {
+  const it = mpSemana(MP.d.tareas).filter(i => i.quien !== 'claude').map(i => Object.assign(i, { tipo: 'tarea' }));
+  (MP.d.calendario || []).forEach(c => { if (c.todo_dia) return; const d = new Date(new Date(c.inicio).getTime() - 5 * 36e5); it.push({ fecha: mpYmd(d), hora: mpHora(c.inicio), titulo: c.titulo, tipo: 'cal' }); });
+  return it;
+}
+function mpHecho(f, t) { return (MP.d.hechos || []).some(h => String(h.fecha).slice(0, 10) === f && h.clave === t); }
+function mpFila(i, hoyF) { const ok = mpHecho(i.fecha, i.titulo), puede = i.fecha === hoyF;
+  return `<li class="md-it${ok ? ' ok' : ''}"><label><input type="checkbox" data-chulo="${esc(i.titulo)}" data-f="${i.fecha}" ${ok ? 'checked' : ''} ${puede ? '' : 'disabled'} aria-label="Marcar ${esc(i.titulo)}"><b>${esc(i.hora || '—')}</b><span>${i.tipo === 'cal' ? '📅 ' : ''}${esc(i.titulo)}</span></label></li>`; }
 function miDiaHTML() {
   if (!MP.d) { mpCargar(); return '<div class="card" style="color:var(--suave)">Cargando tu día…</div>'; }
   if (MP.d.error) return '<div class="card">No pude cargar tu plan. Recarga la página.</div>';
-  const hoy = mpHoy(), lunes = new Date(hoy.getTime() - ((hoy.getUTCDay() + 6) % 7) * 864e5);
-  const sem = mpSemana(MP.d.tareas).filter(i => i.quien !== 'claude');
-  (MP.d.citas || []).forEach(c => { const d = new Date(new Date(c.en).getTime() - 5 * 36e5); sem.push({ fecha: mpYmd(d), hora: d.getUTCHours() % 12 + (d.getUTCHours() % 12 === 0 ? 12 : 0) + (d.getUTCMinutes() ? ':' + String(d.getUTCMinutes()).padStart(2, '0') : '') + (d.getUTCHours() < 12 ? ' am' : ' pm'), titulo: '💅 Cita: ' + (c.nombre || '') + (c.servicio ? ' · ' + c.servicio : ''), area: 'Le Belle' }); });
-  const delDia = f => sem.filter(i => i.fecha === f).sort((a, b) => mpMin(a.hora) - mpMin(b.hora));
-  const hoyL = delDia(mpYmd(hoy));
-  const dias = Array.from({ length: 7 }, (_, k) => new Date(lunes.getTime() + k * 864e5));
+  const hoy = mpHoy(), hoyF = mpYmd(hoy), it = mpItems();
+  const delDia = f => it.filter(i => i.fecha === f).sort((a, b) => mpMin(a.hora) - mpMin(b.hora));
+  const hoyL = delDia(hoyF), hechos = hoyL.filter(i => mpHecho(i.fecha, i.titulo)).length;
+  const resto = []; for (let k = 1; k <= 7; k++) { const d = new Date(hoy.getTime() + k * 864e5); resto.push(d); if (d.getUTCDay() === 0) break; }
   const metas = (MP.d.metas || []).filter(m => m.estado !== 'cumplida');
   return `<div class="md-g">
-    <div class="card"><div class="lbl">Hoy · ${MPDIA[hoy.getUTCDay()]} ${hoy.getUTCDate()} de ${MPMESN[hoy.getUTCMonth()]}</div>
-      ${hoyL.length ? `<ul class="md-hoy">${hoyL.map(i => `<li><b>${esc(i.hora || '—')}</b><span>${esc(i.titulo)}</span></li>`).join('')}</ul>` : '<p style="color:var(--suave);margin:8px 0 0">Nada agendado para hoy.</p>'}</div>
-    <div class="card"><div class="lbl">Mis metas</div><ul class="md-metas">${metas.slice(0, 10).map(m => `<li>${esc(m.nombre)}${m.monto ? ` · <b>${mpPlata(m.monto)}</b>` : ''}</li>`).join('') || '<li>Sin metas</li>'}</ul></div></div>
-    <div class="lbl" style="margin:18px 0 8px">Esta semana</div>
-    <div class="cal">${dias.map(d => { const L = delDia(mpYmd(d)), esHoy = mpYmd(d) === mpYmd(hoy); return `<div class="cal-d md-d${esHoy ? ' con-reel' : ''}${d < hoy ? ' vacio' : ''}"><div class="cal-n"><span>${MPDIA[d.getUTCDay()]}</span><b>${d.getUTCDate()}</b></div>${L.map(i => `<div class="md-i"><b>${esc(i.hora)}</b>${esc(i.titulo)}</div>`).join('') || '<div class="md-i" style="color:var(--suave)">—</div>'}</div>`; }).join('')}</div>
-    <p style="color:var(--suave);font-size:13px;margin-top:10px">Sale de tus tareas con día y hora y de las citas de Le Belle. Para mover algo, díselo a Norte.</p>`;
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="lbl">Hoy · ${MPDIA[hoy.getUTCDay()]} ${hoy.getUTCDate()} de ${MPMESN[hoy.getUTCMonth()]}</div><span style="font-size:13px;color:#E7A3BC;font-weight:700">${hechos} de ${hoyL.length} ✓</span></div>
+      ${hoyL.length ? `<ul class="md-lista">${hoyL.map(i => mpFila(i, hoyF)).join('')}</ul>` : '<p style="color:var(--suave);margin:8px 0 0">Nada agendado para hoy.</p>'}</div>
+    <div class="card"><div class="lbl">Mis metas</div><ol class="md-metas">${metas.map(m => `<li>${esc(m.nombre)}${m.monto ? ` · <b>${mpPlata(m.monto)}</b>` : ''}</li>`).join('') || '<li>Sin metas</li>'}</ol></div></div>
+    <div class="lbl" style="margin:18px 0 8px">Lo que sigue en la semana</div>
+    <div class="md-sem">${resto.map(d => { const L = delDia(mpYmd(d)); return `<div class="card"><div class="cal-n"><span>${MPDIA[d.getUTCDay()]}</span><b>${d.getUTCDate()}</b></div>${L.length ? `<ul class="md-lista">${L.map(i => mpFila(i, hoyF)).join('')}</ul>` : '<p style="color:var(--suave);margin:6px 0 0;font-size:13px">—</p>'}</div>`; }).join('')}</div>
+    <p style="color:var(--suave);font-size:13px;margin-top:10px">Tus citas salen solas del Calendar (cada 15 min) y tus tareas del plan. El chulito solo se puede poner el mismo día.</p>`;
 }
 function finanzasHTML() {
   if (!MP.d) { mpCargar(); return '<div class="card" style="color:var(--suave)">Cargando tus finanzas…</div>'; }
@@ -532,6 +539,9 @@ function pintar() {
     ${carpetasHTML(cs)}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.kg .dig > span').forEach(x => x.style.transform = 'translateY(-' + x.dataset.n + 'em)')));
   document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { vistaP = b.dataset.vista; pintar(); });
+  document.querySelectorAll('[data-chulo]').forEach(x => x.onchange = async () => { const si = x.checked; try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-cuenta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'mi_marcar', sesion: localStorage.getItem('lc1_sesion'), fecha: x.dataset.f, nota: x.dataset.chulo, estado: si ? 'si' : 'no' }) }); } catch (er) {} MP.d.hechos = (MP.d.hechos || []).filter(h => !(String(h.fecha).slice(0, 10) === x.dataset.f && h.clave === x.dataset.chulo)); if (si) MP.d.hechos.push({ fecha: x.dataset.f, clave: x.dataset.chulo }); pintar(); });
+  document.querySelectorAll('[data-igv]').forEach(b => b.onclick = () => { IG.ventana = b.dataset.igv; pintar(); });
+  if ($('igYa')) $('igYa').onclick = async () => { const b = $('igYa'); b.disabled = true; b.textContent = 'Actualizando… (1 min)'; try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-instagram-actualizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (x) {} IG.d = null; pintar(); };
   document.querySelectorAll('[data-carpeta]').forEach(b => b.onclick = () => { if (b.dataset.carpeta.startsWith('n:')) { const x = (D.clientes || []).find(y => y.negocio === b.dataset.carpeta.slice(2)); if (x) { carpeta = ''; abierta = x.id; vistaDet = 'falta'; pintar(); window.scrollTo({ top: 0 }); } return; } carpeta = b.dataset.carpeta; vistaP = carpeta === 'paula' ? 'dia' : carpeta === 'lc1' ? 'clientes' : vistaP; pintar(); window.scrollTo({ top: 0 }); });
   if ($('abrirPersonal')) $('abrirPersonal').onclick = () => { const x = (D.clientes || []).find(y => y.negocio === IG_PERSONAL); if (x) { abierta = x.id; vistaDet = 'ig'; pintar(); window.scrollTo({ top: 0 }); } };
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFiltro = b.dataset.mf; pintar(); });
@@ -933,8 +943,10 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .lc-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:14px}.lc-res span{display:block;font-size:13px;color:var(--suave)}.lc-res b{display:block;font:800 28px/1.1 'Inter Tight',Inter,sans-serif;margin-top:4px}.lc-res i{display:block;height:8px;border-radius:4px;background:var(--sup2);margin-top:8px}.lc-res em{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#7A3B52,#E0628F)}
 @media (max-width:700px){.cp-g{grid-template-columns:1fr}}
 .md-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.md-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.md-it label{display:grid;grid-template-columns:auto 5.6em minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px;padding:7px 4px;border-bottom:1px solid var(--linea);cursor:pointer}.md-it input{width:20px;height:20px;accent-color:#E0628F}.md-it input:disabled{opacity:.35;cursor:default}.md-it b{color:#E0628F;white-space:nowrap;font-size:13.5px}.md-it.ok span{text-decoration:line-through;color:var(--suave)}
+.md-sem{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
 .md-hoy,.md-metas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.md-hoy li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--linea)}.md-hoy b{color:#E0628F;white-space:nowrap}
-.md-metas li{font-size:14px;padding:6px 10px;background:var(--sup2);border-radius:10px}
+.md-metas li{font-size:14px;padding:6px 10px;background:var(--sup2);border-radius:10px;margin-left:22px;list-style:decimal}
 .md-d{min-height:140px;display:flex!important;flex-direction:column;gap:6px}.md-i{font-size:12.5px;line-height:1.35;border-top:1px solid var(--linea);padding-top:6px}.md-i b{display:block;color:#E7A3BC;font-size:11.5px}
 .md-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px}.md-k span{display:block;font-size:13px;color:var(--suave)}.md-k b{display:block;font:800 26px/1.15 'Inter Tight',Inter,sans-serif;margin-top:4px;white-space:nowrap}.md-k small{color:var(--suave);font-size:12px}
 .md-deu{display:grid;gap:5px;padding:10px 0;border-bottom:1px solid var(--linea)}.md-deu div{display:flex;justify-content:space-between;gap:10px}.md-deu i{display:block;height:10px;border-radius:5px;background:var(--sup2)}.md-deu em{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#7A3B52,#E0628F)}.md-deu small{color:var(--suave);font-size:12.5px}
