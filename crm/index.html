@@ -308,9 +308,9 @@ let vistaP = 'clientes', M = null, mFiltro = 'pendiente', carpeta = '';
 // 1-dic (Paula): dos carpetas afuera
 function carpetasHTML(cs) {
   if (!carpeta) {
-    const ext = cs.filter(c => !PROPIAS.includes(c.negocio)), act = cs.filter(c => etapaDe(c) === 3).length;
+    const ext = cs.filter(c => !PROPIAS.includes(c.negocio)), act = ext.filter(c => etapaDe(c) === 3).length;
     const neg = n => (D.clientes || []).find(c => c.negocio === n);
-    const F = [['lc1', '🏢', 'LE CODE ONE', 'La agencia: tus clientas externas, su proceso y el mantenimiento de los bots', `${ext.length} clientas · ${act} con automatización activa · meta 10`],
+    const F = [['lc1', '🏢', 'LE CODE ONE', 'La agencia: tus clientas externas, su proceso y el mantenimiento de los bots', `${ext.length} ${ext.length === 1 ? 'clienta' : 'clientas'} · ${act} con automatización activa · meta 10`],
       ['paula', '💖', 'Paula', 'Tu vida personal: tu día, tus finanzas y tu marca personal', 'Mi día · Mis finanzas · Marca personal'],
       ['n:Le Belle Lashes', '💅', 'Le Belle Lashes', 'Su proceso: asistente, conversaciones, Instagram y lo que falta', neg('Le Belle Lashes') ? 'Paso ' + etapaDe(neg('Le Belle Lashes')) + ' · ' + PASOS[etapaDe(neg('Le Belle Lashes')) - 1] : ''],
       ['n:Alice Signature', '👗', 'Alice Signature', 'Su proceso: asistente, conversaciones y lo que falta', neg('Alice Signature') ? 'Paso ' + etapaDe(neg('Alice Signature')) + ' · ' + PASOS[etapaDe(neg('Alice Signature')) - 1] : '']];
