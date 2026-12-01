@@ -549,6 +549,14 @@ const IG_NEG = ['Le Belle Lashes', 'Paula Moncada · marca personal'];
 const IG_PERSONAL = 'Paula Moncada · marca personal';
 const IG = { neg: '', d: null, cargando: false, ventana: 'v7' };
 function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO'); }
+function planillaHTML(c) {
+  const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
+  if (!p) return '';
+  return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Planilla de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
+    <div style="overflow-x:auto"><table class="pl-t"><tr><th>Cuándo y dónde</th><th>Pilar</th><th>Hook</th><th>Tomas</th><th>Duración y formato</th></tr>
+    ${(p.reels || []).map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="pl-hook">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</table></div>
+    <h4 class="ig-h" style="margin-top:14px">Historias del día (3 en secuencia)</h4><div class="pl-h">${(p.historias || []).map(h => `<div><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('')}</div></div>`;
+}
 function ciHTML(c) {
   const ci = (((c.ficha || {}).completo_30nov || {}).cliente_ideal) || null;
   if (!ci) return '';
@@ -607,6 +615,7 @@ function igHTML(c) {
       <div class="card"><h4 class="ig-h">Ciudades</h4>${barras(au.city, 7, k => String(k).split(',')[0])}</div>
     </div>
     <div class="card" style="margin-top:12px"><h4 class="ig-h">Publicaciones y reels · de más a menos alcance</h4>${posts.length ? `<div style="overflow-x:auto"><table class="ig-t"><tr><th>Fecha</th><th>Tipo</th><th>Texto</th><th>Alcance</th><th>Vistas</th><th>Me gusta</th><th>Coment.</th><th>Guardados</th><th>Compart.</th></tr>${posts.map(p => `<tr><td>${esc(String(p.fecha || '').slice(0, 10))}</td><td>${esc(p.tipo)}</td><td class="ig-tx"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${esc(p.texto || '(sin texto)')}</a></td><td>${igNum(p.reach)}</td><td>${igNum(p.views)}</td><td>${igNum(p.likes)}</td><td>${igNum(p.comentarios)}</td><td>${igNum(p.saved)}</td><td>${igNum(p.shares)}</td></tr>`).join('')}</table></div>` : '<p class="ig-vacio">Tus publicaciones están archivadas y Instagram no deja leerlas. Cuando subas reels nuevos (o restaures algunos), aquí ves cuál funciona mejor.</p>'}</div>
+    ${planillaHTML(c)}
     ${ciHTML(c)}`;
 }
 const CH = { neg: '', lista: null, tel: '', msgs: null, q: '', cargando: false };
@@ -686,7 +695,7 @@ function pintarDetalle() {
   if ($('chBuscar')) $('chBuscar').oninput = e => { CH.q = e.target.value; const p = e.target.selectionStart; pintar(); const i = $('chBuscar'); if (i) { i.focus(); i.setSelectionRange(p, p); } };
   if ($('chRecargar')) $('chRecargar').onclick = () => { CH.lista = null; CH.msgs = null; pintar(); };
   if ($('chFin')) $('chFin').scrollIntoView({ block: 'end' });
-  { const cc = (D.clientes || []).find(y => y.id === abierta); if (cc && cc.negocio === IG_PERSONAL) document.querySelectorAll('.tab[data-v]').forEach(b => { if (b.dataset.v !== 'ig') b.hidden = true; }); }
+  { const cc = (D.clientes || []).find(y => y.id === abierta); if (cc && cc.negocio === IG_PERSONAL) { document.querySelectorAll('.tab[data-v]').forEach(b => { if (b.dataset.v !== 'ig') b.hidden = true; }); const tb = document.querySelector('.tabs'); if (tb) tb.hidden = true; ['paso', 'rubro'].forEach(id => { const e = $(id); if (e) e.closest('label').hidden = true; }); ['reabrir', 'eliminar'].forEach(id => { const e = $(id); if (e) e.hidden = true; }); const cp = $('copiar'); if (cp) cp.closest('.card').hidden = true; const lb = document.querySelector('.det .lbl'); if (lb) lb.textContent = 'Marca personal · estilo de vida'; } }
   document.querySelectorAll('[data-igv]').forEach(b => b.onclick = () => { IG.ventana = b.dataset.igv; pintar(); });
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = b.dataset.v; msg = ''; pintar(); });
   if ($('compartir')) $('compartir').onclick = () => { compartir = !compartir; pintar(); };
@@ -794,6 +803,9 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .ig-meta i,.ig-meta b{height:14px;border-radius:7px}
 .ig-p{font-size:14px;line-height:1.55;margin:10px 0 0}
 .ig-ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}.ig-ol li{margin-bottom:6px}
+.pl-t{width:100%;border-collapse:collapse;font-size:13.5px}.pl-t th,.pl-t td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}.pl-t th{color:var(--suave);font-weight:600;white-space:nowrap}
+.pl-t td{min-width:9em}.pl-t td:nth-child(4){min-width:18em}.pl-hook{color:#E7A3BC;font-weight:600}
+.pl-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px}.pl-h div{background:var(--sup2);border-radius:12px;padding:10px 12px;font-size:13.5px}.pl-h b{display:block;color:#E7A3BC}
 .ig-vacio{color:var(--suave);font-size:14px;margin:0}
 .ig-t{width:100%;border-collapse:collapse;font-size:13.5px}.ig-t th,.ig-t td{padding:8px 6px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}.ig-t th{color:var(--suave);font-weight:600}
 .ig-t th:nth-child(-n+3),.ig-t td:nth-child(-n+3){text-align:left}.ig-tx{max-width:260px;overflow:hidden;text-overflow:ellipsis}.ig-tx a{color:inherit}
