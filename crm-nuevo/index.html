@@ -314,12 +314,12 @@ function carpetasHTML(cs) {
   }
   const volver = `<button type="button" class="btn s mini" data-carpeta="" style="margin-bottom:10px;display:inline-flex;width:auto">← Carpetas</button>`;
   if (carpeta === 'lc1') {
-    const T = { hecho: ['ok', '✓ Hecho'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'] };
+    const T = { hecho: ['ok', '✓ Hecho'], listo: ['li', '🧪 Listo para probar'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'] };
     let cuerpo;
     if (vistaP === 'mant') cuerpo = mantHTML();
     else if (!MP.d) { mpCargar(); cuerpo = '<div class="card" style="color:var(--suave)">Cargando el proceso…</div>'; }
     else { const P = MP.d.proceso || [], n = k => P.filter(x => x.estado === k).length;
-      cuerpo = `<div class="fa-g"><div class="card fa-k"><b style="color:#7FD1A7">${n('hecho')}</b><span>hechos</span></div><div class="card fa-k"><b style="color:#F0C27A">${n('parcial')}</b><span>a medias</span></div><div class="card fa-k"><b style="color:#F09A9A">${n('falta')}</b><span>por hacer</span></div></div>
+      cuerpo = `<div class="fa-g"><div class="card fa-k"><b style="color:#7FD1A7">${n('hecho')}</b><span>hechos</span></div><div class="card fa-k"><b style="color:#9DB8F2">${n('listo')}</b><span>listos para probar</span></div><div class="card fa-k"><b style="color:#F0C27A">${n('parcial')}</b><span>a medias</span></div><div class="card fa-k"><b style="color:#F09A9A">${n('falta')}</b><span>por hacer</span></div></div>
         <div class="card" style="overflow-x:auto"><table class="fa-t"><tr><th>#</th><th>Pieza del sistema</th><th>Estado</th><th>Con quién</th><th>Cuándo</th></tr>${P.map(x => `<tr><td style="color:var(--suave)">${x.orden}</td><td><b>${esc(x.pieza)}</b>${x.nota ? `<small style="display:block;color:var(--suave);font-size:12.5px;margin-top:2px">${esc(x.nota)}</small>` : ''}</td><td><span class="fa-c ${(T[x.estado] || T.falta)[0]}">${(T[x.estado] || T.falta)[1]}</span></td><td>${esc(x.con_quien || '')}</td><td style="white-space:nowrap">${esc(x.cuando || '')}</td></tr>`).join('')}</table></div>`; }
     return `${volver}<div class="cp-tit">📁 LE CODE ONE · el proceso de automatización</div>
       <div class="vistas" role="tablist"><button type="button" class="vista" data-vista="clientes" aria-selected="${vistaP !== 'mant'}">🧩 El proceso</button><button type="button" class="vista" data-vista="mant" aria-selected="${vistaP === 'mant'}">🔧 Mantenimiento${M ? ` <b>${M.filter(x => x.estado === 'pendiente').length}</b>` : ''}</button></div>
@@ -951,9 +951,9 @@ setInterval(() => { if (auth && !abierta && !document.querySelector('#fn')) llam
 .md-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px}.md-k span{display:block;font-size:13px;color:var(--suave)}.md-k b{display:block;font:800 26px/1.15 'Inter Tight',Inter,sans-serif;margin-top:4px;white-space:nowrap}.md-k small{color:var(--suave);font-size:12px}
 .md-deu{display:grid;gap:5px;padding:10px 0;border-bottom:1px solid var(--linea)}.md-deu div{display:flex;justify-content:space-between;gap:10px}.md-deu i{display:block;height:10px;border-radius:5px;background:var(--sup2)}.md-deu em{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#7A3B52,#E0628F)}.md-deu small{color:var(--suave);font-size:12.5px}
 @media (max-width:800px){.md-g{grid-template-columns:1fr}}
-.fa-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.fa-k b{display:block;font:800 34px/1 'Inter Tight',Inter,sans-serif}.fa-k span{font-size:13px;color:var(--suave)}
+.fa-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:12px}.fa-k b{display:block;font:800 34px/1 'Inter Tight',Inter,sans-serif}.fa-k span{font-size:13px;color:var(--suave)}
 .fa-t{width:100%;border-collapse:collapse;font-size:14px}.fa-t th,.fa-t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--linea);vertical-align:top}.fa-t th{color:var(--suave);font-weight:600}.fa-t td:first-child{white-space:nowrap}
-.fa-c{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}.fa-c.ok{background:rgba(47,125,91,.22);color:#7FD1A7}.fa-c.md{background:rgba(168,107,18,.22);color:#F0C27A}.fa-c.no{background:rgba(178,59,59,.22);color:#F09A9A}
+.fa-c{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}.fa-c.ok{background:rgba(47,125,91,.22);color:#7FD1A7}.fa-c.md{background:rgba(168,107,18,.22);color:#F0C27A}.fa-c.no{background:rgba(178,59,59,.22);color:#F09A9A}.fa-c.li{background:rgba(70,110,200,.22);color:#9DB8F2}
 @media (max-width:600px){.fa-g{grid-template-columns:1fr}}
 .pl-v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:12px}.pl-v span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin-bottom:4px}.pl-v p{margin:0;font-size:14px;line-height:1.5}.pl-v ol{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
 @media (max-width:900px){.pl-v{grid-template-columns:1fr}}
