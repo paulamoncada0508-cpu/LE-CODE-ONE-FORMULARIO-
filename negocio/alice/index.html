@@ -31,6 +31,7 @@ h2{font-size:15px;margin:18px 0 8px}
 .chip{border:1px solid var(--linea);background:var(--blanco);border-radius:999px;padding:6px 12px;color:var(--gris)}
 .chip.activa{border-color:var(--negro);color:var(--negro);font-weight:600}
 .columnas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.emb-res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}.emb-res>div{border:1px solid var(--linea);border-radius:12px;padding:8px 10px;background:var(--blanco)}.emb-res small{display:block;color:var(--gris);font-size:12px}.emb-res b{font-size:20px;display:block}.emb-res span{font-size:11px;color:var(--gris)}.emb{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}.emb-col{min-width:0}.emb-col h3{font-size:13.5px;margin:0 0 8px;display:flex;justify-content:space-between;gap:6px}.emb-col h3 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.emb-t{display:grid;gap:2px;width:100%;text-align:left;border:1px solid var(--linea);background:var(--blanco);border-radius:10px;padding:8px 9px;margin-bottom:6px;cursor:pointer;font:inherit}.emb-t small{color:var(--gris);font-size:11px}.emb-t span{font-size:12px;color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:760px){.emb-res{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:720px){.columnas{grid-template-columns:1fr}}
 .columnas>*,.chats>*{min-width:0}
 .columna h3{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between}
@@ -101,11 +102,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <button data-v="pedidos">Pedidos<span class="num" id="n-pedidos" hidden></span></button>
     <button data-v="inventario">Inventario<span class="num" id="n-inv" hidden></span></button>
     <button data-v="chats">Conversaciones</button>
+    <button data-v="embudo">Embudo</button>
   </nav>
   <main>
     <section class="vista activa" id="v-hoy"></section>
     <section class="vista" id="v-pedidos"></section>
     <section class="vista" id="v-inventario"></section>
+    <section class="vista" id="v-embudo"></section>
     <section class="vista" id="v-chats">
       <div class="chips" id="etapas"></div>
       <div class="chats" id="chats"><div class="lista" id="lista"></div><div class="hilo" id="hilo"></div></div>
@@ -201,7 +204,23 @@ function conversaciones() {
 const ETAPAS = { todas: 'Todas', nueva: 'Nueva', interesada: 'Interesada', pidio: 'Pidió', pago: 'Pagó / confirmó', despachado: 'Despachado' };
 
 // ---------- Pintar ----------
-function pintar() { pintarHoy(); pintarPedidos(); pintarInventario(); pintarChats(); }
+function pintar() { pintarHoy(); pintarPedidos(); pintarInventario(); pintarChats(); pintarEmbudo(); }
+let embudoDias = 30;
+function pintarEmbudo() {
+  const desde = Date.now() - embudoDias * 864e5;
+  const convs = conversaciones().filter(c => new Date(c.ultimo.creado_en).getTime() >= desde);
+  const ORDEN = ['nueva', 'interesada', 'pidio', 'pago', 'despachado'], COLOR = { nueva: '#94a3b8', interesada: '#E7A3BC', pidio: '#F0C27A', pago: '#7FD1A7', despachado: '#2F7D5B' };
+  const g = Object.fromEntries(ORDEN.map(k => [k, convs.filter(c => c.etapa === k)]));
+  const llegaron = k => ORDEN.slice(ORDEN.indexOf(k)).reduce((s, x) => s + g[x].length, 0);   // las que llegaron a esa etapa o más allá
+  const tot = convs.length || 1;
+  const venta = c => { const p = D.pedidos.find(x => x.whatsapp === c.w && x.estado !== 'cancelado'); return p && p.total ? plata(p.total) : ''; };
+  $('v-embudo').innerHTML = `<div class="chips">${[7, 30, 90].map(d => `<button class="chip ${d === embudoDias ? 'activa' : ''}" data-ed="${d}">Últimos ${d} días</button>`).join('')}</div>
+    <div class="emb-res">${ORDEN.map((k, i) => `<div><small>${ETAPAS[k]}</small><b>${llegaron(k)}</b><span>${i ? Math.round(100 * llegaron(k) / tot) + '% de las que escribieron' : 'escribieron'}</span></div>`).join('')}</div>
+    <div class="emb">${ORDEN.map(k => `<div class="emb-col"><h3><span><i style="background:${COLOR[k]}"></i>${ETAPAS[k]}</span><span>${g[k].length}</span></h3>
+      ${g[k].map(c => `<button class="emb-t" data-chat="${esc(c.w)}"><b>${esc(c.nombre)}</b><small>${hora(c.ultimo.creado_en)}${venta(c) ? ' · ' + venta(c) : ''}</small><span>${esc(String(c.ultimo.texto || '').replace(/\[[^\]]*\]/g, '').slice(0, 70))}</span></button>`).join('') || '<div class="vacio">Nadie aquí.</div>'}</div>`).join('')}</div>
+    <p class="sub" style="margin-top:8px">La etapa cambia sola: <b>Interesada</b> cuando el asistente le dio un precio, <b>Pidió</b> cuando hay pedido, <b>Pagó</b> cuando se aprobó el pago o confirmó contra entrega, y <b>Despachado</b> cuando lo marcas. Toca una tarjeta para abrir el chat.</p>`;
+  document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { embudoDias = +b.dataset.ed; pintarEmbudo(); });
+}
 
 function pintarHoy() {
   const h = hoy(), ps = D.pedidos.filter(p => !p.sin_pedido && p.estado !== 'cancelado');
