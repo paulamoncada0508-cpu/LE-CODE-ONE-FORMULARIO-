@@ -364,7 +364,7 @@ function mpMin(h) { const m = String(h || '').match(/(\d{1,2})(?::(\d{2}))?\s*(a
 function mpPlata(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('es-CO'); }
 function mpHora(iso) { const d = new Date(new Date(iso).getTime() - 5 * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes(); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }
 function mpItems() {
-  const it = mpSemana(MP.d.tareas).filter(i => i.quien !== 'claude').map(i => Object.assign(i, { tipo: 'tarea' }));
+  const it = mpSemana((MP.d.tareas || []).filter(t => t.estado !== 'hecha')).filter(i => i.quien !== 'claude').map(i => Object.assign(i, { tipo: 'tarea' }));
   (MP.d.calendario || []).forEach(c => { if (c.todo_dia) return; const d = new Date(new Date(c.inicio).getTime() - 5 * 36e5); it.push({ fecha: mpYmd(d), hora: mpHora(c.inicio), titulo: c.titulo, tipo: 'cal' }); });
   return it;
 }
@@ -400,7 +400,7 @@ function miSemanaHTML() {
     if (d.historias) it.push({ fecha: fy, hora: '', titulo: '📱 Historias: ' + d.historias, clave: 'cont|historias|' + d.dia, tipo: 'cont' }); });
   const hechoDesde = (f, k) => (MP.d.hechos || []).some(h => h.clave === k && String(h.fecha).slice(0, 10) >= f);
   // lo que no se hizo en los días pasados de esta semana pasa a hoy, de primero (las citas del Calendar no se mueven)
-  const pasa = it.filter(i => i.fecha < hoyF && i.fecha >= lunF && i.tipo !== 'cal' && !hechoDesde(i.fecha, i.clave));
+  const pasa = it.filter(i => i.fecha < hoyF && i.fecha >= lunF && i.tipo !== 'cal' && !hechoDesde(i.fecha, i.clave) && !it.some(j => j.clave === i.clave && j.fecha >= hoyF));
   const dias = [0, 1, 2, 3, 4, 5, 6].map(k => new Date(lun.getTime() + k * 864e5));
   const fila = (i, f, mov) => { const h = mpHecho(f, i.clave); return `<label class="sm-i${h ? ' ok' : ''}${mov ? ' mov' : ''}"><input type="checkbox" data-chulo="${esc(i.clave)}" data-f="${f}" ${h ? 'checked' : ''} ${f === hoyF ? '' : 'disabled'} aria-label="Marcar ${esc(i.titulo)}"><span>${mov ? '<em>↪ </em>' : ''}${i.hora ? `<b>${esc(i.hora)}</b> ` : ''}${esc(i.titulo)}</span></label>`; };
   return `<div class="sm-w"><div class="sm">${dias.map(d => { const f = mpYmd(d);
