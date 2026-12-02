@@ -856,7 +856,7 @@ function procesoHTML(c) {
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="lbl">Todo lo que ${esc(c.negocio)} debe tener listo, en orden</div><b style="color:#E7A3BC">${nL} de ${pasos.length} · ${pct}%</b></div>
     <div class="pr-barra"><i style="width:${pct}%"></i></div>
     <p style="color:var(--suave);font-size:12.5px;margin:6px 0 10px">${primero < 0 ? '🎉 Todo listo.' : `Va en la fase <b style="color:var(--texto,#F4EAEE)">${FASES[pasos[primero].fz][0]}</b>, paso <b style="color:var(--texto,#F4EAEE)">${primero + 1} · ${esc(pasos[primero].n)}</b>. Los pasos con 🔒 se abren cuando el anterior quede listo.`}</p>
-    <ol class="pr">${pasos.map((p, i) => { const lock = primero >= 0 && i > primero && p.est === 'falta' && !/^Arreglos rápidos/.test(p.n), t = PROC_T[p.est] || PROC_T.falta, act = i === primero;
+    <ol class="pr">${pasos.map((p, i) => { const lock = primero >= 0 && i > primero && p.est === 'falta', t = PROC_T[p.est] || PROC_T.falta, act = i === primero;
       return (i === 0 || pasos[i - 1].fz !== p.fz ? faseH(p.fz) : '') + `<li class="${lock ? 'lock' : ''}${act ? ' act' : ''}${listo(p) ? ' ok' : ''}"><i>${listo(p) ? '✓' : lock ? '🔒' : i + 1}</i><div class="pr-c"><div class="pr-h"><b>${esc(p.n)}</b>
         ${lock ? '<span class="pr-e lk">🔒 Después</span>' : `<button type="button" class="pr-e ${t[0]}" data-proc="${esc(p.n)}" data-sig="${({ falta: 'parcial', parcial: 'hecho', pausada: 'hecho', hecho: 'no_aplica', no_aplica: 'falta' })[p.est] || 'parcial'}" title="Toca para cambiar">${t[1]}</button>`}</div>
         ${p.nota && act ? `<small>${esc(p.nota)}</small>` : ''}
