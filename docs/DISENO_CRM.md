@@ -26,6 +26,10 @@
 
 **Cada paso es su propia ventana:** se toca el paso y se abre su contenido ahí mismo. Cada paso puede traer sus tareas (☐) y, al chulearlas todas, el paso queda listo y se abre el siguiente. Las tareas también salen en «Mi semana» con día y hora.
 
+## Pestañas de cada marca
+- **Cuadros grandes con una imagen que las represente** (ícono grande en un círculo) + nombre + una línea corta: 📋 Ficha (lo que llenó) · 📊 Diagnóstico (antes y después) · 🚀 Proceso (en qué va) · 📦 Inventario · 💰 Ventas y cobros · 💬 Conversaciones · 📊 Instagram · 🎬 Contenido. El seleccionado va con borde rosa.
+- El cuadro «🔗 Link de su portal» solo sale en marcas que no son de Paula, explicado claro (formulario lleno al X %, última vez que entró, cuándo lo envió).
+
 ## Ficha (Formulario)
 - **Lista de secciones que se despliegan** (▸), cada una con ✓ si tiene respuestas:
   Quiénes son · Negocio y números · Su día a día · Marca (con el logo) · Redes y referentes · Cómo es su producto · **Catálogo e inventario** (resumen; el detalle en Inventario) · Pagos, envíos y cambios · Clientas y asistente · Contenido · Metas · Fotos y archivos (miniaturas).
