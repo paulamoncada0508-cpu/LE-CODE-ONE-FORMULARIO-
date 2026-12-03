@@ -848,7 +848,7 @@ function procesoHTML(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = man[n] || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
-    if (!man[n] && ['Acuerdo', 'Diagnóstico'].includes(n) && PROPIAS.includes(c.negocio)) est = 'no_aplica';
+    if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     return { n, fz, est, nota: de.map(e => e[2]).filter(Boolean).join(' · ') }; });
   const listo = p => ['hecho', 'no_aplica'].includes(p.est), primero = pasos.findIndex(p => !listo(p));
   const nL = pasos.filter(listo).length, pct = Math.round(100 * nL / pasos.length);
