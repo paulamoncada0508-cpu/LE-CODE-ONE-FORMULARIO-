@@ -622,7 +622,7 @@ function etapaHTML(cs) { const l = cs.filter(c => etapaDe(c) === etapa);
     ${l.length ? `<div class="lista-cli"><div class="fila-cab"><span>Negocio</span><span>Contacto</span><span>Estado</span><span></span></div>${l.map(cliHTML).join('')}</div>` : '<div class="card" style="color:var(--suave)">No hay clientas en esta etapa todavía.</div>'}</section>`; }
 function pintar() {
   if (abierta) return pintarDetalle();
-  const cs = (D.clientes || []).filter(x => x.negocio !== IG_PERSONAL);
+  const cs = (D.clientes || []).filter(x => x.negocio !== IG_PERSONAL && !(x.conexiones || {}).archivada);
   $('app').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:8px">
       <div><div class="lbl">// ${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
@@ -916,13 +916,11 @@ function pintarDetalle() {
     <div><button type="button" class="btn s mini" id="volver">← Volver</button></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
       <div><div class="lbl">${esc(rub(c).nombre)} · etapa ${etapaDe(c)} de 3 · ${PASOS[etapaDe(c) - 1]}</div><h1 class="serif">${esc(c.negocio)}</h1><div style="color:var(--suave)">${esc(c.contacto || '')}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="campo" style="min-width:180px"><span>Mover a etapa</span><select id="paso">${PASOS.map((p, k) => `<option value="${PASO_DE[k]}" ${etapaDe(c) === k + 1 ? 'selected' : ''}>${k + 1} · ${p}</option>`).join('')}</select></label>
-      <label class="campo" style="min-width:170px"><span>Qué vende</span><select id="rubro">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}" ${c.rubro === k ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
-      ${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ingreso</button>' : ''}<button type="button" class="btn s" id="eliminar" style="color:#FF8A8A!important;border-color:#5A2424!important">Eliminar</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${c.enviada_en ? '<button type="button" class="btn s" id="reabrir">Reabrir ingreso</button>' : ''}<button type="button" class="btn s" id="eliminar">🗄️ Archivar</button></div></div>
     <div id="confirmaEliminar" class="card" style="display:none;border-color:#5A2424;background:#2B1414">
-      <b>¿Segura que quieres eliminar a ${esc(c.negocio)}?</b>
-      <p style="margin:6px 0 12px;color:var(--suave)">Se borra todo lo que llenó, sus archivos y su cuenta de acceso. No se puede deshacer.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn s" id="noEliminar">Cancelar</button><button type="button" class="btn p" id="siEliminar" style="background:#C8413B!important">Sí, eliminar</button></div></div>
+      <b>¿Archivar a ${esc(c.negocio)}?</b>
+      <p style="margin:6px 0 12px;color:var(--suave)">Deja de salir en tu CRM, pero todo queda guardado: su ficha, sus archivos, sus conversaciones y sus ventas. Se puede volver a activar.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn s" id="noEliminar">Cancelar</button><button type="button" class="btn p" id="siEliminar">Sí, archivar</button></div></div>
     ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
     ${PROPIAS.includes(c.negocio) ? '' : `<div class="card"><div class="lbl" style="margin-bottom:8px">🔗 Link de su portal <span style="text-transform:none;letter-spacing:0">(se lo mandas para que entre a llenar su formulario y ver su diagnóstico)</span></div><div class="link"><code>${esc(link)}</code><button type="button" class="btn p mini" id="copiar">Copiar link</button><a class="btn s mini" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Formulario lleno al ${avanceFicha(c)}% · última vez que entró:  ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'lo envió el ' + fecha(c.enviada_en) : 'todavía no lo ha enviado'}</div></div>`}
@@ -963,15 +961,15 @@ function pintarDetalle() {
   if ($('guardarCom')) $('guardarCom').onclick = async () => { const b = $('guardarCom'); b.disabled = true; b.textContent = 'Guardando…'; const v = $('comision').value; const j = await chatApi('acuerdo_comision', { negocio: c.negocio, nota: v }); c.acuerdo = Object.assign({}, c.acuerdo, { comision: v }); b.disabled = false; b.textContent = j.ok ? 'Guardado ✓' : 'No se guardó'; };
   if ($('igYa')) $('igYa').onclick = async () => { const b = $('igYa'); b.disabled = true; b.textContent = 'Actualizando… (1 min)'; try { await fetch('https://q3uhvgat.rpcld.co/webhook/lc1-instagram-actualizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (x) {} IG.d = null; pintar(); };
   document.querySelectorAll('[data-igv]').forEach(b => b.onclick = () => { IG.ventana = b.dataset.igv; pintar(); });
-  document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = b.dataset.v; msg = ''; pintar(); });
+  document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { vistaDet = vistaDet === b.dataset.v ? '' : b.dataset.v; msg = ''; pintar(); });
   if ($('compartir')) $('compartir').onclick = () => { compartir = !compartir; pintar(); };
   document.querySelectorAll('[data-parte]').forEach(b => b.onclick = () => { parteG = +b.dataset.parte; pintar(); });
   document.querySelectorAll('[data-mover]').forEach(b => b.onclick = () => { parteG = Math.max(0, parteG + +b.dataset.mover); pintar(); const g = document.querySelector('.guion'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if ($('copiar')) $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(link); msg = 'Link copiado ✓'; } catch (e) { msg = 'Copia el link a mano'; } pintar(); };
-  $('rubro').onchange = async e => { await accion({ accion: 'rubro', id: c.id, rubro: e.target.value }, 'Listo: su ficha ahora pide lo de ' + RUBROS[e.target.value].nombre); };
+  if ($('rubro')) $('rubro').onchange = async e => { await accion({ accion: 'rubro', id: c.id, rubro: e.target.value }, 'Listo: su ficha ahora pide lo de ' + RUBROS[e.target.value].nombre); };
   $('eliminar').onclick = () => { $('confirmaEliminar').style.display = 'block'; $('confirmaEliminar').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('noEliminar').onclick = () => { $('confirmaEliminar').style.display = 'none'; };
-  $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; await accion({ accion: 'eliminar', id: c.id }, 'Clienta eliminada'); abierta = null; pintar(); };
+  $('siEliminar').onclick = async () => { $('siEliminar').disabled = true; const cx = Object.assign({}, c.conexiones || {}, { archivada: true, archivada_en: new Date().toISOString() }); c.conexiones = cx; await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Marca archivada: todo quedó guardado'); abierta = null; pintar(); };
   document.querySelectorAll('[data-mesv]').forEach(b => b.onclick = () => { mesV = b.dataset.mesv; pintar(); });
   if ($('cobGuardar')) $('cobGuardar').onclick = async () => { const cobro = { pct: +$('cobPct').value || 0, cuota: +$('cobCuota').value || 0 }; c.cobro = cobro; pintar(); await accion({ accion: 'cobro', id: c.id, cobro }, 'Cobro guardado ✓'); };
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { RAB[c.id + b.dataset.rp] = b.dataset.ab !== '1'; pintar(); });
@@ -989,7 +987,7 @@ function pintarDetalle() {
     const P = JSON.parse(JSON.stringify(planDe(c))); P.grupos.forEach(g => g.items.forEach(i => { if (i.id === b.dataset.plan) i.estado = SIG[i.estado]; }));
     c.plan = P; pintar(); await accion({ accion: 'plan', id: c.id, plan: P }, 'Plan actualizado ✓');
   });
-  $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
+  if ($('paso')) $('paso').onchange = async e => { await accion({ accion: 'paso', id: c.id, paso: +e.target.value }, 'Paso actualizado ✓'); };
   if ($('reabrir')) $('reabrir').onclick = async () => { await accion({ accion: 'reabrir_ficha', id: c.id }, 'Ingreso reabierto: ella puede volver a editarlo'); };
   if ($('gnotas')) $('gnotas').onclick = async () => { await accion({ accion: 'notas', id: c.id, notas: $('notas').value }, 'Notas guardadas ✓'); };
 }
