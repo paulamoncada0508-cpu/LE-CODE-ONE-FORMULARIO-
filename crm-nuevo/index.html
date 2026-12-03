@@ -936,7 +936,7 @@ function pintarDetalle() {
       const v = (sk, qk) => String(mostrar((f[sk] || {})[qk]) || ''), ENFILA = ['negocio.ventas_mes', 'negocio.ventas_n', 'negocio.precio_prom', 'metas.meta_ventas', 'quienes.anios'];
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
       const fotosP = (c.fotos || []).filter(x => x.cat !== 'logo' && x.cat !== 'chats'), logo = (c.fotos || []).find(x => x.cat === 'logo');
-      const duena = [c.contacto, c.whatsapp ? 'WhatsApp ' + c.whatsapp : '', c.email].filter(Boolean).join(' · ');
+      const duena = [c.contacto, c.whatsapp ? 'WhatsApp ' + c.whatsapp : '', /@/.test(c.email || '') ? c.email : ''].filter(Boolean).join(' · ');
       const G = [['🌱', 'Quién es', (duena ? [['duena', '👤 Dueña o encargada', duena]] : []).concat(items(['quienes']))], ['📦', 'Qué vende y a cuánto', items(['producto']).concat(cat.map(x => ['cat', x.nombre || 'Producto', [x.precio, x.presentacion].filter(y => y && y !== '—').join(' · ')]))],
         ['🛍️', 'Cómo vende', items(['negocio', 'ventas'])], ['💬', 'Su clienta y su asistente', items(['asistente', 'diadia'])], ['🎨', 'Marca y redes', items(['marca', 'redes'])],
         ['🎬', 'Contenido', items(['contenido'])], ['🎯', 'Metas', items(['metas'])]];
