@@ -937,8 +937,8 @@ function pintarDetalle() {
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
       const fotosP = (c.fotos || []).filter(x => x.cat !== 'logo' && x.cat !== 'chats'), logo = (c.fotos || []).find(x => x.cat === 'logo');
       const en = f.encargada || {}, encI = [['en', 'Nombre completo', en.nombre || c.contacto || ''], ['en', 'Correo', en.correo || (/@/.test(c.email || '') ? c.email : '')], ['en', 'WhatsApp', en.whatsapp || c.whatsapp || '']].filter(x => x[2]);
-      const G = [['👤', 'Encargada', encI], ['🌱', 'Quién es', items(['quienes'])], ['📦', 'Qué vende y a cuánto', items(['producto']).concat(cat.map(x => ['cat', x.nombre || 'Producto', [x.precio, x.presentacion].filter(y => y && y !== '—').join(' · ')]))],
-        ['🛍️', 'Cómo vende', items(['negocio', 'ventas'])], ['💬', 'Su clienta y su asistente', items(['asistente', 'diadia'])], ['🎨', 'Marca y redes', items(['marca', 'redes'])],
+      const G = [['👤', 'Encargada', encI], ['🌱', 'Quién es', [['qn', 'Marca', c.negocio || ''], ['qh', 'Qué hace', v('negocio', 'vende')]].filter(x => x[2]).concat(items(['quienes']))], ['📦', 'Qué vende y a cuánto', items(['producto']).concat(cat.map(x => ['cat', x.nombre || 'Producto', [x.precio, x.presentacion].filter(y => y && y !== '—').join(' · ')]))],
+        ['🛍️', 'Cómo vende', items(['negocio', 'ventas']).filter(x => x[0] !== 'negocio.vende')], ['💬', 'Su clienta y su asistente', items(['asistente', 'diadia'])], ['🎨', 'Marca y redes', items(['marca', 'redes'])],
         ['🎬', 'Contenido', items(['contenido'])], ['🎯', 'Metas', items(['metas'])]];
       const sel = FSEL[c.id] ?? -1, g = G[sel], ok = G.filter(x => x[2].length).length;
       const num = (t, val, sub) => `<div><small>${t}</small><b>${esc(val || '—')}</b><span>${sub}</span></div>`;
