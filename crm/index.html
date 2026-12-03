@@ -434,8 +434,7 @@ function diagCrmHTML(c) {
     <h4 class="ig-h" style="margin-top:16px">❓ Preguntas que te puede hacer</h4><div class="dg-faq">${FAQ_C.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
     ${f.preguntas_nuevas ? `<div class="dg-nueva"><b>✍️ Preguntas nuevas que escribió ${esc(nom)}:</b><p>${esc(f.preguntas_nuevas)}</p></div>` : ''}
     <label class="dg-nt"><span>📝 Tu nota del diagnóstico</span><textarea id="dgNota" rows="3" placeholder="Algo que dijo, una duda, algo para ajustar…">${esc(cx.diag_nota || '')}</textarea></label>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px"><label class="dg-nt" style="margin:0"><span>🗺️ En qué paso del plan va (ella lo ve en «Tu plan»)</span><select id="dgPaso">${PASOS_C.map((x, i) => `<option value="${i}" ${i === paso ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-      <button type="button" class="btn p mini" id="dgGuardar" style="width:auto!important;align-self:end">Guardar nota y paso</button></div></div>`;
+    <div style="margin-top:10px"><button type="button" class="btn p mini" id="dgGuardar" style="width:auto!important">Guardar nota</button><span style="color:var(--suave);font-size:12px;margin-left:10px">El paso de su plan se mueve solo con 🚀 Proceso.</span></div></div>`;
 }
 function fijoPagado(f, mes) {
   if ((MP.d.hechos || []).some(h => String(h.fecha).slice(0, 7) === mes && h.clave === 'fijo|' + f.nombre)) return true;
@@ -847,6 +846,16 @@ const PROC = [
   ['Prueba obligatoria', [], 3], ['Revisión de seguridad', [], 3],
   ['Pauta', ['Pauta'], 4], ['Reseñas automáticas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4]];
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
+// Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
+const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria'], ['Embudo (medir desde el día 1)'],
+  ['Cliente ideal', 'Oferta', 'Bases optimizadas: bio, destacados y Google completo', 'Planilla de contenido'], ['Pauta'], ['Reseñas automáticas', 'Recompra']];
+function pasoPlanAuto(c) {
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
+  const est = n => { const ali = (PROC.find(p => p[0] === n) || [n, []])[1], de = E.filter(e => ali.includes(e[0]));
+    return man[n] || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta'); };
+  let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica'].includes(est(n)))) k++;
+  return k;
+}
 function procesoHTML(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
@@ -978,8 +987,8 @@ function pintarDetalle() {
   if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { unidad: 'pesos', hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
     c.informe = Object.assign({}, c.informe || {}, { roi }); RAB[c.id + 3] = true; pintar(); await accion({ accion: 'roi', id: c.id, roi }, 'Meta y ROI guardados ✓'); };
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
-  document.querySelectorAll('[data-proc]').forEach(x => x.onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.proceso = Object.assign({}, cx.proceso || {}); cx.proceso[x.dataset.proc] = x.dataset.sig; c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Paso actualizado ✓'); });
-  if ($('dgGuardar')) $('dgGuardar').onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.diag_nota = $('dgNota').value; cx.paso_plan = +$('dgPaso').value; c.conexiones = cx; await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Nota y paso guardados ✓'); };
+  document.querySelectorAll('[data-proc]').forEach(x => x.onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.proceso = Object.assign({}, cx.proceso || {}); cx.proceso[x.dataset.proc] = x.dataset.sig; c.conexiones = cx; cx.paso_plan = pasoPlanAuto(c); pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Paso actualizado ✓'); });
+  if ($('dgGuardar')) $('dgGuardar').onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.diag_nota = $('dgNota').value; c.conexiones = cx; await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Nota guardada ✓'); };
   document.querySelectorAll('[data-vinc]').forEach(x => x.onchange = async () => {
     const cx = Object.assign({}, c.conexiones || {}); cx[x.dataset.vinc] = x.checked; c.conexiones = cx; pintar();
     await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Vinculación guardada ✓');
