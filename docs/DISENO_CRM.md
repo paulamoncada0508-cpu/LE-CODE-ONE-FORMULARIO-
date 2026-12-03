@@ -31,10 +31,11 @@
 - El cuadro «🔗 Link de su portal» solo sale en marcas que no son de Paula, explicado claro (formulario lleno al X %, última vez que entró, cuándo lo envió).
 
 ## Ficha (Formulario)
-- **Lista de secciones que se despliegan** (▸), cada una con ✓ si tiene respuestas:
-  Quiénes son · Negocio y números · Su día a día · Marca (con el logo) · Redes y referentes · Cómo es su producto · **Catálogo e inventario** (resumen; el detalle en Inventario) · Pagos, envíos y cambios · Clientas y asistente · Contenido · Metas · Fotos y archivos (miniaturas).
-- Arriba: «X de Y secciones con respuestas».
-- La marca ve su ficha igual en su portal («¿Algo cambió? Avísale a Paula»).
+- **Arriba, una fila fina** con los números y su tiempo: Vende hoy (al mes) · Ventas (al mes) · Precio promedio (el real, lo que más se vende) · Meta (en 3 meses) · Lleva (años vendiendo).
+- **Dos paneles, nada se despliega hacia abajo:** a la izquierda la lista de títulos con ✓ (📋 Ficha · 🌱 Quién es · 📦 Qué vende y a cuánto · 🛍️ Cómo vende · 💬 Su clienta y su asistente · 🎨 Marca y redes · 🎬 Contenido · 🎯 Metas); a la derecha la información del título tocado.
+- En **📋 Ficha** (lo que sale al entrar) la derecha muestra **solo el logo, cuadrado, del alto de la lista**, dentro del panel.
+- «Qué vende» trae el catálogo con precios y las fotos de los productos en miniatura.
+- La marca ve su ficha en su portal («¿Algo cambió? Avísale a Paula»).
 
 ## Diagnóstico
 - **Cuadro antes y después** en 4 columnas: tema · **Hoy** · **Cómo lo hacemos** (con el paso) · **Con nosotras**. Filas: Ventas, Responder, Las que preguntan, Clientas nuevas, Contenido, Presencia, Que vuelvan, **Retorno** (se mide cada mes, sin prometer cifras).
