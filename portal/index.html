@@ -348,7 +348,7 @@ function diagHTML() {
   const horas = val('diadia', 'horas_wa'), de10 = num(val('diadia', 'de10')), canales = ((F.negocio || {}).canales || []), graba = val('contenido', 'grabar');
   const pres = [val('redes', 'instagram') && 'Instagram', val('redes', 'whatsapp') && 'WhatsApp', val('redes', 'tiktok') && 'TikTok', val('redes', 'web') && 'web'].filter(Boolean);
   const R = [
-    ['💰 Ventas', hoy ? plata(hoy) + ' al mes' + (n ? ' · ' + n + ' ventas' : '') : 'Lo vemos en la llamada', 'Todo lo de abajo, paso a paso', meta ? 'Meta: ' + plata(meta) + ' al mes' : 'La meta que definimos juntas'],
+    ['💰 Ventas', hoy ? plata(hoy) + ' al mes' + (n ? ' · ' + n + ' ventas' : '') : 'Lo vemos en la llamada', 'Todo lo de abajo, paso a paso', val('metas', 'meta_ventas') ? 'Meta: ' + (/\$/.test(val('metas', 'meta_ventas')) ? plata(meta) + ' al mes' : val('metas', 'meta_ventas')) : 'La meta que definimos juntas'],
     ['💬 Responder', (val('asistente', 'atiende') || 'Tú') + ', cuando puedes' + (horas ? ' · ' + horas + ' al día' : ''), '<b>Paso 1 · Semana 1:</b> tu asistente de WhatsApp', 'En 1 minuto, a toda hora'],
     ['🔁 Las que preguntan', de10 && de10 < 10 ? (10 - de10) + ' de cada 10 se van sin comprar' : 'Muchas se van y nadie les vuelve a escribir', '<b>Paso 2 · Semanas 2 y 3:</b> seguimiento a los 3 y 7 días', 'Seguimiento a todas'],
     ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + plata(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', '<b>Paso 3 · Mes 1:</b> cliente ideal y oferta · <b>Paso 4 · Mes 2:</b> pauta en Medellín y otras ciudades', 'Clientas nuevas cada semana, en varias ciudades'],
