@@ -26,9 +26,11 @@
 
 **Cada paso es su propia ventana:** se toca el paso y se abre su contenido ahí mismo. Cada paso puede traer sus tareas (☐) y, al chulearlas todas, el paso queda listo y se abre el siguiente. Las tareas también salen en «Mi semana» con día y hora.
 
-## Pestañas de cada marca
-- **Cuadros grandes con una imagen que las represente** (ícono grande en un círculo) + nombre + una línea corta: 📋 Ficha (lo que llenó) · 📊 Diagnóstico (antes y después) · 🚀 Proceso (en qué va) · 📦 Inventario · 💰 Ventas y cobros · 💬 Conversaciones · 📊 Instagram · 🎬 Contenido. El seleccionado va con borde rosa.
-- El cuadro «🔗 Link de su portal» solo sale en marcas que no son de Paula, explicado claro (formulario lleno al X %, última vez que entró, cuándo lo envió).
+## Carpeta de cada marca (por etapas, opción A de Paula 3-dic)
+- **1ª etapa, sin nombre (lo de la llamada + primeros días):** 📋 Ficha · 📊 Diagnóstico · 🤝 Acuerdo · 🔗 Conexiones · 📈 Métricas · 🕳️ Arreglos rápidos. Cada cuadro dice su estado (✓ Listo / A medias / Falta) y adentro trae «Estado de este paso».
+- **«La automatización»:** ✏️ Diseñar · 🔧 Construir · 🧪 Probar · 📈 Optimizar, con «x de y» y 🔒 hasta que la etapa anterior esté lista. Adentro: sus pasos en lista y, en Construir, los cuadritos 💬 Conversaciones · 📦 Inventario · 🎬 Contenido; en Optimizar, 📊 Instagram · 💰 Ventas y cobros.
+- Cuadros a la izquierda, grandes, con imagen en círculo. Al entrar no se abre nada; un clic abre y otro cierra.
+- Botones arriba: «Reabrir ingreso» y «🗄️ Archivar» (no se borra nada).
 
 ## Ficha (Formulario)
 - **Arriba, una fila fina** con los números y su tiempo: Vende hoy (al mes) · Ventas (al mes) · Precio promedio (el real, lo que más se vende) · Meta (en 3 meses) · Lleva (años vendiendo).
