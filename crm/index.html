@@ -155,6 +155,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
 <script src="../movimiento.js?v=11281816"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@500&display=swap" rel="stylesheet">
 </head>
 <body>
 <header><div class="wrap top">
@@ -898,11 +899,36 @@ function arreglosHTML(c) {
   return `<div class="card">${estadoPasoHTML(c, 'Arreglos rápidos')}<p style="margin:0 0 8px;color:var(--suave);font-size:13px">Fugas de ventas que se tapan en los primeros días. Al chulear las 3, el paso queda listo.</p>
     <div class="pr-vi">${ARREGLOS.map(x => `<label class="${a[x[0]] ? 'ok' : ''}"><input type="checkbox" data-arr="${x[0]}" ${a[x[0]] ? 'checked' : ''}> <b>${esc(x[1])}</b></label>`).join('')}</div></div>`;
 }
+function guiaHTML(c) {
+  const g = (((c.ficha || {}).completo_30nov || {}).guia_marca), logo = ((c.fotos || []).find(x => x.cat === 'logo') || {}).url;
+  if (!g) return '<div class="card" style="color:var(--suave)">La guía de marca se arma en esta etapa.</div>';
+  const fila = (t, h) => `<div class="gm-f"><b>${t}</b><div>${h}</div></div>`;
+  const lg = (cls, bg, txt) => logo ? `<span class="gm-lg ${cls}" style="background:${bg}"><img src="${esc(logo)}" alt=""><small>${txt}</small></span>` : '';
+  return `<div class="card gm">
+    ${fila('Colores', `<div class="gm-col">${(g.colores || []).map(x => `<span style="background:${esc(x[1])}"><b>${esc(x[0])}</b>${esc(x[1])} · ${esc(x[2])}</span>`).join('')}</div>`)}
+    ${fila('Letras', (g.letras || []).map(x => `<div><span class="gm-ej" style="font-family:'${esc(x[1])}',serif">${esc(x[0])}</span> → ${esc(x[1])}: ${esc(x[2])}</div>`).join(''))}
+    ${fila('Tono', esc(g.tono || ''))}
+    ${fila('Sí decir', `<ul>${(g.si || []).map(x => `<li>✓ ${esc(x)}</li>`).join('')}</ul>`)}
+    ${fila('Nunca decir', `<ul>${(g.nunca || []).map(x => `<li>✕ ${esc(x)}</li>`).join('')}</ul>`)}
+    ${fila('Fotos', esc(g.fotos || ''))}
+    ${logo ? fila('Logo', `<div class="gm-lgs">${lg('completo', 'transparent', '✓ Completo, sin borde')}${lg('', '#EAD9CC', '✓ Sobre nude')}${lg('', '#6B4A3E', '✓ Sobre café')}${lg('redondo', '#FFFDFB', '✓ Perfil, en redondo')}${lg('mal1 no', '#FFFDFB', '✕ Deformado')}${lg('mal2 no', '#FFFDFB', '✕ Con filtros')}</div>Siempre con aire alrededor; nunca pegado a los bordes.`) : ''}
+    ${fila('Frase firma', `<span class="gm-ej">${esc(g.frase || '')}</span>`)}
+    ${fila('Emojis', `<span style="font-size:20px">${esc(g.emojis || '')}</span> · siempre los mismos`)}
+    ${fila('Destacados', esc(g.destacados || ''))}
+    ${g.pieza ? fila('Piezas hechas', enlazar(g.pieza)) : ''}</div>`;
+}
+function canalesHTML(c) {
+  const v = (((c.ficha || {}).completo_30nov || {}).canales_venta);
+  if (!v) return '<div class="card" style="color:var(--suave)">Por dónde vende se define en esta etapa.</div>';
+  const cls = e => /no tiene|pausad|falta/i.test(e) ? 'gm-no' : 'gm-ok';
+  return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
+    <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
+}
 function faseHTML(c, fz) {
-  const sub = { 2: [['chats', '💬', 'Conversaciones', CHAT_NEG.includes(c.negocio)], ['inv', '📦', 'Catálogo e inventario', true]],
+  const sub = { 1: [['guia', '🎨', 'Guía de marca', true], ['canales', '🛍️', 'Por dónde vende', true]], 2: [['chats', '💬', 'Conversaciones', CHAT_NEG.includes(c.negocio)], ['inv', '📦', 'Catálogo e inventario', true]],
                 4: [['ig', '📊', 'Instagram', IG_NEG.includes(c.negocio)], ['cont', '🎬', 'Contenido', !!(((c.ficha || {}).completo_30nov || {}).planilla_semana)], ['ventas', '💰', 'Ventas y cobros', !PROPIAS.includes(c.negocio)]] }[fz] || [];
   const s = sub.filter(x => x[3]), sv = SUBV[c.id + '|' + fz] || '';
-  const cuerpo = sv === 'chats' ? chatsHTML(c) : sv === 'inv' ? invHTML(c) : sv === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : sv === 'ig' ? igHTML(c) : sv === 'ventas' ? ventasHTML(c) : '';
+  const cuerpo = sv === 'guia' ? guiaHTML(c) : sv === 'canales' ? canalesHTML(c) : sv === 'chats' ? chatsHTML(c) : sv === 'inv' ? invHTML(c) : sv === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : sv === 'ig' ? igHTML(c) : sv === 'ventas' ? ventasHTML(c) : '';
   return `${procesoHTML(c, fz)}${s.length ? `<div class="tabs sub" role="tablist">${s.map(x => `<button type="button" class="tab" data-sub="${x[0]}" data-fz="${fz}" aria-selected="${sv === x[0]}"><span class="tab-ic">${x[1]}</span><b>${x[2]}</b></button>`).join('')}</div>${cuerpo}` : ''}`;
 }
 function procesoHTML(c, soloFase) {
@@ -1167,6 +1193,7 @@ tr.fj.pagado td{color:#7FD1A7;background:rgba(47,125,91,.14)}tr.fj td{transition
 .fi-fila{display:flex;border:1px solid var(--linea);border-radius:12px;overflow-x:auto;margin-bottom:12px}.fi-fila div{flex:1 1 0;min-width:120px;padding:8px 12px;border-right:1px solid var(--linea)}.fi-fila div:last-child{border-right:0}.fi-fila small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}.fi-fila b{display:block;font-size:15px}.fi-fila span{font-size:11.5px;color:#E7A3BC}.fi-dos{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.6fr);gap:12px;align-items:stretch}.fi-tit{border:1px solid var(--linea);border-radius:12px;padding:4px 8px}.fi-tit button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;box-sizing:border-box;padding:9px 6px;border-bottom:1px solid var(--linea);border-radius:8px;font-size:13.5px}.fi-tit button:last-child{border-bottom:0}.fi-tit button[aria-selected=true]{background:rgba(224,98,143,.14);font-weight:600}.fi-tit .fi-top{display:flex;justify-content:space-between}.fi-ok{color:#7FD1A7;font-size:12px}.fi-no{color:var(--suave);font-size:12px}.fi-der{border:1px solid var(--linea);border-radius:12px;padding:12px 16px;position:relative;min-height:0}.fi-der h3{margin:0 0 8px;font-size:15px;color:#E7A3BC}.fi-der ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:var(--suave)}.fi-der ul b{color:var(--texto,#F4EAEE);font-weight:600}.fi-v{color:var(--suave)}.fi-tab{overflow-x:auto;margin-bottom:10px}.fi-tab table{width:100%;border-collapse:collapse;font-size:13px}.fi-tab th{background:rgba(224,98,143,.14);color:#E7A3BC;font-weight:600;text-align:left;padding:7px 9px;border:1px solid var(--linea);white-space:nowrap}.fi-tab td{padding:7px 9px;border:1px solid var(--linea)}.fi-tab tr:nth-child(even) td{background:rgba(255,255,255,.03)}.fi-nota{font-size:12.5px;color:var(--suave);margin:0 0 8px}
 .fi-fotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fi-fotos img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--linea)}.fi-solo .fi-logo{position:absolute;top:12px;bottom:12px;left:50%;transform:translateX(-50%);height:calc(100% - 24px);aspect-ratio:1/1;max-width:calc(100% - 24px);object-fit:cover;border-radius:12px}.fi-sinlogo{display:grid;place-items:center;height:100%;min-height:200px;font-size:42px;font-weight:800;color:#E7A3BC}.fi-sinlogo small{display:block;font-size:12px;font-weight:400;color:var(--suave)}@media(max-width:760px){.fi-dos{grid-template-columns:1fr}.fi-solo{min-height:260px}}
 .det .tabs.sub .tab{padding:10px 8px 8px}.det .tabs.sub .tab .tab-ic{width:42px;height:42px;font-size:22px}.det .tab.t-ok small{color:#7FD1A7}.det .tab.t-lock{opacity:.55}.det .tab .tab-ic img{width:100%;height:100%;object-fit:cover;border-radius:50%}.det .tabs.sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--linea)}.det .tab.t-act{border-color:#E0628F!important}.det .tab.t-act small{color:#E0628F}.pe-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--suave)}.pe-bar .pr-e{opacity:.55}.pe-bar .pr-e.on{opacity:1}
+.gm-f{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--linea);font-size:13.5px}.gm-f:first-child{border-top:0}.gm-f>b{color:#E7A3BC}.gm ul{margin:0;padding-left:0;list-style:none}.gm-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.gm-col span{border-radius:10px;padding:34px 8px 6px;font-size:11px;color:#3A2A24;border:1px solid var(--linea)}.gm-col span b{display:block}.gm-ej{font-family:'Cormorant Garamond',serif;font-size:22px}.gm-lgs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.gm-lg{display:grid;justify-items:center;gap:4px;padding:8px;border-radius:10px;border:1px solid var(--linea);width:96px}.gm-lg img{width:64px;height:64px;object-fit:cover;border-radius:8px}.gm-lg.redondo img{border-radius:50%}.gm-lg.completo{padding:0;border:0}.gm-lg.completo img{width:88px;height:88px;border-radius:0}.gm-lg small{font-size:10px;text-align:center;color:var(--suave)}.gm-lg.no small{color:#F09A9A}.gm-lg.mal1 img{transform:scaleX(1.5);width:44px}.gm-lg.mal2 img{filter:hue-rotate(160deg) saturate(3) contrast(1.4)}.gm-ok{color:#7FD1A7}.gm-no{color:#F09A9A}
 .fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12.5px}.fz>.md-k{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:6px}.fz .md-k .card{padding:8px 10px}.fz .md-k b{font-size:16px!important}.fz .md-k span{font-size:11px}.fz>.md-g{display:contents}.fz>.md-g>.card:first-child{grid-column:1/-1}.fz .card{padding:10px 12px;margin:0!important}.fz table{font-size:12px}.fz td,.fz th{padding:3px 6px!important}.fz .lbl{font-size:10.5px}@media(max-width:760px){.fz{grid-template-columns:1fr}}
 .md-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.md-it label{display:grid;grid-template-columns:auto 5.6em minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px;padding:7px 4px;border-bottom:1px solid var(--linea);cursor:pointer}.md-it input{width:20px;height:20px;accent-color:#E0628F}.md-it input:disabled{opacity:.35;cursor:default}.md-it b{color:#E0628F;white-space:nowrap;font-size:13.5px}.md-it.ok span{text-decoration:line-through;color:var(--suave)}
 .md-sem{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
