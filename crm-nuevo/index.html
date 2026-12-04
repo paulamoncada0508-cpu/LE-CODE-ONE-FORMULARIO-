@@ -1007,8 +1007,14 @@ function canalesHTML(c) {
 const ICO_PASO = [[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
+function asisHTML(c, sin) {
+  const k = c.id + '|asis', v = SUBV[k] || (ARBOL[c.negocio] ? 'flujo' : 'chats');
+  const t = (id, ic, tit, sub) => `<button type="button" class="tab" data-asis="${id}" aria-selected="${v === id}"><span class="tab-ic">${ic}</span><b>${tit}</b><small>${sub}</small></button>`;
+  return `<div class="tabs sub" role="tablist">${t('flujo', '🌳', 'Flujo del asistente', 'el sistema, en mapa')}${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
+    + (v === 'flujo' ? (ARBOL[c.negocio] ? arbolHTML(c) : sin('El mapa de su asistente se arma en este paso.')) : (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')));
+}
 function arbolHTML(c) {
-  return `<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>🌳 Cómo responde su asistente</b><a class="btn s mini" href="${ARBOL[c.negocio]}" target="_blank" rel="noopener">Abrir grande ↗</a></div>
+  return `<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>🌳 Flujo del asistente</b><a class="btn s mini" href="${ARBOL[c.negocio]}" target="_blank" rel="noopener">Abrir grande ↗</a></div>
     <iframe src="${ARBOL[c.negocio]}" title="Árbol del asistente" loading="lazy" style="width:100%;height:820px;border:0;display:block;background:#140b10"></iframe></div>`;
 }
 function logoHTML(c) {
@@ -1029,7 +1035,7 @@ function faseHTML(c, fz) {
     const sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
     cuerpo = est + (/Guía de marca/.test(n) ? guiaHTML(c) : /Por dónde vende/.test(n) ? canalesHTML(c) : /Catálogo/.test(n) ? invHTML(c)
       : /^Logo/.test(n) ? logoHTML(c)
-      : /^Asistente/.test(n) ? (ARBOL[c.negocio] ? arbolHTML(c) : '') + (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.'))
+      : /^Asistente/.test(n) ? asisHTML(c, sin)
       : /Métricas/.test(n) ? (IG_NEG.includes(c.negocio) ? igHTML(c) : sin('Sus métricas salen apenas conectemos su Instagram.'))
       : /contenido/.test(n) ? (((c.ficha || {}).completo_30nov || {}).planilla_semana ? `<div>${planillaHTML(c)}${ciHTML(c)}</div>` : sin('La planilla se arma en este paso.'))
       : sin('Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.')); } }
@@ -1165,6 +1171,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { RAB[c.id + b.dataset.rp] = b.dataset.ab !== '1'; pintar(); });
   if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { unidad: 'pesos', hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
     c.informe = Object.assign({}, c.informe || {}, { roi }); RAB[c.id + 3] = true; pintar(); await accion({ accion: 'roi', id: c.id, roi }, 'Meta y ROI guardados ✓'); };
+  document.querySelectorAll('[data-asis]').forEach(b => b.onclick = () => { SUBV[c.id + '|asis'] = b.dataset.asis; pintar(); });
   document.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const k = c.id + '|' + b.dataset.fz; SUBV[k] = SUBV[k] === b.dataset.sub ? '' : b.dataset.sub; pintar(); });
   document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
