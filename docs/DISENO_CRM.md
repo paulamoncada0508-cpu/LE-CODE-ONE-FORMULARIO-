@@ -21,6 +21,7 @@
 3. **🔧 Construir** (dejar su presencia comercial lista): ficha de Google · bio con link a WhatsApp y destacados · catálogo y precios · asistente · embudo. Herramientas: 💬 Conversaciones, 📦 Catálogo e inventario.
 4. **🧪 Probar:** prueba obligatoria del asistente · seguridad.
 5. **📈 Optimizar**, en este orden: métricas de Instagram → cliente ideal → oferta de valor → primera campaña (pauta) → planilla de contenido → reseñas → recompra → nuevos canales → informe mensual. Herramientas: 📊 Instagram, 🎬 Contenido, 💰 Ventas y cobros.
+- **Dentro de cada etapa no hay lista: solo cuadros, uno por paso**, con su estado (✓ Listo / A medias / Falta / 🔒 Después). Al tocar un cuadro se abre su contenido (ej.: Guía de marca, Por dónde vende, Catálogo, Asistente → conversaciones, Métricas → Instagram, Contenido → planilla) con «Estado de este paso» arriba.
 - Un paso se abre 🔒 cuando el anterior está listo; una etapa cuando la anterior termina. Lo ya hecho sale con ✓ y no se rehace.
 - **Diagnóstico:** columnas Hoy · **Planeación** (la etapa donde se hace cada cosa, con ✓ si ya está) · Con nosotras.
 
