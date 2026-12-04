@@ -840,23 +840,24 @@ async function chatApi(accion, extra) {
 function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
 function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
-const FASES = [['🔍 Auditar', 'conocer la marca'], ['🎨 Marca', 'logo, brandbook e imagen: si no tiene, se lo creamos'], ['📍 Canales', 'optimizar los canales que ya tiene'],
-  ['🎯 Estrategia', 'métricas, cliente ideal, oferta y dolor → primer video de pauta'], ['📈 Crecer', 'pauta, reseñas, recompra y nuevos canales'], ['🎬 Contenido', 'planeación, grabación, edición y publicación'],
-  ['🤖 Asistente', 'en paralelo: se arma apenas termina Auditar']];
-const PARALELA = 6;
+const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'marca: logo, brandbook e imagen, y por dónde vende'], ['🔧 Construir', 'optimizar sus canales + el asistente (en paralelo)'],
+  ['🧪 Probar', 'que el asistente funcione antes de meter plata'], ['📈 Optimizar', 'estrategia → primer video de pauta → crecer → contenido']];
+// Pasos del asistente: van EN PARALELO (se abren apenas termina Auditar), aunque estén dentro de Construir y Probar.
+const PAR = new Set(['Asistente', 'Embudo', 'Prueba obligatoria del asistente', 'Revisión de seguridad']);
 const PROC = [
   ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
-  ['Logo e imagen de la marca', ['Logo'], 1], ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1],
-  ['Por dónde vende (canales)', [], 2], ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2],
-  ['Métricas de Instagram', [], 3], ['Cliente ideal', ['Cliente ideal'], 3], ['Oferta de valor', ['Oferta', 'Decisiones'], 3], ['Propuesta de valor y dolor de su clienta', [], 3], ['Primer video de pauta', [], 3],
+  ['Logo e imagen de la marca', ['Logo'], 1], ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1],
+  ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2],
+  ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
+  ['Prueba obligatoria del asistente', [], 3], ['Revisión de seguridad', [], 3],
+  ['Métricas de Instagram', [], 4], ['Cliente ideal', ['Cliente ideal'], 4], ['Oferta de valor', ['Oferta', 'Decisiones'], 4], ['Propuesta de valor y dolor de su clienta', [], 4], ['Primer video de pauta', [], 4],
   ['Primera campaña (pauta)', ['Pauta'], 4], ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4],
-  ['Planilla de contenido', ['Planilla de contenido'], 5], ['Grabación', [], 5], ['Edición', [], 5], ['Publicación', [], 5],
-  ['Asistente', ['Asistente y pruebas'], 6], ['Embudo', ['Embudo'], 6], ['Prueba obligatoria del asistente', [], 6], ['Revisión de seguridad', [], 6]];
+  ['Planilla de contenido', ['Planilla de contenido'], 4], ['Grabación', [], 4], ['Edición', [], 4], ['Publicación', [], 4]];
 // Candado: la línea principal va en orden; el Asistente (paralelo) se abre al terminar Auditar y va en orden dentro de sí.
 function candado(pasos, listo) {
-  const primero = pasos.findIndex(p => p.fz !== PARALELA && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
-  const primeroPar = pasos.findIndex(p => p.fz === PARALELA && !listo(p));
-  const lock = (p, i) => !listo(p) && (p.fz === PARALELA ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
+  const primero = pasos.findIndex(p => !PAR.has(p.n) && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
+  const primeroPar = pasos.findIndex(p => PAR.has(p.n) && !listo(p));
+  const lock = (p, i) => !listo(p) && (PAR.has(p.n) ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
   return { primero, primeroPar, lock };
 }
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
@@ -871,7 +872,7 @@ function pasoPlanAuto(c) {
   return k;
 }
 const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones']];
-const ETAPAS_A = [['f1', '🎨', 'Marca', 1], ['f2', '📍', 'Canales', 2], ['f3', '🎯', 'Estrategia', 3], ['f4', '📈', 'Crecer', 4], ['f5', '🎬', 'Contenido', 5], ['f6', '🤖', 'Asistente', 6]];
+const ETAPAS_A = [['f1', '🗺️', 'Planear', 1], ['f2', '🔧', 'Construir', 2], ['f3', '🧪', 'Probar', 3], ['f4', '📈', 'Optimizar', 4]];
 const ARREGLOS = [['google', 'Ficha de Google básica'], ['bio', 'Link a WhatsApp en la bio'], ['precios', 'Precios y horarios al día (destacado «Precios»)']];
 const SUBV = {};
 function pasosDe(c) {
@@ -1051,7 +1052,7 @@ function pintarDetalle() {
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
       <button type="button" class="btn p" id="guardarCom">Guardar</button></div>
-      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f[1-6]$/.test(vistaDet) ? faseHTML(c, +vistaDet[1]) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}${IG_NEG.includes(c.negocio) ? '' : 'Sus métricas salen apenas conectemos su Instagram en Conexiones.'}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
+      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f[1-4]$/.test(vistaDet) ? faseHTML(c, +vistaDet[1]) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}${IG_NEG.includes(c.negocio) ? '' : 'Sus métricas salen apenas conectemos su Instagram en Conexiones.'}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
     ${(() => { const S = secsDe(c), lab = {}; S.forEach(s => s[2].forEach(q => { lab[s[0] + '.' + q[0]] = q[1]; }));
       const v = (sk, qk) => String(mostrar((f[sk] || {})[qk]) || ''), ENFILA = ['negocio.ventas_mes', 'negocio.ventas_n', 'negocio.precio_prom', 'metas.meta_ventas', 'quienes.anios'];
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
