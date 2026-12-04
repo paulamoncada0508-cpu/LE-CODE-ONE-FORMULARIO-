@@ -15,16 +15,14 @@
 - Dentro de SOCIO IA: **CODE ONE** (el proceso de LE CODE ONE + mantenimiento) y una carpeta por marca (Le Belle, Alice, Estefany…).
 - MARCA PERSONAL: Instagram y metas · Mi semana (tareas, citas y contenido en una fila de 7 días; lo no hecho pasa a hoy) · Finanzas (fijos en verde al pagarse + cierre de mes).
 
-## Panel de cada marca
-**Orden del proceso (5 fases, 21 pasos).** Un paso se abre 🔒 solo cuando el anterior está listo, y una fase se abre cuando la anterior termina.
-
-1. **🔍 Auditar** (la llamada): Formulario (ficha) → Diagnóstico → Acuerdo y «Acepto» → Conexiones → Métricas de Instagram → Arreglos rápidos (tapar fugas: Google básico, link a WhatsApp en la bio, precios y horarios).
-2. **✏️ Diseñar:** Mapa del flujo (cómo llega, compra y vuelve la clienta) → Cliente ideal → Oferta → Guía de marca (1 a 2 páginas: colores, letras, tono, qué sí y qué nunca, fotos). El brandbook grande es solo para marcas grandes y se cobra aparte.
-3. **🔧 Construir:** Asistente (y conversaciones) → Embudo (desde el día 1) → Bases optimizadas (bio, destacados, Google completo) → Planilla de contenido.
-4. **🧪 Probar:** Prueba obligatoria (y mantenimiento) → Revisión de seguridad.
-5. **📈 Optimizar:** Pauta → Reseñas → Recompra → Nuevos canales (Marketplace, TikTok, web) → Informe mensual.
-
-**Cada paso es su propia ventana:** se toca el paso y se abre su contenido ahí mismo. Cada paso puede traer sus tareas (☐) y, al chulearlas todas, el paso queda listo y se abre el siguiente. Las tareas también salen en «Mi semana» con día y hora.
+## Panel de cada marca: las 5 etapas de Rojas con NUESTRO orden adentro (aprobado 3-dic)
+1. **🔍 Auditar = cuadro «Marca»** (la llamada): Ficha → Diagnóstico (con la planeación) → Acuerdo → Conexiones.
+2. **🗺️ Planear** (la presencia comercial de la marca, todavía no sus clientas): guía de marca (1 a 2 páginas) · por dónde vende (canales) · qué le falta de presencia comercial.
+3. **🔧 Construir** (dejar su presencia comercial lista): ficha de Google · bio con link a WhatsApp y destacados · catálogo y precios · asistente · embudo. Herramientas: 💬 Conversaciones, 📦 Catálogo e inventario.
+4. **🧪 Probar:** prueba obligatoria del asistente · seguridad.
+5. **📈 Optimizar**, en este orden: métricas de Instagram → cliente ideal → oferta de valor → primera campaña (pauta) → planilla de contenido → reseñas → recompra → nuevos canales → informe mensual. Herramientas: 📊 Instagram, 🎬 Contenido, 💰 Ventas y cobros.
+- Un paso se abre 🔒 cuando el anterior está listo; una etapa cuando la anterior termina. Lo ya hecho sale con ✓ y no se rehace.
+- **Diagnóstico:** columnas Hoy · **Planeación** (la etapa donde se hace cada cosa, con ✓ si ya está) · Con nosotras.
 
 ## Carpeta de cada marca (por etapas, opción A de Paula 3-dic)
 - **1ª etapa, sin nombre (lo de la llamada + primeros días):** 📋 Ficha · 📊 Diagnóstico · 🤝 Acuerdo · 🔗 Conexiones · 📈 Métricas · 🕳️ Arreglos rápidos. Cada cuadro dice su estado (✓ Listo / A medias / Falta) y adentro trae «Estado de este paso».
