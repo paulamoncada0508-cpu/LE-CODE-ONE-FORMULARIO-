@@ -348,16 +348,17 @@ function diagHTML() {
   const horas = val('diadia', 'horas_wa'), de10 = num(val('diadia', 'de10')), canales = ((F.negocio || {}).canales || []), graba = val('contenido', 'grabar');
   const pres = [val('redes', 'instagram') && 'Instagram', val('redes', 'whatsapp') && 'WhatsApp', val('redes', 'tiktok') && 'TikTok', val('redes', 'web') && 'web'].filter(Boolean);
   const R = [
-    ['💰 Ventas', hoy ? plata(hoy) + ' al mes' + (n ? ' · ' + n + ' ventas' : '') : 'Lo vemos en la llamada', 'Todo lo de abajo, paso a paso', val('metas', 'meta_ventas') ? 'Meta: ' + (/\$/.test(val('metas', 'meta_ventas')) ? plata(meta) + ' al mes' : val('metas', 'meta_ventas')) : 'La meta que definimos juntas'],
-    ['💬 Responder', (val('asistente', 'atiende') || 'Tú') + ', cuando puedes' + (horas ? ' · ' + horas + ' al día' : ''), '<b>Paso 1 · Semana 1:</b> tu asistente de WhatsApp', 'En 1 minuto, a toda hora'],
-    ['🔁 Las que preguntan', de10 && de10 < 10 ? (10 - de10) + ' de cada 10 se van sin comprar' : 'Muchas se van y nadie les vuelve a escribir', '<b>Paso 2 · Semanas 2 y 3:</b> seguimiento a los 3 y 7 días', 'Seguimiento a todas'],
-    ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + plata(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', '<b>Paso 3 · Mes 1:</b> cliente ideal y oferta · <b>Paso 4 · Mes 2:</b> pauta en Medellín y otras ciudades', 'Clientas nuevas cada semana, en varias ciudades'],
-    ['🎬 Contenido', graba ? 'Puedes grabar ' + graba : 'Cuando se puede', 'Planilla cada lunes; grabas tú o grabamos juntas', 'Constante, con planilla'],
-    ['📍 Presencia', (pres.join(', ') || 'Poca presencia') + (val('redes', 'google') ? ', Google' : ', sin Google'), 'Te creamos lo que falte: link en la bio, ficha de Google, catálogo ordenado', 'Te encuentran fácil y te dejan reseñas'],
-    ['💛 Que vuelvan', 'Nada después de la compra', '<b>Paso 5 · Mes 3:</b> recompra y reseñas', 'Clientas que repiten sin pauta'],
-    ['📈 Tu retorno', hoy ? 'Punto de partida: ' + plata(hoy) + ' al mes' : 'Tu punto de partida: lo que vendes hoy', 'Cada mes medimos cuánto subieron tus ventas frente a hoy y cuánto invertiste (IA + pauta)', 'Ves mes a mes cuánto subió y cuánto te dejó']];
+    ['💰 Ventas', hoy ? plata(hoy) + ' al mes' + (n ? ' · ' + n + ' ventas' : '') : 'Lo vemos en la llamada', 'Todo lo de abajo, etapa por etapa', val('metas', 'meta_ventas') ? 'Meta: ' + (/\$/.test(val('metas', 'meta_ventas')) ? plata(meta) + ' al mes' : val('metas', 'meta_ventas')) : 'La meta que definimos juntas'],
+    ['💬 Responder', (val('asistente', 'atiende') || 'Tú') + ', cuando puedes' + (horas ? ' · ' + horas + ' al día' : ''), '<b>Construir:</b> tu asistente de WhatsApp', 'En 1 minuto, a toda hora'],
+    ['🔁 Las que preguntan', de10 && de10 < 10 ? (10 - de10) + ' de cada 10 se van sin comprar' : 'Muchas se van y nadie les vuelve a escribir', '<b>Construir:</b> embudo y seguimiento a los 3 y 7 días', 'Seguimiento a todas'],
+    ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + plata(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', '<b>Optimizar:</b> cliente ideal, oferta y primera campaña', 'Clientas nuevas cada semana, en varias ciudades'],
+    ['🎬 Contenido', graba ? 'Puedes grabar ' + graba : 'Cuando se puede', '<b>Optimizar:</b> planilla de contenido; grabas tú o grabamos juntas', 'Constante, con planilla'],
+    ['📍 Presencia', (pres.join(', ') || 'Poca presencia') + (val('redes', 'google') ? ', Google' : ', sin Google'), '<b>Planear y Construir:</b> te creamos lo que falte: Google, bio con link y catálogo', 'Te encuentran fácil y te dejan reseñas'],
+    ['🎨 Imagen de marca', val('marca', 'logo') ? 'Tienes logo' + (/si/i.test(val('marca', 'brandbook')) ? ' y guía de marca' : ', sin guía de marca') : 'Sin logo ni guía', '<b>Planear:</b> tu guía de marca (1 a 2 páginas)', 'Todo se ve y suena igual'],
+    ['💛 Que vuelvan', 'Nada después de la compra', '<b>Optimizar:</b> reseñas y recompra', 'Clientas que repiten sin pauta'],
+    ['📈 Tu retorno', hoy ? 'Punto de partida: ' + plata(hoy) + ' al mes' : 'Tu punto de partida: lo que vendes hoy', '<b>Optimizar:</b> cada mes medimos cuánto subieron tus ventas frente a hoy y cuánto invertiste', 'Ves mes a mes cuánto subió y cuánto te dejó']];
   return `<div class="dcard"><h3>${esc(C.negocio)}: antes y después</h3>
-    <div class="ad4"><span></span><span class="ad-h">Hoy</span><span class="ad-h">Cómo lo hacemos</span><span class="ad-h">Con nosotras</span>
+    <div class="ad4"><span></span><span class="ad-h">Hoy</span><span class="ad-h">Planeación</span><span class="ad-h">Con nosotras</span>
       ${R.map(r => `<span class="ad-t">${r[0]}</span><span class="ad-a">${esc(r[1])}</span><span class="ad-c">${r[2]}</span><span class="ad-d">${esc(r[3])}</span>`).join('')}</div>
     <p class="dnota" style="margin-top:10px">Son metas de avance, no promesas: cada mes las revisamos con tus números reales. <b>Sin pago de entrada:</b> ganamos solo si vendes más. La clave es la constancia.</p>
     <h4 class="faq-h">❓ Preguntas que te pueden surgir</h4><div class="faq">${FAQ.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
