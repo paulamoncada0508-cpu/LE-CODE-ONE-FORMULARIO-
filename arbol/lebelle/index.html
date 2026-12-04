@@ -119,7 +119,7 @@ function pantalla(x){if(!x.sc)return'<p class="q">Abre sus ramas para ver cada p
 function dibujar(){medir(RAIZ);ubicar(RAIZ,24,0);const r=ruta(),todos=[];const rec=x=>{todos.push(x);hijos(x).forEach(rec)};rec(RAIZ);
  const ancho=RAIZ._w+48,alto=Math.max(...todos.map(x=>x._y))+H+40;
  if(!manual)zoom=Math.min(1,Math.max(.4,(lienzo.clientWidth-8)/ancho));
- mapa.style.width=ancho+'px';mapa.style.height=alto+'px';mapa.style.transform=`scale(${zoom})`;lienzo.style.height=Math.ceil(alto*zoom+12)+'px';
+ mapa.style.width=ancho+'px';mapa.style.height=alto+'px';mapa.style.transform=`scale(${zoom})`;mapa.style.marginRight=(ancho*zoom-ancho)+'px';mapa.style.marginBottom=(alto*zoom-alto)+'px';lienzo.style.height=Math.ceil(alto*zoom+12)+'px';
  svg.setAttribute('width',ancho);svg.setAttribute('height',alto);
  svg.innerHTML=todos.filter(x=>padre[x.id]&&hijos(byId[padre[x.id]]).includes(x)).map(x=>{const p=byId[padre[x.id]],x1=p._x+W/2,y1=p._y+H,x2=x._x+W/2,y2=x._y,m=(y1+y2)/2;
   return `<path class="${r.has(x.id)?'ruta':''}" style="--c:${x.c}" d="M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}"/>`}).join('');
