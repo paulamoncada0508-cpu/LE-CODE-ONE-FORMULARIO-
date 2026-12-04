@@ -159,6 +159,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gcx-b{padding:4px 14px 14px;font-size:13px;line-height:1.5}.gcx-b p{margin:6px 0}.gcx-dile{background:#FFF6D6;border-radius:8px;padding:6px 10px}
 .gcx-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}.gcx-f label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--suave)}
 .gcx-f input{border:1px solid var(--linea);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;color:inherit;background:transparent}
+.gcx-para{color:var(--suave)}.gcx-b ol{margin:6px 0 6px 18px;padding:0}.gcx-b li{margin:3px 0}.gcx-nt{font-style:normal;color:var(--suave);font-size:12px}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -425,63 +426,73 @@ function miSemanaHTML() {
 const FAQ_C = [['¿Cuánto me cuesta empezar?', 'Nada de entrada. Solo la IA de su asistente (unos $40.000 al mes) y la comisión por ventas que ella confirma.'], ['¿Y si no vendo más?', 'Nosotras tampoco ganamos. Cada mes medimos con sus números y ajustamos.'], ['¿Cuándo empiezo a ver cambios?', 'Respuesta rápida desde la semana 1; ventas del seguimiento en las semanas 2 y 3; pauta desde el mes 2.'], ['¿Cuánto tiempo me toca dedicarle?', 'Grabar con la planilla unas 2 veces por semana (o juntas) y aprobar en máximo 2 días.'], ['¿Y si el asistente se equivoca?', 'Las primeras 2 semanas revisamos cada día sus conversaciones y lo pulimos.'], ['¿Mis clientas sabrán que hablan con una IA?', 'Sí: se presenta como su asistente y le avisa cuando la necesita.'], ['¿Cómo sé cómo vamos?', 'Su panel, el resumen de cada viernes y la reunión de cada mes.'], ['¿Qué pasa con mis datos y mis clientas?', 'Solo para atenderlas y venderles; si terminamos, le entregamos una copia.'], ['¿Por cuánto tiempo es?', 'Mínimo 3 meses; después mes a mes, avisando con 15 días.'], ['¿Qué tengo que tener listo?', 'Logo, foto de cada producto, lista con precios e inventario, celular con línea Tigo y accesos de Facebook e Instagram.']];
 const PASOS_C = ['Paso 1 · Que nadie se quede sin respuesta', 'Paso 2 · Recuperar a las que se van', 'Paso 3 · Atraer a las correctas', 'Paso 4 · Acelerar con pauta', 'Paso 5 · Que vuelvan y la recomienden', '✓ Los 5 pasos cumplidos'];
 const GCX = [
-  ['ig', '📸', 'Instagram profesional y vinculado',
-   'En su celular: Instagram → Configuración → Tipo de cuenta → «Cambiar a cuenta profesional» (Empresa). Luego Centro de cuentas → agregar su página de Facebook.',
-   'Primero dejamos tu Instagram como cuenta de empresa y unido a tu página de Facebook, así todo queda conectado.',
-   'En su perfil sale «Panel profesional» y en Centro de cuentas aparece su página.',
-   [['ig_usuario', '@usuario de Instagram'], ['fb_pagina', 'Página de Facebook (nombre o link)']]],
-  ['port', '🏢', 'Portafolio de Meta',
-   'Abre business.facebook.com/settings con el Facebook de ella. Si no tiene portafolio: «Crear portafolio» con el nombre de la marca. En Cuentas → Páginas y Cuentas de Instagram, que su página y su Instagram estén ADENTRO. Si están en otro portafolio, primero se sacan de allá.',
-   'Ahora metemos tu página y tu Instagram en tu portafolio de empresa: es como la carpeta donde vive todo tu negocio.',
-   'En Páginas y en Cuentas de Instagram salen las de ella, con su portafolio como dueño.',
-   [['port_nombre', 'Nombre del portafolio'], ['port_id', 'ID del portafolio']]],
-  ['socio', '🤝', 'Darnos acceso (socias)',
-   'En su portafolio: Usuarios → Socios → Agregar → pega el ID del portafolio de LE CODE ONE. Asígnale control total de la página, el Instagram, la cuenta publicitaria y el WhatsApp.',
-   'Ahora nos das permiso como socias, para manejar tu asistente y tu pauta sin pedirte tus claves.',
-   'En Socios aparece LE CODE ONE con esos activos.',
-   [['socio_fecha', 'Fecha en que nos agregó']]],
-  ['ads', '💳', 'Cuenta de anuncios',
-   'Cuentas → Cuentas publicitarias → Agregar → Crear nueva (moneda COP, zona horaria Bogotá). Ella entra a Facturación y pone SU tarjeta: nosotras nunca.',
-   'Esta es tu cuenta para la pauta. La tarjeta la pones tú, así siempre controlas lo que se gasta.',
-   'La cuenta dice «Activa» y tiene método de pago.',
-   [['ads_id', 'ID de la cuenta (act_…)']]],
+  ['ig', '📸', 'Instagram de empresa',
+   'Para que su Instagram se pueda conectar al asistente y a la pauta.',
+   ['En su celular abre Instagram → su perfil → las 3 rayitas ☰.', 'Toca «Tipo de cuenta y herramientas» → «Cambiar a cuenta profesional» → «Empresa».', 'En «Centro de cuentas» toca «Agregar cuentas» y une su página de Facebook.'],
+   'Primero dejamos tu Instagram como cuenta de empresa y unido a tu Facebook.',
+   'En su perfil sale «Panel profesional».',
+   [['ig_usuario', 'Su @ de Instagram'], ['fb_pagina', 'Nombre de su página de Facebook']]],
+  ['port', '🏢', 'Su «carpeta» de negocio en Meta',
+   'Meta guarda todo el negocio (página, Instagram, anuncios, WhatsApp) en una carpeta llamada «portafolio». Todo tiene que quedar ADENTRO de la carpeta de ella.',
+   ['Abre business.facebook.com con el Facebook de ella.', 'Si no tiene carpeta: «Crear portafolio» con el nombre de su marca.', 'Entra a Configuración → Cuentas → Páginas, y luego Cuentas de Instagram: que salgan las de ella.'],
+   'Ahora guardamos tu página y tu Instagram en la carpeta de tu negocio.',
+   'Su página y su Instagram salen en la lista de la carpeta.',
+   [['port_nombre', 'Nombre de la carpeta'], ['port_id', 'Número de la carpeta (sale en Configuración → Información del negocio)']]],
+  ['socio', '🤝', 'Darnos permiso',
+   'Para que nosotras manejemos su asistente y su pauta sin pedirle nunca sus claves.',
+   ['En su carpeta: Configuración → Socios → «Agregar».', 'Pega el número de la carpeta de LE CODE ONE (el tuyo).', 'Márcale todo: página, Instagram, anuncios y WhatsApp.'],
+   'Ahora nos das permiso a nosotras, así no necesitamos tus claves para nada.',
+   'LE CODE ONE aparece en «Socios».',
+   [['socio_fecha', 'Fecha']]],
+  ['ads', '💳', 'Cuenta para la pauta',
+   'Es donde viven sus anuncios. La tarjeta la pone ELLA: nosotras nunca.',
+   ['En su carpeta: Configuración → Cuentas publicitarias → «Agregar» → «Crear».', 'Moneda: pesos colombianos. Hora: Bogotá.', 'Ella entra a «Pagos» y pone su tarjeta.'],
+   'Esta es tu cuenta para los anuncios. La tarjeta la pones tú, así siempre sabes lo que se gasta.',
+   'La cuenta dice «Activa».',
+   [['ads_id', 'Número de la cuenta (empieza con act_)']]],
   ['wa', '💬', 'WhatsApp del asistente',
-   'Cuentas → Cuentas de WhatsApp → Agregar → registra el número del asistente (el nuestro) con el nombre de la marca. El código de verificación nos llega a nosotras. Pon logo, descripción y horario.',
-   'Este va a ser el WhatsApp de tu asistente, con el nombre y la foto de tu marca.',
-   'En WhatsApp Manager el número sale «Conectado» y el nombre aprobado.',
-   [['wa_numero', 'Número del asistente'], ['wa_nombre', 'Nombre que se ve'], ['wa_phone_id', 'ID del número (Phone number ID)']]],
-  ['token', '🔑', 'Usuario del sistema y token',
-   'Usuarios → Usuarios del sistema → Agregar «Admin» (administrador). Asígnale la página, el Instagram, la cuenta publicitaria y el WhatsApp con control total. Genera el token sin vencimiento con los permisos del asistente. Lo copias y lo pegas TÚ directo en n8n (Credentials). Nunca en un chat ni aquí.',
-   'Ahora creo la llave de tu asistente. Esa llave la guardo directo en el sistema; nadie la ve.',
-   'En n8n la credencial nueva da bien en «Test» y el token no quedó escrito en ningún lado.',
-   [['token_n8n', 'Nombre de la credencial en n8n (NO el token)']]],
-  ['google', '📍', 'Google: calendario y ficha',
-   'Calendario: ella abre Google Calendar → Configuración de su calendario → Compartir con personas → agrega el correo de LE CODE ONE con «Hacer cambios en eventos». Ficha: business.google.com → crear o reclamar su negocio → verificar (video).',
-   'Compartimos tu agenda para que el asistente vea tus espacios libres, y dejamos tu ficha de Google para que te encuentren.',
-   'El calendario aparece en la cuenta de LE CODE ONE y la ficha dice «Verificada».',
-   [['cal', 'Calendario compartido (correo)'], ['g_ficha', 'Link de la ficha'], ['g_resenas', 'Link de reseñas']]],
-  ['cat', '🛍️', 'Catálogo (si vende productos)',
-   'business.facebook.com/commerce → Crear catálogo → conéctalo a su WhatsApp y a su Instagram. Si no vende productos, márcalo listo con la nota «no aplica».',
-   'Aquí subimos tus productos para que tus clientas los vean y te pidan desde WhatsApp.',
-   'En WhatsApp Manager → Catálogo sale conectado.',
-   [['cat_id', 'ID del catálogo']]],
+   'Es el número que les va a contestar a sus clientas, con el nombre y la foto de su marca.',
+   ['En su carpeta: Configuración → Cuentas de WhatsApp → «Agregar».', 'Pon el número del asistente (el nuestro) y el nombre de su marca.', 'El código llega a nosotras. Ponle su logo y su horario.'],
+   'Este va a ser el WhatsApp de tu asistente, con tu nombre y tu logo.',
+   'El número sale «Conectado».',
+   [['wa_numero', 'Número del asistente'], ['wa_nombre', 'Nombre que se ve']]],
+  ['token', '🔑', 'La llave del asistente',
+   'Es como la llave de la casa: con ella el asistente puede contestar. La pegas TÚ directo en n8n, nunca en un chat ni aquí.',
+   ['En su carpeta: Configuración → Usuarios del sistema → «Agregar» → nombre «Admin».', 'Toca «Asignar activos» y márcale todo con control total.', 'Toca «Generar token», cópialo y pégalo tú en n8n (Credentials).'],
+   'Ahora creo la llave de tu asistente. La guardo directo en el sistema, nadie la ve.',
+   'En n8n la conexión nueva dice que funciona.',
+   [['token_n8n', 'Nombre que le pusiste en n8n (NO la llave)']]],
+  ['google', '📍', 'Google: agenda y ficha',
+   'La agenda, para que el asistente vea sus horas libres. La ficha, para que la encuentren en Google y le dejen reseñas.',
+   ['Agenda: Google Calendar → su calendario → «Compartir» → agrega el correo de LE CODE ONE.', 'Ficha: business.google.com → crear o reclamar su negocio.', 'Verificar la ficha (Google pide un video corto).'],
+   'Compartimos tu agenda para que el asistente vea tus espacios, y dejamos tu ficha de Google.',
+   'La ficha dice «Verificada».',
+   [['cal', 'Correo de la agenda compartida'], ['g_ficha', 'Link de la ficha'], ['g_resenas', 'Link de reseñas']]],
+  ['cat', '🛍️', 'Catálogo (solo si vende productos)',
+   'Para que sus clientas vean los productos y pidan desde WhatsApp. Si vende servicios, se marca listo y ya.',
+   ['business.facebook.com/commerce → «Crear catálogo».', 'Sube sus productos con foto y precio.', 'Conéctalo a su WhatsApp y a su Instagram.'],
+   'Aquí subimos tus productos para que te pidan desde WhatsApp.',
+   'En su WhatsApp sale el catálogo.',
+   [['cat_id', 'Número del catálogo']]],
   ['prueba', '✅', 'Prueba final',
-   'Desde tu celular le escribes «Hola» al asistente. Revisa que responda, que se vean el nombre y la foto, y que la cita o el pedido de prueba llegue a donde debe.',
+   'Para estar seguras de que todo quedó bien antes de irnos.',
+   ['Desde tu celular escríbele «Hola» al asistente.', 'Mira que conteste, con el nombre y la foto de la marca.', 'Haz una cita o un pedido de prueba y revisa que llegue.'],
    '¡Listo! Mira, le escribo a tu asistente como si fuera una clienta.',
-   'Respondió bien y la prueba llegó a su calendario o a su CRM.',
+   'Contestó bien y la prueba llegó.',
    [['prueba_fecha', 'Fecha de la prueba']]]];
 const GCXA = {};
 function guiaConexHTML(c) {
   const g = (c.conexiones || {}).guia || {}, L = g.listos || {}, D = g.datos || {}, n = GCX.filter(p => L[p[0]]).length;
   const filas = GCX.map((p, i) => { const ok = !!L[p[0]], lock = i > 0 && !L[GCX[i - 1][0]] && !ok, ab = GCXA[c.id] === p[0] && !lock;
     return `<div class="gcx${ok ? ' ok' : ''}${lock ? ' lock' : ''}"><button type="button" class="gcx-h" data-gcxab="${p[0]}" ${lock ? 'disabled' : ''} aria-expanded="${ab}">
-      <span class="gcx-n">${ok ? '✓' : lock ? '🔒' : i + 1}</span><span>${p[1]} ${esc(p[2])}</span><small>${ok ? 'Listo' : lock ? 'Después' : ab ? 'Cerrar' : 'Abrir'}</small></button>
-      ${ab ? `<div class="gcx-b"><p><b>👉 Qué haces:</b> ${esc(p[3])}</p><p class="gcx-dile"><b>🗣️ Dile:</b> «${esc(p[4])}»</p><p><b>🔍 Revisa:</b> ${esc(p[5])}</p>
-        <div class="gcx-f">${p[6].map(f => `<label><span>${esc(f[1])}</span><input data-gcx="${f[0]}" value="${esc(D[f[0]] || '')}" autocomplete="off"></label>`).join('')}
+      <span class="gcx-n">${ok ? '✓' : lock ? '🔒' : i + 1}</span><span>${p[1]} ${esc(p[2])}${D['nota_' + p[0]] ? ` <em class="gcx-nt">· ${esc(D['nota_' + p[0]])}</em>` : ''}</span><small>${ok ? 'Listo' : lock ? 'Después' : ab ? 'Cerrar' : 'Abrir'}</small></button>
+      ${ab ? `<div class="gcx-b"><p class="gcx-para"><b>¿Para qué?</b> ${esc(p[3])}</p><ol>${p[4].map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        <p class="gcx-dile"><b>🗣️ Le dices:</b> «${esc(p[5])}»</p><p><b>✅ Quedó bien si:</b> ${esc(p[6])}</p>
+        <div class="gcx-f">${p[7].map(f => `<label><span>${esc(f[1])}</span><input data-gcx="${f[0]}" value="${esc(D[f[0]] || '')}" autocomplete="off"></label>`).join('')}
         <label><span>📝 Notas</span><input data-gcx="nota_${p[0]}" value="${esc(D['nota_' + p[0]] || '')}" autocomplete="off"></label></div>
         <button type="button" class="btn p mini" data-gcxok="${p[0]}" style="width:auto!important;margin-top:8px">${ok ? 'Quitar listo' : '✓ Marcar listo'}</button></div>` : ''}</div>`; }).join('');
   return `<div class="card" style="margin-top:12px"><div class="gcx-top"><h4 class="ig-h" style="margin:0">🔌 Guía de conexiones</h4><span class="gcx-c">${n} de ${GCX.length} listas</span></div>
-    <p style="color:var(--suave);font-size:12.5px;margin:4px 0 10px">Solo tú la ves. En orden: cada paso se abre cuando el anterior está listo. Nunca escribas aquí contraseñas, tokens ni códigos.</p>${filas}</div>`;
+    <p style="color:var(--suave);font-size:12.5px;margin:4px 0 10px">Solo tú la ves. Vas en orden: cuando marcas uno, se abre el siguiente. Aquí nunca se escriben claves, llaves ni códigos.</p>${filas}</div>`;
 }
 function diagCrmHTML(c) {
   const f = c.ficha || {}, v = (s, k) => String((f[s] || {})[k] || '').trim(), n0 = x => { const t = String(x || '').replace(/[^0-9]/g, ''); return t ? +t : 0; }, pl = x => '$' + Math.round(x).toLocaleString('es-CO');
