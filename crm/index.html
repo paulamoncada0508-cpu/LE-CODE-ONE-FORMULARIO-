@@ -844,7 +844,7 @@ const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'la pre
 const PROC = [
   ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
   ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1],
-  ['Ficha de Google', ['Ficha de Google'], 2], ['Bio con link a WhatsApp y destacados', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2], ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
+  ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2], ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
   ['Prueba obligatoria del asistente', [], 3], ['Revisión de seguridad', [], 3],
   ['Métricas de Instagram', [], 4], ['Cliente ideal', ['Cliente ideal'], 4], ['Oferta de valor', ['Oferta', 'Decisiones'], 4], ['Primera campaña (pauta)', ['Pauta'], 4], ['Planilla de contenido', ['Planilla de contenido'], 4],
   ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4]];
@@ -924,7 +924,7 @@ function canalesHTML(c) {
   return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
     <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
 }
-const ICO_PASO = [[/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Bio/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
+const ICO_PASO = [[/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 function faseHTML(c, fz) {
   const { pasos, listo, primero } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
