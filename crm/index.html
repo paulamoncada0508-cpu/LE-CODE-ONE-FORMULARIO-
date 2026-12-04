@@ -419,17 +419,19 @@ function diagCrmHTML(c) {
   const f = c.ficha || {}, v = (s, k) => String((f[s] || {})[k] || '').trim(), n0 = x => { const t = String(x || '').replace(/[^0-9]/g, ''); return t ? +t : 0; }, pl = x => '$' + Math.round(x).toLocaleString('es-CO');
   const hoy = n0(v('negocio', 'ventas_mes')), nv = n0(v('negocio', 'ventas_n')), meta = n0(v('metas', 'meta_ventas')), pauta = n0(v('negocio', 'pauta_mes')), horas = v('diadia', 'horas_wa'), de10 = n0(v('diadia', 'de10')), canales = (f.negocio || {}).canales || [], graba = v('contenido', 'grabar');
   const pres = [v('redes', 'instagram') && 'Instagram', v('redes', 'whatsapp') && 'WhatsApp', v('redes', 'tiktok') && 'TikTok', v('redes', 'web') && 'web'].filter(Boolean);
-  const R = [['💰 Ventas', hoy ? pl(hoy) + ' al mes' + (nv ? ' · ' + nv + ' ventas' : '') : 'Preguntarlo en la llamada', 'Todo lo de abajo, paso a paso', v('metas', 'meta_ventas') ? 'Meta: ' + (/\$/.test(v('metas', 'meta_ventas')) ? pl(meta) + ' al mes' : v('metas', 'meta_ventas')) : 'La meta que definan juntas'],
-    ['💬 Responder', (v('asistente', 'atiende') || 'Ella') + ', cuando puede' + (horas ? ' · ' + horas + ' al día' : ''), 'Paso 1 · Semana 1: asistente de WhatsApp', 'En 1 minuto, a toda hora'],
-    ['🔁 Las que preguntan', de10 && de10 < 10 ? (10 - de10) + ' de cada 10 se van sin comprar' : 'Muchas se van sin que nadie les escriba', 'Paso 2 · Semanas 2 y 3: seguimiento a los 3 y 7 días', 'Seguimiento a todas'],
-    ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + pl(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', 'Paso 3 · Mes 1: cliente ideal · Paso 4 · Mes 2: pauta en Medellín y otras ciudades', 'Clientas nuevas cada semana'],
-    ['🎬 Contenido', graba ? 'Puede grabar ' + graba : 'Cuando se puede', 'Planilla cada lunes; graba ella o juntas', 'Constante, con planilla'],
-    ['📍 Presencia', (pres.join(', ') || 'Poca presencia') + (v('redes', 'google') ? ', Google' : ', sin Google'), 'Le creamos lo que falte: link en la bio, Google, catálogo', 'La encuentran fácil y le dejan reseñas'],
-    ['💛 Que vuelvan', 'Nada después de la compra', 'Paso 5 · Mes 3: recompra y reseñas', 'Clientas que repiten sin pauta'],
-    ['📈 Su retorno', hoy ? 'Punto de partida: ' + pl(hoy) + ' al mes' : 'Punto de partida: lo que vende hoy', 'Cada mes medimos cuánto subieron sus ventas frente a hoy y cuánto invirtió (IA + pauta)', 'Ve mes a mes cuánto subió y cuánto le dejó']];
+  const PD = pasosDe(c), ok = n => { const x = PD.pasos.find(y => y.n.startsWith(n)); return x && PD.listo(x) ? ' ✓ ya lo tiene' : ''; };
+  const R = [['💰 Ventas', hoy ? pl(hoy) + ' al mes' + (nv ? ' · ' + nv + ' ventas' : '') : 'Preguntarlo en la llamada', 'Todo lo de abajo, etapa por etapa', v('metas', 'meta_ventas') ? 'Meta: ' + (/\$/.test(v('metas', 'meta_ventas')) ? pl(meta) + ' al mes' : v('metas', 'meta_ventas')) : 'La meta que definan juntas'],
+    ['💬 Responder', (v('asistente', 'atiende') || 'Ella') + ', cuando puede' + (horas ? ' · ' + horas + ' al día' : ''), 'Construir: asistente' + ok('Asistente'), 'En 1 minuto, a toda hora'],
+    ['🔁 Las que preguntan', de10 && de10 < 10 ? (10 - de10) + ' de cada 10 se van sin comprar' : 'Muchas se van sin que nadie les escriba', 'Construir: embudo y seguimiento' + ok('Embudo'), 'Seguimiento a todas'],
+    ['🎯 Clientas nuevas', pauta ? 'Pauta de ' + pl(pauta) + ' al mes' : canales.includes('Voz a voz') ? 'Voz a voz' : 'Sin pauta medida', 'Optimizar: cliente ideal, oferta y primera campaña', 'Clientas nuevas cada semana'],
+    ['🎬 Contenido', graba ? 'Puede grabar ' + graba : 'Cuando se puede', 'Optimizar: planilla de contenido', 'Constante, con planilla'],
+    ['📍 Presencia', (pres.join(', ') || 'Poca presencia') + (v('redes', 'google') ? ', Google' : ', sin Google'), 'Planear y Construir: Google, bio con link y catálogo', 'La encuentran fácil y le dejan reseñas'],
+    ['🎨 Imagen de marca', v('marca', 'logo') ? 'Logo ✓' + (/si/i.test(v('marca', 'brandbook')) ? ', con guía' : ', sin guía de marca') : 'Sin logo ni guía', 'Planear: guía de marca (1 a 2 páginas)' + ok('Guía de marca'), 'Todo se ve y suena igual'],
+    ['💛 Que vuelvan', 'Nada después de la compra', 'Optimizar: reseñas y recompra', 'Clientas que repiten sin pauta'],
+    ['📈 Su retorno', hoy ? 'Punto de partida: ' + pl(hoy) + ' al mes' : 'Punto de partida: lo que vende hoy', 'Optimizar: informe cada mes (cuánto subió frente a hoy y cuánto invirtió)', 'Ve mes a mes cuánto subió y cuánto le dejó']];
   const cx = c.conexiones || {}, paso = +(cx.paso_plan || 0), nom = (c.contacto || '').split(' ')[0] || 'ella';
   return `<div class="card" style="margin-top:4px"><div class="lbl">Lo mismo que ve ${esc(nom)} en su portal</div><h4 class="ig-h" style="margin-top:4px">${esc(c.negocio)}: antes y después</h4>
-    <div class="ad4"><span></span><span class="ad-h">Hoy</span><span class="ad-h">Cómo lo hacemos</span><span class="ad-h">Con nosotras</span>${R.map(r => `<span class="ad-t">${r[0]}</span><span class="ad-a">${esc(r[1])}</span><span class="ad-c">${esc(r[2])}</span><span class="ad-d">${esc(r[3])}</span>`).join('')}</div>
+    <div class="ad4"><span></span><span class="ad-h">Hoy</span><span class="ad-h">Planeación</span><span class="ad-h">Con nosotras</span>${R.map(r => `<span class="ad-t">${r[0]}</span><span class="ad-a">${esc(r[1])}</span><span class="ad-c">${esc(r[2])}</span><span class="ad-d">${esc(r[3])}</span>`).join('')}</div>
     <p class="dg-guia"><b>💬 Le dices:</b> «Mira, aquí está tu marca hoy y cómo la vamos a llevar. A la izquierda, cómo estás${hoy ? ': vendes ' + pl(hoy) + ' al mes' : ''}${de10 && de10 < 10 ? ', y de cada 10 que te escriben se van ' + (10 - de10) : ''}. En el medio, lo que vamos a hacer, en orden: primero tu asistente, después el seguimiento, luego tu cliente ideal y la pauta, y al final que tus clientas vuelvan. Y a la derecha, cómo queda tu marca. Y abajo, tu retorno: hoy partimos de lo que vendes, y cada mes medimos juntas cuánto subió y cuánto invertiste, para que veas con tus números cuánto te deja. No es de un día para otro: es paso a paso y con constancia. ¿Qué te gustaría ver primero?»</p>
     <h4 class="ig-h" style="margin-top:16px">❓ Preguntas que te puede hacer</h4><div class="dg-faq">${FAQ_C.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
     ${f.preguntas_nuevas ? `<div class="dg-nueva"><b>✍️ Preguntas nuevas que escribió ${esc(nom)}:</b><p>${esc(f.preguntas_nuevas)}</p></div>` : ''}
@@ -837,14 +839,14 @@ async function chatApi(accion, extra) {
 function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
 function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
-const FASES = [['🔍 Auditar', 'conocer la marca'], ['✏️ Diseñar', 'planear cómo va a vender'], ['🔧 Construir', 'montar todo'], ['🧪 Probar', 'que funcione sin errores'], ['📈 Optimizar', 'medir y vender más']];
+const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'la presencia comercial de la marca'], ['🔧 Construir', 'dejar su presencia comercial lista'], ['🧪 Probar', 'que todo funcione antes de meter plata'], ['📈 Optimizar', 'métricas y oferta → campaña → contenido → crecimiento']];
 const PROC = [
-  ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0], ['Métricas de Instagram', [], 0],
-  ['Arreglos rápidos: tapar fugas (link a WhatsApp, Google básico, precios y horarios)', ['Ficha de Google'], 0],
-  ['Mapa del flujo: cómo llega, compra y vuelve la clienta', [], 1], ['Cliente ideal', ['Cliente ideal'], 1], ['Oferta', ['Oferta', 'Decisiones'], 1], ['Guía de marca (1 a 2 páginas: colores, letras, tono, fotos)', ['Brandbook'], 1],
-  ['Asistente', ['Asistente y pruebas'], 2], ['Embudo (medir desde el día 1)', ['Embudo'], 2], ['Bases optimizadas: bio, destacados y Google completo', ['Bases'], 2], ['Planilla de contenido', ['Planilla de contenido'], 2],
-  ['Prueba obligatoria', [], 3], ['Revisión de seguridad', [], 3],
-  ['Pauta', ['Pauta'], 4], ['Reseñas automáticas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4]];
+  ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
+  ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1], ['Qué le falta de presencia comercial', [], 1],
+  ['Ficha de Google', ['Ficha de Google'], 2], ['Bio con link a WhatsApp y destacados', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2], ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
+  ['Prueba obligatoria del asistente', [], 3], ['Revisión de seguridad', [], 3],
+  ['Métricas de Instagram', [], 4], ['Cliente ideal', ['Cliente ideal'], 4], ['Oferta de valor', ['Oferta', 'Decisiones'], 4], ['Primera campaña (pauta)', ['Pauta'], 4], ['Planilla de contenido', ['Planilla de contenido'], 4],
+  ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4]];
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
 // Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
 const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria'], ['Embudo (medir desde el día 1)'],
@@ -856,8 +858,8 @@ function pasoPlanAuto(c) {
   let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica'].includes(est(n)))) k++;
   return k;
 }
-const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones'], ['ig', '📈', 'Métricas', 'Métricas de Instagram'], ['arreglos', '🕳️', 'Arreglos rápidos', 'Arreglos rápidos']];
-const ETAPAS_A = [['f1', '✏️', 'Diseñar', 1], ['f2', '🔧', 'Construir', 2], ['f3', '🧪', 'Probar', 3], ['f4', '📈', 'Optimizar', 4]];
+const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones']];
+const ETAPAS_A = [['f1', '🗺️', 'Planear', 1], ['f2', '🔧', 'Construir', 2], ['f3', '🧪', 'Probar', 3], ['f4', '📈', 'Optimizar', 4]];
 const ARREGLOS = [['google', 'Ficha de Google básica'], ['bio', 'Link a WhatsApp en la bio'], ['precios', 'Precios y horarios al día (destacado «Precios»)']];
 const SUBV = {};
 function pasosDe(c) {
@@ -897,8 +899,8 @@ function arreglosHTML(c) {
     <div class="pr-vi">${ARREGLOS.map(x => `<label class="${a[x[0]] ? 'ok' : ''}"><input type="checkbox" data-arr="${x[0]}" ${a[x[0]] ? 'checked' : ''}> <b>${esc(x[1])}</b></label>`).join('')}</div></div>`;
 }
 function faseHTML(c, fz) {
-  const sub = { 2: [['chats', '💬', 'Conversaciones', CHAT_NEG.includes(c.negocio)], ['inv', '📦', 'Inventario', true], ['cont', '🎬', 'Contenido', !!(((c.ficha || {}).completo_30nov || {}).planilla_semana)]],
-                4: [['ig', '📊', 'Instagram', IG_NEG.includes(c.negocio)], ['ventas', '💰', 'Ventas y cobros', !PROPIAS.includes(c.negocio)]] }[fz] || [];
+  const sub = { 2: [['chats', '💬', 'Conversaciones', CHAT_NEG.includes(c.negocio)], ['inv', '📦', 'Catálogo e inventario', true]],
+                4: [['ig', '📊', 'Instagram', IG_NEG.includes(c.negocio)], ['cont', '🎬', 'Contenido', !!(((c.ficha || {}).completo_30nov || {}).planilla_semana)], ['ventas', '💰', 'Ventas y cobros', !PROPIAS.includes(c.negocio)]] }[fz] || [];
   const s = sub.filter(x => x[3]), sv = SUBV[c.id + '|' + fz] || '';
   const cuerpo = sv === 'chats' ? chatsHTML(c) : sv === 'inv' ? invHTML(c) : sv === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : sv === 'ig' ? igHTML(c) : sv === 'ventas' ? ventasHTML(c) : '';
   return `${procesoHTML(c, fz)}${s.length ? `<div class="tabs sub" role="tablist">${s.map(x => `<button type="button" class="tab" data-sub="${x[0]}" data-fz="${fz}" aria-selected="${sv === x[0]}"><span class="tab-ic">${x[1]}</span><b>${x[2]}</b></button>`).join('')}</div>${cuerpo}` : ''}`;
@@ -1034,7 +1036,7 @@ function pintarDetalle() {
   if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { unidad: 'pesos', hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
     c.informe = Object.assign({}, c.informe || {}, { roi }); RAB[c.id + 3] = true; pintar(); await accion({ accion: 'roi', id: c.id, roi }, 'Meta y ROI guardados ✓'); };
   document.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const k = c.id + '|' + b.dataset.fz; SUBV[k] = SUBV[k] === b.dataset.sub ? '' : b.dataset.sub; pintar(); });
-  document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); cx.proceso[PROC.find(p => p[0].startsWith('Arreglos rápidos'))[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
+  document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
   document.querySelectorAll('[data-proc]').forEach(x => x.onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.proceso = Object.assign({}, cx.proceso || {}); cx.proceso[x.dataset.proc] = x.dataset.sig; c.conexiones = cx; cx.paso_plan = pasoPlanAuto(c); pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Paso actualizado ✓'); });
   if ($('dgGuardar')) $('dgGuardar').onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.diag_nota = $('dgNota').value; c.conexiones = cx; await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Nota guardada ✓'); };
