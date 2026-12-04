@@ -1,137 +1,141 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Árbol del asistente Le Belle</title>
+<title>Mapa del asistente Le Belle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE everyday: herramienta de trabajo de Paula, dentro del CRM oscuro de LE CODE ONE
-   IDEA un árbol cronológico que crece hacia abajo: tronco = la conversación en el tiempo, ramas = cada botón
-   PICTURE el árbol mismo; cada rama abierta muestra la pantalla de WhatsApp que ve la clienta
-   COLOUR fondo vino casi negro, rosa #E0628F (normal), ámbar (pauta), verde (automático), burbujas de WhatsApp
-   TYPE Cormorant Garamond (lettering de Le Belle) para títulos + Inter
-   LAYOUT laptop: árbol a la izquierda, pantalla de la rama abierta a la derecha (sticky); teléfono: pantalla debajo de cada rama */
-:root{color-scheme:dark;--bg:#140b10;--panel:#1f1219;--line:#3a2430;--ink:#f6eaf0;--soft:#bfa7b3;--rosa:#E0628F;--pauta:#f2a541;--auto:#5fc49a;--wa:#0b5e54;--wabg:#ece5dd}
+/* VOICE everyday: herramienta de Paula dentro del CRM oscuro de LE CODE ONE
+   IDEA un mapa conceptual: la conversación baja en el tiempo y se ramifica en cada botón
+   PICTURE el mapa completo (cajas + rutas curvas) que se abre y se cierra por ramas; la ruta elegida se ilumina
+   COLOUR fondo vino casi negro, rosa = normal, ámbar = pauta, verde = automático; pantalla de WhatsApp al lado
+   TYPE Cormorant Garamond (Le Belle) + Inter
+   LAYOUT laptop: mapa a la izquierda con scroll, teléfono fijo a la derecha; teléfono: mapa arriba, pantalla abajo */
+:root{color-scheme:dark;--bg:#140b10;--panel:#1f1219;--line:#4a2e3c;--ink:#f6eaf0;--soft:#bfa7b3;--rosa:#E0628F;--pauta:#f2a541;--auto:#5fc49a;--wa:#0b5e54;--wabg:#ece5dd}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
-h1{font:700 clamp(30px,4vw,44px)/1.05 "Cormorant Garamond",serif;letter-spacing:-.01em;margin:0}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
-.top p{margin:4px 0 0;color:var(--soft);max-width:60ch}
-.ley{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
-.ley i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.acc{display:flex;gap:8px}
-.acc button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font:600 13px Inter;cursor:pointer}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;padding:16px max(3vw,16px) 10px}
+h1{font:700 clamp(26px,3.4vw,38px)/1.05 "Cormorant Garamond",serif;margin:0}
+.top p{margin:4px 0 0;color:var(--soft);max-width:62ch}
+.ley{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--soft)}
+.ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.acc button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 12.5px Inter;cursor:pointer}
 .acc button:hover{border-color:var(--rosa)}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start}
-.tree,.tree ul{list-style:none;margin:0;padding:0}
-.tree ul{margin-left:22px;padding-left:18px;border-left:2px solid var(--line)}
-.tree li{position:relative;margin:6px 0}
-.tree ul>li::before{content:"";position:absolute;left:-18px;top:22px;width:16px;border-top:2px solid var(--line)}
-.n{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink);font:inherit;cursor:pointer}
-.n:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
-.n.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
-.n .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
-.n b{display:block;font-weight:600}
-.n small{display:block;color:var(--soft);font-size:13px}
-.n .ch{color:var(--soft);font-size:13px;white-space:nowrap}
-.hoja .ch{visibility:hidden}
-.etapa>.n{background:color-mix(in srgb,var(--c) 14%,var(--panel));padding:12px 14px}
-.etapa>.n b{font:700 21px/1.1 "Cormorant Garamond",serif}
-.side{position:sticky;top:16px}
-.side h2{font:700 24px/1.1 "Cormorant Garamond",serif;margin:0 0 4px}
-.side p.q{color:var(--soft);margin:0 0 12px;font-size:14px}
-.phone{background:#111;border-radius:30px;padding:10px;max-width:340px;margin:0 auto;box-shadow:0 0 0 1px #2a2a2a}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:0 max(3vw,16px) 20px}
+.lienzo{overflow:auto;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle at 1px 1px,#2a1822 1px,transparent 1.5px) 0 0/22px 22px,var(--bg);height:min(78vh,860px)}
+.mapa{position:relative;transform-origin:0 0}
+.mapa svg{position:absolute;inset:0;overflow:visible}
+.mapa path{fill:none;stroke:var(--line);stroke-width:2}
+.mapa path.ruta{stroke:var(--c);stroke-width:3}
+.nd{position:absolute;width:176px;min-height:62px;padding:8px 10px 8px 10px;border-radius:14px;background:var(--panel);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink);text-align:left;font:inherit;cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:6px;align-content:start}
+.nd:hover{border-color:var(--c)}
+.nd.ruta{background:color-mix(in srgb,var(--c) 16%,var(--panel));border-color:var(--c)}
+.nd.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
+.nd .ic{font-size:16px;line-height:1.3}
+.nd b{display:block;font-weight:600;font-size:13px;line-height:1.25}
+.nd small{display:block;color:var(--soft);font-size:11.5px;line-height:1.3;margin-top:2px}
+.nd .mas{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--c);color:#1a0d14;border-radius:99px;font:700 11px Inter;padding:1px 8px;white-space:nowrap}
+.nd.raiz{width:200px}.nd.raiz b{font:700 18px/1.1 "Cormorant Garamond",serif}
+.lado{position:sticky;top:12px;align-self:start}
+.lado h2{font:700 22px/1.1 "Cormorant Garamond",serif;margin:0 0 2px}
+.lado p.q{color:var(--soft);margin:0 0 10px;font-size:13px}
+.miga{font-size:12px;color:var(--soft);margin-bottom:8px}
+.phone{background:#111;border-radius:30px;padding:9px;box-shadow:0 0 0 1px #2a2a2a}
 .scr{background:var(--wabg);border-radius:22px;overflow:hidden}
-.wh{background:var(--wa);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:14px}
-.wh .av{width:30px;height:30px;border-radius:50%;background:#d9a99b;display:grid;place-items:center;font:700 12px Inter;color:#4a2a22}
-.wh small{display:block;opacity:.8;font-size:12px}
-.msgs{padding:12px;display:grid;gap:7px;color:#1b1b1b;font-size:14px;min-height:220px}
-.m{max-width:85%;padding:7px 10px;border-radius:10px;background:#fff;white-space:pre-line;box-shadow:0 1px 0 #0001}
+.wh{background:var(--wa);color:#fff;padding:9px 13px;display:flex;gap:10px;align-items:center;font-size:13.5px}
+.wh .av{width:28px;height:28px;border-radius:50%;background:#d9a99b;display:grid;place-items:center;font:700 11px Inter;color:#4a2a22}
+.wh small{display:block;opacity:.8;font-size:11.5px}
+.msgs{padding:11px;display:grid;gap:7px;color:#1b1b1b;font-size:13.5px;min-height:200px;max-height:520px;overflow:auto}
+.m{max-width:86%;padding:7px 10px;border-radius:10px;background:#fff;white-space:pre-line;box-shadow:0 1px 0 #0001}
 .m.c{justify-self:end;background:#d9fdd3}
-.m.nota{justify-self:center;max-width:95%;background:#fff3cd;color:#6b5000;font-size:12.5px;text-align:center}
-.wb{max-width:85%;display:block;width:85%;background:#fff;border:0;border-radius:10px;padding:8px;color:#0a7cff;font:600 14px Inter;cursor:pointer;text-align:center}
+.m.nota{justify-self:center;max-width:96%;background:#fff3cd;color:#6b5000;font-size:12px;text-align:center}
+.wb{width:86%;background:#fff;border:0;border-radius:10px;padding:7px;color:#0a7cff;font:600 13.5px Inter;cursor:pointer}
 .wb:hover{background:#f2f7ff}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.cards img{width:100%;border-radius:8px;display:block}
-.flowf{background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;display:grid;gap:4px}
-.flowf span{border:1px solid #ddd;border-radius:6px;padding:3px 6px;color:#444}
-.cal{display:flex;gap:5px;flex-wrap:wrap}.cal span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e7f6ec;color:#1b7a3d;font-weight:600;font-size:12px}.cal span.x{background:none;color:#bbb;text-decoration:line-through}
-.note{margin-top:12px;color:var(--soft);font-size:13px}
-.inline{display:none;margin:8px 0 4px}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.side{display:none}.inline.on{display:block}}
-@media(prefers-reduced-motion:no-preference){.tree ul{animation:abre .2s ease-out}}
-@keyframes abre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cards img{width:100%;border-radius:8px;display:block}
+.flowf{background:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;display:grid;gap:4px}.flowf span{border:1px solid #ddd;border-radius:6px;padding:3px 6px;color:#444}
+.cal{display:flex;gap:5px;flex-wrap:wrap}.cal span{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e7f6ec;color:#1b7a3d;font-weight:600;font-size:12px}.cal span.x{background:none;color:#bbb;text-decoration:line-through}
+.note{color:var(--soft);font-size:12.5px;padding:0 max(3vw,16px) 18px;margin:0}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.lado{position:static}.lienzo{height:62vh}}
+@media(prefers-reduced-motion:no-preference){.nd{transition:left .25s,top .25s,background .2s}}
 </style>
 
-<div class="band">
-  <div class="top">
-    <div><h1>Así responde el asistente de Le Belle</h1>
-      <p>Toca cada paso para abrir sus ramas. A la derecha ves la pantalla que le llega a la clienta, y sus botones te llevan a la rama que abren.</p></div>
-    <div>
-      <div class="ley"><span><i style="background:var(--rosa)"></i>Escribe normal</span><span><i style="background:var(--pauta)"></i>Llega por la pauta</span><span><i style="background:var(--auto)"></i>Automático</span></div>
-      <div class="acc" style="margin-top:10px"><button id="abrir">Abrir todo</button><button id="cerrar">Cerrar todo</button></div>
-    </div>
-  </div>
-  <div class="grid">
-    <ul class="tree" id="tree"></ul>
-    <aside class="side" id="side"></aside>
-  </div>
-  <p class="note">Muestra con el menú final aprobado por Paula el 4-dic (4 botones en 2 mensajes). Los nombres y la cita son de ejemplo.</p>
+<div class="top">
+  <div><h1>Mapa del asistente de Le Belle</h1>
+    <p>La conversación baja en el tiempo y se abre en ramas. Toca una caja para abrir sus ramas y ver la pantalla que le llega a la clienta; los botones de la pantalla te llevan por su ruta.</p></div>
+  <div><div class="ley"><span><i style="background:var(--rosa)"></i>Escribe normal</span><span><i style="background:var(--pauta)"></i>Llega por la pauta</span><span><i style="background:var(--auto)"></i>Automático</span></div>
+    <div class="acc"><button id="todo">Abrir todo</button><button id="cerrar">Cerrar todo</button><button id="menos">−</button><button id="mas">+</button></div></div>
 </div>
+<div class="wrap">
+  <div class="lienzo" id="lienzo"><div class="mapa" id="mapa"><svg id="lineas"></svg></div></div>
+  <aside class="lado" id="lado"></aside>
+</div>
+<p class="note">Muestra con el menú final aprobado por Paula el 4-dic. Nombres y citas de ejemplo.</p>
 
 <script>
 {
 const R='var(--rosa)',P='var(--pauta)',A='var(--auto)';
 const b=t=>({b:t}),c=t=>({c:t}),n=t=>({n:t}),btn=(l,go)=>({btn:l,go});
-const T=[
- {id:'escribe',e:1,i:'💬',c:R,t:'La clienta escribe',s:'El bot revisa quién es antes de responder',
-  sc:[c('Hola, info por fa'),n('El bot mira: ¿es otro bot? ¿viene del anuncio? ¿ya tiene cita?')],k:[
-  {id:'bot',i:'🤖',c:A,t:'¿Es otro bot? (Tigo, bancos…)',s:'No le responde y te avisa una vez',sc:[c('Si nos escribes para consultas de Tigo, haz clic aquí 👉'),n('Freno anti-bot: no contesta\nA Paula le llega: 🤖 Otro bot le está escribiendo a Le Belle')]},
-  {id:'pauta',i:'📣',c:P,t:'Llega por la pauta',s:'Tocó el anuncio del Set 3D',sc:[c('¡Hola! Quiero más información'),{img:['set-3d']},b('Hola bella 🌸 Somos Le Belle Lashes, pestañas a domicilio en Medellín\nSet 3D · $80.000 + $10.000 de domicilio\nPagas al terminar ✨'),btn('📅 Agendar la promo','p-agenda'),btn('✨ Ver otros efectos','efectos'),btn('❓ Preguntas','preguntas')],k:[
-    {id:'p-agenda',i:'📝',c:P,t:'Agendar la promo',s:'Formulario con el Set 3D promo ya escogido',sc:[c('Agendar la promo'),b('¡Qué rico, bella! 💕 Llena tus datos aquí 👇'),{form:['Efecto: Set 3D promo · $80.000 (ya escogido)','Nombre','Cumpleaños 🎂','Barrio y dirección']},n('Sigue igual que Agendar: día y hora → ubicación')],k:[
-      {id:'p-ok',i:'✅',c:P,t:'¡Agendada con el precio de la promo!',s:'Solo si llenó todo y mandó su ubicación',sc:[b('¡Agendada! ✨\nSet 3D promo · sábado 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $80.000 + $10.000 = $90.000, se paga al terminar')]}]},
-    {id:'p-nada',i:'⏰',c:A,t:'Si no responde',s:'Al otro día, UNA sola vez',sc:[n('Al otro día · no tiene cita'),b('Hola bella, ¿qué tal te pareció la promo? 🌸 ¿Tienes alguna duda o te ayudo a agendar?'),btn('📅 Agendar la promo','p-agenda'),btn('❓ Preguntas','preguntas')]}]},
-  {id:'menu',i:'🌸',c:R,t:'Escribe normal: el menú',s:'Igual para todas: nueva, con cita o cita hoy',sc:[c('Hola'),b('¡Hola, Sofía! 🌸'),btn('📅 Agendar','agendar'),btn('🗓️ Mi cita','micita'),b('¿En qué te ayudo? 💕'),btn('✨ Efectos y precios','efectos'),btn('❓ Preguntas','preguntas')],k:[
-    {id:'agendar',i:'📅',c:R,t:'Agendar',s:'Datos → día y hora → ubicación → ¡Agendada!',sc:[c('📅 Agendar'),b('¡Claro, bella! 🌸 ¿Ya sabes qué efecto quieres?'),btn('✅ Sí, ya sé','datos'),btn('✨ Ayúdame a escoger','efectos')],k:[
-      {id:'datos',i:'📝',c:R,t:'1 · Sus datos',s:'Formulario dentro de WhatsApp',sc:[b('¡Listo! Llena tus datos aquí 👇'),{form:['Nombre','Cumpleaños 🎂','Barrio','Casa o apartamento','Dirección, torre y apto','Efecto','¿Tienes pestañas puestas?']}]},
-      {id:'dia',i:'🗓️',c:R,t:'2 · Día y hora',s:'Solo salen los días con espacio en tu Calendar',sc:[{cal:1},n('Horas libres del sábado: 9:00 · 11:00 · 1:00 pm')]},
-      {id:'ubic',i:'📍',c:R,t:'3 · Ubicación (obligatoria)',s:'Sin ubicación no se agenda ni se aparta nada',sc:[b('Gracias, Sofía 💕 Para llegar sin perdernos, compárteme tu ubicación 👇'),btn('📍 Enviar ubicación','ok'),c('Ahorita no estoy en la casa, te la mando más tarde'),b('Tranquila, bella 🌸 Cuando la tengas me la mandas y te muestro los espacios libres en ese momento 💕')]},
-      {id:'ok',i:'✅',c:R,t:'4 · ¡Agendada!',s:'Queda en tu Calendar con link de Waze y te llega el aviso',sc:[b('¡Agendada! ✨\nSet 3D · sábado 5 a las 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $115.000 + $10.000 domicilio, se paga al terminar\nTe recuerdo el día de tu cita 🌸')]}]},
-    {id:'micita',i:'🗓️',c:R,t:'Mi cita',s:'Busca su número en las citas guardadas',k:[
-      {id:'con',i:'💕',c:R,t:'Tiene cita',s:'Se la muestra, sin botones',sc:[c('🗓️ Mi cita'),b('Tu cita es el sábado 5 a las 9 am 🌸\nSet 3D · Laureles')],k:[
-        {id:'cambia',i:'🔁',c:R,t:'Escribe que la quiere cambiar',s:'Le sale el calendario otra vez',sc:[c('¿La puedo pasar para el lunes?'),{cal:1}]},
-        {id:'cancela',i:'❌',c:R,t:'Escribe que no puede',s:'Primero le ofrece moverla',sc:[c('No voy a poder ir 😔'),b('¿Prefieres que la movamos para otro día?'),btn('🔁 Sí, reprogramar','cambia'),btn('❌ No, cancelar','cancela')]}]},
-      {id:'hoy',i:'🚗',c:R,t:'Tiene cita hoy',s:'Ve que la extensionista va en camino',sc:[c('🗓️ Mi cita'),b('Hoy es tu cita a las 2 pm 🌸 Tu extensionista ya va en camino 🚗'),btn('💬 Hablar con la asesora','menu')]},
-      {id:'sin',i:'🌸',c:R,t:'No tiene cita',s:'Le ofrece agendar',sc:[c('🗓️ Mi cita'),b('No encuentro una cita con tu número 🌸 ¿Te ayudo a agendar?'),btn('📅 Agendar cita','agendar')]}]},
-    {id:'efectos',i:'✨',c:R,t:'Efectos y precios',s:'Las 6 tarjetas con foto, sin precio del retoque',sc:[c('✨ Efectos y precios'),{img:['set-natural','set-pestanina','set-2d','set-3d','set-4d','set-hawaiiano']},b('Natural y Pestañina $100.000 · 2D y 3D $115.000 · 4D y Hawaiano $130.000 (+ $10.000 de domicilio)\nSe retocan cada 15 a 20 días 🌸'),btn('📅 Agendar','agendar')]},
-    {id:'preguntas',i:'❓',c:R,t:'Preguntas',s:'Las frecuentes, con su respuesta lista',sc:[c('❓ Preguntas'),b('¿Qué te gustaría saber, bella? 🌸'),btn('¿Cada cuánto el retoque?','retoque'),btn('¿Duele? ¿Daña mis pestañas?','preguntas'),btn('¿Cómo pago?','preguntas')],k:[
-      {id:'retoque',i:'💅',c:R,t:'¿Cada cuánto el retoque?',s:'Si no sabe su efecto, se lo pregunta',sc:[b('Cada 15 a 20 días, para que se vean siempre lindas 🌸 ¿Qué efecto tienes?'),btn('Natural o Pestañina','retoque'),btn('2D o 3D','retoque'),btn('4D o Hawaiano','retoque'),b('Tu retoque vale $65.000, con el domicilio incluido 💕')]}]},
-    {id:'libre',i:'✍️',c:R,t:'Escribe lo que quiera',s:'El cerebro IA le responde (también audios)',sc:[c('¿Van hasta Envigado?'),b('¡Sí, bella! 🌸 Vamos a Medellín, Envigado, Sabaneta, Itagüí y Bello.')]}]}]},
- {id:'diacita',e:1,i:'📆',c:A,t:'El día de la cita',s:'Todo sale solo',k:[
-  {id:'recu',i:'⏰',c:A,t:'Recordatorio en la mañana',s:'Con la hora y el set',sc:[b('Hola Sofía 😊 Hoy tenemos tu cita de Set 3D a las 9:00 am. ¡Nos vemos! 💕')]},
-  {id:'camino',i:'🚗',c:A,t:'"Voy en camino"',s:'Le escribes a CODE "voy en camino a Sofía"',sc:[n('Paula → CODE: voy en camino a Sofía'),b('Sofía, tu extensionista ya está en camino 🚗💕 Llega en unos 20 minutos 🌸')]}]},
- {id:'despues',e:1,i:'💛',c:A,t:'Después',s:'Para que vuelvan',k:[
-  {id:'cumple',i:'🎂',c:A,t:'Cumpleaños',s:'8 am, solo clientas fieles (3+ citas en 6 meses)',sc:[b('¡Feliz cumpleaños, Sofía! 🎂🌸 Hoy celebramos tu vida y todo lo bonito que eres… Con todo nuestro cariño, Le Belle ✨'),n('A Paula le llega el aviso · el día 1 recibe la lista del mes')]}]}
-];
-const byId={},parent={};
-const walk=(a,p)=>a.forEach(x=>{byId[x.id]=x;parent[x.id]=p;if(x.k)walk(x.k,x.id)});walk(T,null);
-const open=new Set(['escribe','menu']);let sel='menu';
+const DIA=(id)=>({id:id,i:'📆',c:A,t:'El día de la cita',s:'Todo sale solo',k:[
+  {id:id+'-r',i:'⏰',c:A,t:'Recordatorio',s:'En la mañana, con hora y set',sc:[b('Hola Sofía 😊 Hoy tenemos tu cita de Set 3D a las 9:00 am. ¡Nos vemos! 💕')],k:[
+   {id:id+'-v',i:'🚗',c:A,t:'"Voy en camino"',s:'Le escribes a CODE y le llega a ella',sc:[n('Paula → CODE: voy en camino a Sofía'),b('Sofía, tu extensionista ya está en camino 🚗💕 Llega en unos 20 minutos 🌸')],k:[
+    {id:id+'-c',i:'🎂',c:A,t:'Después: cumpleaños',s:'8 am, clientas fieles (3+ citas en 6 meses)',sc:[b('¡Feliz cumpleaños, Sofía! 🎂🌸 Hoy celebramos tu vida y todo lo bonito que eres… Con todo nuestro cariño, Le Belle ✨'),n('A Paula le llega el aviso · el día 1 recibe la lista del mes')]}]}]}]});
+const RAIZ={id:'escribe',i:'💬',c:R,t:'La clienta escribe',s:'El bot revisa quién es',sc:[c('Hola, info por fa'),n('El bot mira: ¿es otro bot? ¿viene del anuncio? ¿ya tiene cita?')],k:[
+ {id:'bot',i:'🤖',c:A,t:'¿Es otro bot?',s:'Tigo, bancos… no responde',sc:[c('Si nos escribes para consultas de Tigo, haz clic aquí 👉'),n('Freno anti-bot: no contesta\nA Paula: 🤖 Otro bot le está escribiendo a Le Belle')]},
+ {id:'pauta',i:'📣',c:P,t:'Llega por la pauta',s:'Tocó el anuncio del Set 3D',sc:[c('¡Hola! Quiero más información'),{img:['set-3d']},b('Hola bella 🌸 Somos Le Belle Lashes, pestañas a domicilio en Medellín\nSet 3D · $80.000 + $10.000 de domicilio\nPagas al terminar ✨'),btn('📅 Agendar la promo','p-agenda'),btn('✨ Ver otros efectos','efectos'),btn('❓ Preguntas','preguntas')],k:[
+   {id:'p-agenda',i:'📝',c:P,t:'Agendar la promo',s:'Set 3D promo ya escogido',sc:[c('Agendar la promo'),b('¡Qué rico, bella! 💕 Llena tus datos aquí 👇'),{form:['Efecto: Set 3D promo · $80.000 (ya escogido)','Nombre','Cumpleaños 🎂','Barrio y dirección']},n('Luego día y hora → ubicación')],k:[
+     {id:'p-ok',i:'✅',c:P,t:'¡Agendada! $90.000',s:'Solo con todo lleno + ubicación',sc:[b('¡Agendada! ✨\nSet 3D promo · sábado 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $80.000 + $10.000 = $90.000, se paga al terminar')],k:[DIA('dia-p')]}]},
+   {id:'p-nada',i:'⏰',c:A,t:'Si no responde',s:'Al otro día, UNA sola vez',sc:[n('Al otro día · no tiene cita'),b('Hola bella, ¿qué tal te pareció la promo? 🌸 ¿Tienes alguna duda o te ayudo a agendar?'),btn('📅 Agendar la promo','p-agenda'),btn('❓ Preguntas','preguntas')]}]},
+ {id:'menu',i:'🌸',c:R,t:'Escribe normal: menú',s:'Igual para todas',sc:[c('Hola'),b('¡Hola, Sofía! 🌸'),btn('📅 Agendar','agendar'),btn('🗓️ Mi cita','micita'),b('¿En qué te ayudo? 💕'),btn('✨ Efectos y precios','efectos'),btn('❓ Preguntas','preguntas')],k:[
+   {id:'agendar',i:'📅',c:R,t:'Agendar',s:'¿Ya sabe qué efecto?',sc:[c('📅 Agendar'),b('¡Claro, bella! 🌸 ¿Ya sabes qué efecto quieres?'),btn('✅ Sí, ya sé','datos'),btn('✨ Ayúdame a escoger','efectos')],k:[
+     {id:'datos',i:'📝',c:R,t:'1 · Sus datos',s:'Formulario en WhatsApp',sc:[b('¡Listo! Llena tus datos aquí 👇'),{form:['Nombre','Cumpleaños 🎂','Barrio','Casa o apartamento','Dirección, torre y apto','Efecto','¿Tienes pestañas puestas?']}],k:[
+       {id:'dia',i:'🗓️',c:R,t:'2 · Día y hora',s:'Solo días con espacio',sc:[{cal:1},n('Horas libres del sábado: 9:00 · 11:00 · 1:00 pm')],k:[
+         {id:'ubic',i:'📍',c:R,t:'3 · Ubicación',s:'Obligatoria: sin ella no se agenda',sc:[b('Gracias, Sofía 💕 Para llegar sin perdernos, compárteme tu ubicación 👇'),btn('📍 Enviar ubicación','ok'),c('Te la mando más tarde'),b('Tranquila, bella 🌸 Cuando la tengas me la mandas y te muestro los espacios libres en ese momento 💕')],k:[
+           {id:'ok',i:'✅',c:R,t:'4 · ¡Agendada!',s:'Calendar + Waze + aviso',sc:[b('¡Agendada! ✨\nSet 3D · sábado 5 a las 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $115.000 + $10.000 domicilio, se paga al terminar\nTe recuerdo el día de tu cita 🌸')],k:[DIA('dia-n')]}]}]}]}]},
+   {id:'micita',i:'🗓️',c:R,t:'Mi cita',s:'Busca su número',sc:[c('🗓️ Mi cita'),n('Busca su número en las citas guardadas')],k:[
+     {id:'con',i:'💕',c:R,t:'Tiene cita',s:'Se la muestra, sin botones',sc:[c('🗓️ Mi cita'),b('Tu cita es el sábado 5 a las 9 am 🌸\nSet 3D · Laureles')],k:[
+       {id:'cambia',i:'🔁',c:R,t:'La quiere cambiar',s:'Vuelve el calendario',sc:[c('¿La puedo pasar para el lunes?'),{cal:1}]},
+       {id:'cancela',i:'❌',c:R,t:'No puede ir',s:'Primero ofrece moverla',sc:[c('No voy a poder ir 😔'),b('¿Prefieres que la movamos para otro día?'),btn('🔁 Sí, reprogramar','cambia'),btn('❌ No, cancelar','cancela')]}]},
+     {id:'hoy',i:'🚗',c:R,t:'Cita hoy',s:'Va en camino',sc:[c('🗓️ Mi cita'),b('Hoy es tu cita a las 2 pm 🌸 Tu extensionista ya va en camino 🚗'),btn('💬 Hablar con la asesora','menu')]},
+     {id:'sin',i:'🌸',c:R,t:'No tiene cita',s:'Le ofrece agendar',sc:[c('🗓️ Mi cita'),b('No encuentro una cita con tu número 🌸 ¿Te ayudo a agendar?'),btn('📅 Agendar cita','agendar')]}]},
+   {id:'efectos',i:'✨',c:R,t:'Efectos y precios',s:'6 tarjetas con foto',sc:[c('✨ Efectos y precios'),{img:['set-natural','set-pestanina','set-2d','set-3d','set-4d','set-hawaiiano']},b('Natural y Pestañina $100.000 · 2D y 3D $115.000 · 4D y Hawaiano $130.000 (+ $10.000 de domicilio)\nSe retocan cada 15 a 20 días 🌸'),btn('📅 Agendar','agendar')]},
+   {id:'preguntas',i:'❓',c:R,t:'Preguntas',s:'Frecuentes con respuesta',sc:[c('❓ Preguntas'),b('¿Qué te gustaría saber, bella? 🌸'),btn('¿Cada cuánto el retoque?','retoque')],k:[
+     {id:'retoque',i:'💅',c:R,t:'¿Retoque?',s:'Pregunta su efecto',sc:[b('Cada 15 a 20 días 🌸 ¿Qué efecto tienes?'),btn('Natural o Pestañina','retoque'),btn('2D o 3D','retoque'),btn('4D o Hawaiano','retoque'),b('Tu retoque vale $65.000, con el domicilio incluido 💕')]}]},
+   {id:'libre',i:'✍️',c:R,t:'Escribe lo que quiera',s:'Responde la IA (también audios)',sc:[c('¿Van hasta Envigado?'),b('¡Sí, bella! 🌸 Vamos a Medellín, Envigado, Sabaneta, Itagüí y Bello.')]}]}]};
+const byId={},padre={};const walk=(x,p)=>{byId[x.id]=x;padre[x.id]=p;(x.k||[]).forEach(y=>walk(y,x.id))};walk(RAIZ,null);
+const abiertos=new Set(['escribe','menu']);let sel='menu',zoom=1;
+const W=176,GX=22,GY=64,H=66;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const screen=x=>{if(!x.sc)return'<p class="q">Abre una de sus ramas para ver la pantalla.</p>';
- const it=x.sc.map(m=>m.b?`<div class="m">${esc(m.b)}</div>`:m.c?`<div class="m c">${esc(m.c)}</div>`:m.n?`<div class="m nota">${esc(m.n)}</div>`:m.btn?`<button class="wb" data-go="${m.go}">${esc(m.btn)}</button>`:m.img?`<div class="cards" style="${m.img.length==1?'grid-template-columns:minmax(0,.7fr)':''}">${m.img.map(i=>`<img src="${i}.jpg" alt="${i}">`).join('')}</div>`:m.form?`<div class="flowf"><b>Tu cita en Le Belle 🌸</b>${m.form.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:m.cal?`<div class="m" style="max-width:95%"><b>Escoge tu día 🗓️</b><div class="cal" style="margin-top:6px">${['1','2','3','4','5','7','8','9','10','12'].map((d,i)=>`<span class="${[0,1,3,7].includes(i)?'x':''}">${d}</span>`).join('')}</div></div>`:'').join('');
- return `<div class="phone"><div class="scr"><div class="wh"><span class="av">LB</span><span>Le Belle Lashes<small>en línea</small></span></div><div class="msgs">${it}</div></div></div>`};
-const li=x=>{const k=x.k&&x.k.length,o=open.has(x.id);
- return `<li class="${x.e?'etapa':''} ${k?'':'hoja'}" style="--c:${x.c}"><button class="n ${sel===x.id?'sel':''}" data-id="${x.id}" aria-expanded="${k?o:''}"><span class="dot">${x.i}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ch">${k?(o?'▾ cerrar':'▸ '+k+' ramas'):''}</span></button>
- <div class="inline ${sel===x.id?'on':''}">${sel===x.id?screen(x):''}</div>${k&&o?`<ul>${x.k.map(li).join('')}</ul>`:''}</li>`};
-const tree=document.getElementById('tree'),side=document.getElementById('side');
-const draw=()=>{tree.innerHTML=T.map(li).join('');const x=byId[sel];side.innerHTML=`<h2>${esc(x.t)}</h2><p class="q">${esc(x.s)}</p>${screen(x)}`};
-const ir=id=>{let p=id;while(p){open.add(p);p=parent[p]}sel=id;draw();const el=tree.querySelector(`[data-id="${id}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'})};
+const hijos=x=>abiertos.has(x.id)?(x.k||[]):[];
+function medir(x){const h=hijos(x);x._w=h.length?h.reduce((s,y)=>s+medir(y),0)+GX*(h.length-1):W;x._w=Math.max(x._w,W);return x._w}
+function ubicar(x,izq,d){x._d=d;x._y=d*(H+GY);const h=hijos(x);if(!h.length){x._x=izq+(x._w-W)/2;return}
+ let cur=izq;h.forEach(y=>{ubicar(y,cur,d+1);cur+=y._w+GX});x._x=(h[0]._x+h[h.length-1]._x)/2}
+const ruta=()=>{const r=new Set;let p=sel;while(p){r.add(p);p=padre[p]}return r};
+const mapa=document.getElementById('mapa'),svg=document.getElementById('lineas'),lado=document.getElementById('lado'),lienzo=document.getElementById('lienzo');
+function pantalla(x){if(!x.sc)return'<p class="q">Abre sus ramas para ver cada pantalla.</p>';
+ const it=x.sc.map(m=>m.b?`<div class="m">${esc(m.b)}</div>`:m.c?`<div class="m c">${esc(m.c)}</div>`:m.n?`<div class="m nota">${esc(m.n)}</div>`:m.btn?`<button class="wb" data-go="${m.go}">${esc(m.btn)}</button>`:m.img?`<div class="cards" style="${m.img.length==1?'grid-template-columns:minmax(0,.7fr)':''}">${m.img.map(i=>`<img src="${i}.jpg" alt="${i}">`).join('')}</div>`:m.form?`<div class="flowf"><b>Tu cita en Le Belle 🌸</b>${m.form.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:m.cal?`<div class="m" style="max-width:96%"><b>Escoge tu día 🗓️</b><div class="cal" style="margin-top:6px">${['1','2','3','4','5','7','8','9','10','12'].map((d,i)=>`<span class="${[0,1,3,7].includes(i)?'x':''}">${d}</span>`).join('')}</div></div>`:'').join('');
+ return `<div class="phone"><div class="scr"><div class="wh"><span class="av">LB</span><span>Le Belle Lashes<small>en línea</small></span></div><div class="msgs">${it}</div></div></div>`}
+function dibujar(){medir(RAIZ);ubicar(RAIZ,24,0);const r=ruta(),todos=[];const rec=x=>{todos.push(x);hijos(x).forEach(rec)};rec(RAIZ);
+ const ancho=RAIZ._w+48,alto=Math.max(...todos.map(x=>x._y))+H+40;
+ mapa.style.width=ancho+'px';mapa.style.height=alto+'px';mapa.style.transform=`scale(${zoom})`;
+ svg.setAttribute('width',ancho);svg.setAttribute('height',alto);
+ svg.innerHTML=todos.filter(x=>padre[x.id]&&hijos(byId[padre[x.id]]).includes(x)).map(x=>{const p=byId[padre[x.id]],x1=p._x+W/2,y1=p._y+H,x2=x._x+W/2,y2=x._y,m=(y1+y2)/2;
+  return `<path class="${r.has(x.id)?'ruta':''}" style="--c:${x.c}" d="M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}"/>`}).join('');
+ mapa.querySelectorAll('.nd').forEach(e=>e.remove());
+ mapa.insertAdjacentHTML('beforeend',todos.map(x=>{const k=(x.k||[]).length,o=abiertos.has(x.id);
+  return `<button class="nd${x.id==='escribe'?' raiz':''}${r.has(x.id)?' ruta':''}${sel===x.id?' sel':''}" data-id="${x.id}" style="--c:${x.c};left:${x._x}px;top:${x._y}px"><span class="ic">${x.i}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${k?`<span class="mas">${o?'▴ cerrar':'▾ '+k+(k>1?' ramas':' rama')}</span>`:''}</button>`}).join(''));
+ const x=byId[sel],miga=[...r].reverse().map(i=>esc(byId[i].t)).join(' → ');
+ lado.innerHTML=`<div class="miga">${miga}</div><h2>${esc(x.t)}</h2><p class="q">${esc(x.s)}</p>${pantalla(x)}`}
+function ir(id){let p=padre[id];while(p){abiertos.add(p);p=padre[p]}sel=id;dibujar();
+ const n=byId[id];lienzo.scrollTo({left:Math.max(0,n._x*zoom-lienzo.clientWidth/2+W/2),top:Math.max(0,n._y*zoom-80),behavior:'smooth'})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){ir(g.dataset.go);return}
- const n=e.target.closest('.n');if(!n)return;const id=n.dataset.id,x=byId[id];
- if(x.k&&x.k.length){if(open.has(id)&&sel===id)open.delete(id);else open.add(id)}sel=id;draw()});
-document.getElementById('abrir').onclick=()=>{Object.keys(byId).forEach(i=>open.add(i));draw()};
-document.getElementById('cerrar').onclick=()=>{open.clear();sel='escribe';draw()};
-draw();
+ const nd=e.target.closest('.nd');if(!nd)return;const id=nd.dataset.id,x=byId[id];
+ if((x.k||[]).length){if(abiertos.has(id)&&sel===id)abiertos.delete(id);else abiertos.add(id)}sel=id;dibujar()});
+document.getElementById('todo').onclick=()=>{Object.keys(byId).forEach(i=>abiertos.add(i));dibujar()};
+document.getElementById('cerrar').onclick=()=>{abiertos.clear();abiertos.add('escribe');sel='escribe';dibujar();lienzo.scrollTo(0,0)};
+document.getElementById('mas').onclick=()=>{zoom=Math.min(1.4,zoom+.15);dibujar()};
+document.getElementById('menos').onclick=()=>{zoom=Math.max(.45,zoom-.15);dibujar()};
+dibujar();
+requestAnimationFrame(()=>{lienzo.scrollLeft=Math.max(0,byId.menu._x-lienzo.clientWidth/2+W/2)});
 }
 </script>
 
