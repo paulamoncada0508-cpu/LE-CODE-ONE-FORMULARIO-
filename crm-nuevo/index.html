@@ -840,18 +840,29 @@ async function chatApi(accion, extra) {
 function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
 function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
-const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'la presencia comercial de la marca'], ['🔧 Construir', 'dejar su presencia comercial lista'], ['🧪 Probar', 'que todo funcione antes de meter plata'], ['📈 Optimizar', 'métricas y oferta → campaña → contenido → crecimiento']];
+const FASES = [['🔍 Auditar', 'conocer la marca'], ['🎨 Marca', 'logo, brandbook e imagen: si no tiene, se lo creamos'], ['📍 Canales', 'optimizar los canales que ya tiene'],
+  ['🎯 Estrategia', 'métricas, cliente ideal, oferta y dolor → primer video de pauta'], ['📈 Crecer', 'pauta, reseñas, recompra y nuevos canales'], ['🎬 Contenido', 'planeación, grabación, edición y publicación'],
+  ['🤖 Asistente', 'en paralelo: se arma apenas termina Auditar']];
+const PARALELA = 6;
 const PROC = [
   ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
-  ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1],
-  ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2], ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
-  ['Prueba obligatoria del asistente', [], 3], ['Revisión de seguridad', [], 3],
-  ['Métricas de Instagram', [], 4], ['Cliente ideal', ['Cliente ideal'], 4], ['Oferta de valor', ['Oferta', 'Decisiones'], 4], ['Primera campaña (pauta)', ['Pauta'], 4], ['Planilla de contenido', ['Planilla de contenido'], 4],
-  ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4]];
+  ['Logo e imagen de la marca', ['Logo'], 1], ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1],
+  ['Por dónde vende (canales)', [], 2], ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2],
+  ['Métricas de Instagram', [], 3], ['Cliente ideal', ['Cliente ideal'], 3], ['Oferta de valor', ['Oferta', 'Decisiones'], 3], ['Propuesta de valor y dolor de su clienta', [], 3], ['Primer video de pauta', [], 3],
+  ['Primera campaña (pauta)', ['Pauta'], 4], ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4],
+  ['Planilla de contenido', ['Planilla de contenido'], 5], ['Grabación', [], 5], ['Edición', [], 5], ['Publicación', [], 5],
+  ['Asistente', ['Asistente y pruebas'], 6], ['Embudo', ['Embudo'], 6], ['Prueba obligatoria del asistente', [], 6], ['Revisión de seguridad', [], 6]];
+// Candado: la línea principal va en orden; el Asistente (paralelo) se abre al terminar Auditar y va en orden dentro de sí.
+function candado(pasos, listo) {
+  const primero = pasos.findIndex(p => p.fz !== PARALELA && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
+  const primeroPar = pasos.findIndex(p => p.fz === PARALELA && !listo(p));
+  const lock = (p, i) => !listo(p) && (p.fz === PARALELA ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
+  return { primero, primeroPar, lock };
+}
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
 // Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
-const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria'], ['Embudo (medir desde el día 1)'],
-  ['Cliente ideal', 'Oferta', 'Bases optimizadas: bio, destacados y Google completo', 'Planilla de contenido'], ['Pauta'], ['Reseñas automáticas', 'Recompra']];
+const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria del asistente'], ['Embudo'],
+  ['Cliente ideal', 'Oferta de valor', 'Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', 'Planilla de contenido'], ['Primera campaña (pauta)'], ['Reseñas', 'Recompra']];
 function pasoPlanAuto(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
   const est = n => { const ali = (PROC.find(p => p[0] === n) || [n, []])[1], de = E.filter(e => ali.includes(e[0]));
@@ -860,7 +871,7 @@ function pasoPlanAuto(c) {
   return k;
 }
 const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones']];
-const ETAPAS_A = [['f1', '🗺️', 'Planear', 1], ['f2', '🔧', 'Construir', 2], ['f3', '🧪', 'Probar', 3], ['f4', '📈', 'Optimizar', 4]];
+const ETAPAS_A = [['f1', '🎨', 'Marca', 1], ['f2', '📍', 'Canales', 2], ['f3', '🎯', 'Estrategia', 3], ['f4', '📈', 'Crecer', 4], ['f5', '🎬', 'Contenido', 5], ['f6', '🤖', 'Asistente', 6]];
 const ARREGLOS = [['google', 'Ficha de Google básica'], ['bio', 'Link a WhatsApp en la bio'], ['precios', 'Precios y horarios al día (destacado «Precios»)']];
 const SUBV = {};
 function pasosDe(c) {
@@ -870,18 +881,19 @@ function pasosDe(c) {
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     return { n, fz, est }; });
   const listo = p => ['hecho', 'no_aplica'].includes(p.est);
-  return { pasos, listo, primero: pasos.findIndex(p => !listo(p)) };
+  const cd = candado(pasos, listo);
+  return { pasos, listo, primero: cd.primero, lock: cd.lock };
 }
 function tilesMarcaHTML(c) {
   const tile = (v, ic, t, sub, extra) => `<button type="button" class="tab${extra || ''}" role="tab" data-v="${v}"${ETAPA1.some(e => e[0] === v) ? ' data-padre="m1"' : ''} aria-selected="${vistaDet === v}"><span class="tab-ic">${ic}</span><b>${t}</b><small>${sub}</small></button>`;
   if (c.negocio === IG_PERSONAL) return `<div class="tabs" role="tablist">${tile('ig', '📊', 'Instagram y metas', 'métricas')}${tile('cont', '🗓️', 'Planeación', 'planilla de la semana')}</div>`;
-  const { pasos, listo, primero } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
-  const r1 = ETAPA1.map(e => { const i = pasos.findIndex(x => x.n.startsWith(e[3])), p = pasos[i] || { est: 'falta' }, lock = primero >= 0 && i > primero && !listo(p); return tile(e[0], lock ? '🔒' : e[1], e[2], lock ? 'Después' : (T[p.est] || 'Falta'), (listo(p) ? ' t-ok' : '') + (lock ? ' t-lock' : '') + (i === primero ? ' t-act' : '')); }).join('');
-  const r2 = ETAPAS_A.map(e => { const L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === e[3]), n = L.filter(x => listo(x[0])).length, lock = primero >= 0 && L[0][1] > primero;
+  const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
+  const r1 = ETAPA1.map(e => { const i = pasos.findIndex(x => x.n.startsWith(e[3])), p = pasos[i] || { est: 'falta' }, lock = LK(p, i); return tile(e[0], lock ? '🔒' : e[1], e[2], lock ? 'Después' : (T[p.est] || 'Falta'), (listo(p) ? ' t-ok' : '') + (lock ? ' t-lock' : '') + (i === primero ? ' t-act' : '')); }).join('');
+  const r2 = ETAPAS_A.map(e => { const L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === e[3]), n = L.filter(x => listo(x[0])).length, lock = L.every(x => LK(x[0], x[1]));
     return tile(e[0], lock ? '🔒' : e[1], e[2], `${n} de ${L.length}`, (lock ? ' t-lock' : '') + (n === L.length ? ' t-ok' : '')); }).join('');
   const enMarca = vistaDet === 'm1' || ETAPA1.some(e => e[0] === vistaDet), L1 = pasos.filter(x => x.fz === 0), n1 = L1.filter(listo).length;
   const logo = ((c.fotos || []).find(x => x.cat === 'logo') || {}).url;
-  const marca = `<button type="button" class="tab${n1 === L1.length ? ' t-ok' : ' t-act'}" role="tab" data-v="m1" aria-selected="${enMarca}"><span class="tab-ic">${logo ? `<img src="${esc(logo)}" alt="">` : '🏷️'}</span><b>Marca</b><small>${n1} de ${L1.length}</small></button>`;
+  const marca = `<button type="button" class="tab${n1 === L1.length ? ' t-ok' : ' t-act'}" role="tab" data-v="m1" aria-selected="${enMarca}"><span class="tab-ic">${logo ? `<img src="${esc(logo)}" alt="">` : '🏷️'}</span><b>Auditar</b><small>${n1} de ${L1.length}</small></button>`;
   return `<div class="tabs" role="tablist">${marca}${r2}</div>${enMarca ? `<div class="tabs sub" role="tablist">${r1}</div>` : ''}`;
 }
 function estadoPasoHTML(c, nombre) {
@@ -924,13 +936,23 @@ function canalesHTML(c) {
   return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
     <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
 }
-const ICO_PASO = [[/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
+const ICO_PASO = [[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
+const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
+function arbolHTML(c) {
+  return `<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>🌳 Cómo responde su asistente</b><a class="btn s mini" href="${ARBOL[c.negocio]}" target="_blank" rel="noopener">Abrir grande ↗</a></div>
+    <iframe src="${ARBOL[c.negocio]}" title="Árbol del asistente" loading="lazy" style="width:100%;height:820px;border:0;display:block;background:#140b10"></iframe></div>`;
+}
+function logoHTML(c) {
+  const logo = ((c.fotos || []).find(x => x.cat === 'logo') || {}).url;
+  return `<div class="card">${logo ? `<div style="display:flex;gap:14px;align-items:center"><img src="${esc(logo)}" alt="Logo" style="width:110px;height:110px;object-fit:contain;border-radius:14px;background:#fff"><p style="margin:0">✓ Ya tiene logo. Revisa que se vea bien en el perfil (redondo) y sobre fondo claro y oscuro.</p></div>`
+    : '<p style="margin:0;color:var(--suave)">No tiene logo todavía: se lo creamos en esta etapa (y su imagen: colores, letras y fotos).</p>'}</div>`;
+}
 function faseHTML(c, fz) {
-  const { pasos, listo, primero } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
+  const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
   const L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz), sv = SUBV[c.id + '|' + fz] || '';
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, '');
-  const tiles = L.map(([p, i]) => { const lock = primero >= 0 && i > primero && !listo(p), ic = (ICO_PASO.find(x => x[0].test(p.n)) || [0, '•'])[1];
+  const tiles = L.map(([p, i]) => { const lock = LK(p, i), ic = (ICO_PASO.find(x => x[0].test(p.n)) || [0, '•'])[1];
     return `<button type="button" class="tab${listo(p) ? ' t-ok' : ''}${lock ? ' t-lock' : ''}${i === primero ? ' t-act' : ''}" data-sub="${i}" data-fz="${fz}" aria-selected="${sv === String(i)}"><span class="tab-ic">${lock ? '🔒' : ic}</span><b>${esc(corto(p.n))}</b><small>${lock ? 'Después' : T[p.est] || 'Falta'}</small></button>`; }).join('');
   const extra = fz === 4 && !PROPIAS.includes(c.negocio) ? `<button type="button" class="tab" data-sub="ventas" data-fz="${fz}" aria-selected="${sv === 'ventas'}"><span class="tab-ic">💰</span><b>Ventas y cobros</b><small>comisión</small></button>` : '';
   let cuerpo = '';
@@ -938,7 +960,8 @@ function faseHTML(c, fz) {
   else if (sv !== '') { const p = pasos[+sv]; if (p) { const n = p.n, est = `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, n)}</div>`;
     const sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
     cuerpo = est + (/Guía de marca/.test(n) ? guiaHTML(c) : /Por dónde vende/.test(n) ? canalesHTML(c) : /Catálogo/.test(n) ? invHTML(c)
-      : /^Asistente/.test(n) ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.'))
+      : /^Logo/.test(n) ? logoHTML(c)
+      : /^Asistente/.test(n) ? (ARBOL[c.negocio] ? arbolHTML(c) : '') + (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.'))
       : /Métricas/.test(n) ? (IG_NEG.includes(c.negocio) ? igHTML(c) : sin('Sus métricas salen apenas conectemos su Instagram.'))
       : /contenido/.test(n) ? (((c.ficha || {}).completo_30nov || {}).planilla_semana ? `<div>${planillaHTML(c)}${ciHTML(c)}</div>` : sin('La planilla se arma en este paso.'))
       : sin('Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.')); } }
@@ -950,13 +973,13 @@ function procesoHTML(c, soloFase) {
     let est = man[n] || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     return { n, fz, est, nota: de.map(e => e[2]).filter(Boolean).join(' · ') }; });
-  const listo = p => ['hecho', 'no_aplica'].includes(p.est), primero = pasos.findIndex(p => !listo(p));
+  const listo = p => ['hecho', 'no_aplica'].includes(p.est), { primero, lock: LK } = candado(pasos, listo);
   const nL = pasos.filter(listo).length, pct = Math.round(100 * nL / pasos.length);
   const faseH = f => { const L = pasos.filter(x => x.fz === f); return `<li class="pr-fase"><b>${FASES[f][0]}</b><span>${FASES[f][1]} · ${L.filter(listo).length} de ${L.length}</span></li>`; };
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="lbl">Todo lo que ${esc(c.negocio)} debe tener listo, en orden</div><b style="color:#E7A3BC">${nL} de ${pasos.length} · ${pct}%</b></div>
     <div class="pr-barra"><i style="width:${pct}%"></i></div>
     <p style="color:var(--suave);font-size:12.5px;margin:6px 0 10px">${primero < 0 ? '🎉 Todo listo.' : `Va en la fase <b style="color:var(--texto,#F4EAEE)">${FASES[pasos[primero].fz][0]}</b>, paso <b style="color:var(--texto,#F4EAEE)">${primero + 1} · ${esc(pasos[primero].n)}</b>. Los pasos con 🔒 se abren cuando el anterior quede listo.`}</p>
-    <ol class="pr">${pasos.map((p, i) => { if (soloFase != null && p.fz !== soloFase) return ''; const lock = primero >= 0 && i > primero && p.est === 'falta', t = PROC_T[p.est] || PROC_T.falta, act = i === primero;
+    <ol class="pr">${pasos.map((p, i) => { if (soloFase != null && p.fz !== soloFase) return ''; const lock = LK(p, i), t = PROC_T[p.est] || PROC_T.falta, act = i === primero;
       return (soloFase == null && (i === 0 || pasos[i - 1].fz !== p.fz) ? faseH(p.fz) : '') + `<li class="${lock ? 'lock' : ''}${act ? ' act' : ''}${listo(p) ? ' ok' : ''}"><i>${listo(p) ? '✓' : lock ? '🔒' : i + 1}</i><div class="pr-c"><div class="pr-h"><b>${esc(p.n)}</b>
         ${lock ? '<span class="pr-e lk">🔒 Después</span>' : `<button type="button" class="pr-e ${t[0]}" data-proc="${esc(p.n)}" data-sig="${({ falta: 'parcial', parcial: 'hecho', pausada: 'hecho', hecho: 'no_aplica', no_aplica: 'falta' })[p.est] || 'parcial'}" title="Toca para cambiar">${t[1]}</button>`}</div>
         ${p.nota && act ? `<small>${esc(p.nota)}</small>` : ''}
@@ -1028,7 +1051,7 @@ function pintarDetalle() {
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
       <button type="button" class="btn p" id="guardarCom">Guardar</button></div>
-      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f[1-4]$/.test(vistaDet) ? faseHTML(c, +vistaDet[1]) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}${IG_NEG.includes(c.negocio) ? '' : 'Sus métricas salen apenas conectemos su Instagram en Conexiones.'}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
+      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f[1-6]$/.test(vistaDet) ? faseHTML(c, +vistaDet[1]) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}${IG_NEG.includes(c.negocio) ? '' : 'Sus métricas salen apenas conectemos su Instagram en Conexiones.'}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
     ${(() => { const S = secsDe(c), lab = {}; S.forEach(s => s[2].forEach(q => { lab[s[0] + '.' + q[0]] = q[1]; }));
       const v = (sk, qk) => String(mostrar((f[sk] || {})[qk]) || ''), ENFILA = ['negocio.ventas_mes', 'negocio.ventas_n', 'negocio.precio_prom', 'metas.meta_ventas', 'quienes.anios'];
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
