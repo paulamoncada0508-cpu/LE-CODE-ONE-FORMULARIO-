@@ -18,7 +18,7 @@
 ## Panel de cada marca: las 5 etapas de Rojas con NUESTRO orden adentro (aprobado 3-dic)
 1. **🔍 Auditar = cuadro «Marca»** (la llamada): Ficha → Diagnóstico (con la planeación) → Acuerdo → Conexiones.
 2. **🗺️ Planear** (la presencia comercial de la marca, todavía no sus clientas): guía de marca (1 a 2 páginas) · por dónde vende (canales). Lo que falta se ve en Construir (cada pieza con ✓ o falta).
-3. **🔧 Construir** (dejar su presencia comercial lista): ficha de Google · bio con link a WhatsApp y destacados · catálogo y precios · asistente · embudo. Herramientas: 💬 Conversaciones, 📦 Catálogo e inventario.
+3. **🔧 Construir** (dejar su presencia comercial lista): ficha de Google · perfiles de cada canal optimizados (Instagram: bio, link, destacados · WhatsApp: logo, descripción, horario, Instagram · Facebook) · catálogo y precios · asistente · embudo. Herramientas: 💬 Conversaciones, 📦 Catálogo e inventario.
 4. **🧪 Probar:** prueba obligatoria del asistente · seguridad.
 5. **📈 Optimizar**, en este orden: métricas de Instagram → cliente ideal → oferta de valor → primera campaña (pauta) → planilla de contenido → reseñas → recompra → nuevos canales → informe mensual. Herramientas: 📊 Instagram, 🎬 Contenido, 💰 Ventas y cobros.
 - **Dentro de cada etapa no hay lista: solo cuadros, uno por paso**, con su estado (✓ Listo / A medias / Falta / 🔒 Después). Al tocar un cuadro se abre su contenido (ej.: Guía de marca, Por dónde vende, Catálogo, Asistente → conversaciones, Métricas → Instagram, Contenido → planilla) con «Estado de este paso» arriba.
