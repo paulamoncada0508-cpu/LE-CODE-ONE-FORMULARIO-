@@ -924,12 +924,25 @@ function canalesHTML(c) {
   return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
     <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
 }
+const ICO_PASO = [[/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Bio/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
+  [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 function faseHTML(c, fz) {
-  const sub = { 1: [['guia', '🎨', 'Guía de marca', true], ['canales', '🛍️', 'Por dónde vende', true]], 2: [['chats', '💬', 'Conversaciones', CHAT_NEG.includes(c.negocio)], ['inv', '📦', 'Catálogo e inventario', true]],
-                4: [['ig', '📊', 'Instagram', IG_NEG.includes(c.negocio)], ['cont', '🎬', 'Contenido', !!(((c.ficha || {}).completo_30nov || {}).planilla_semana)], ['ventas', '💰', 'Ventas y cobros', !PROPIAS.includes(c.negocio)]] }[fz] || [];
-  const s = sub.filter(x => x[3]), sv = SUBV[c.id + '|' + fz] || '';
-  const cuerpo = sv === 'guia' ? guiaHTML(c) : sv === 'canales' ? canalesHTML(c) : sv === 'chats' ? chatsHTML(c) : sv === 'inv' ? invHTML(c) : sv === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : sv === 'ig' ? igHTML(c) : sv === 'ventas' ? ventasHTML(c) : '';
-  return `${procesoHTML(c, fz)}${s.length ? `<div class="tabs sub" role="tablist">${s.map(x => `<button type="button" class="tab" data-sub="${x[0]}" data-fz="${fz}" aria-selected="${sv === x[0]}"><span class="tab-ic">${x[1]}</span><b>${x[2]}</b></button>`).join('')}</div>${cuerpo}` : ''}`;
+  const { pasos, listo, primero } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
+  const L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz), sv = SUBV[c.id + '|' + fz] || '';
+  const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, '');
+  const tiles = L.map(([p, i]) => { const lock = primero >= 0 && i > primero && !listo(p), ic = (ICO_PASO.find(x => x[0].test(p.n)) || [0, '•'])[1];
+    return `<button type="button" class="tab${listo(p) ? ' t-ok' : ''}${lock ? ' t-lock' : ''}${i === primero ? ' t-act' : ''}" data-sub="${i}" data-fz="${fz}" aria-selected="${sv === String(i)}"><span class="tab-ic">${lock ? '🔒' : ic}</span><b>${esc(corto(p.n))}</b><small>${lock ? 'Después' : T[p.est] || 'Falta'}</small></button>`; }).join('');
+  const extra = fz === 4 && !PROPIAS.includes(c.negocio) ? `<button type="button" class="tab" data-sub="ventas" data-fz="${fz}" aria-selected="${sv === 'ventas'}"><span class="tab-ic">💰</span><b>Ventas y cobros</b><small>comisión</small></button>` : '';
+  let cuerpo = '';
+  if (sv === 'ventas') cuerpo = ventasHTML(c);
+  else if (sv !== '') { const p = pasos[+sv]; if (p) { const n = p.n, est = `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, n)}</div>`;
+    const sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
+    cuerpo = est + (/Guía de marca/.test(n) ? guiaHTML(c) : /Por dónde vende/.test(n) ? canalesHTML(c) : /Catálogo/.test(n) ? invHTML(c)
+      : /^Asistente/.test(n) ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.'))
+      : /Métricas/.test(n) ? (IG_NEG.includes(c.negocio) ? igHTML(c) : sin('Sus métricas salen apenas conectemos su Instagram.'))
+      : /contenido/.test(n) ? (((c.ficha || {}).completo_30nov || {}).planilla_semana ? `<div>${planillaHTML(c)}${ciHTML(c)}</div>` : sin('La planilla se arma en este paso.'))
+      : sin('Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.')); } }
+  return `<div class="tabs sub" role="tablist">${tiles}${extra}</div>${cuerpo}`;
 }
 function procesoHTML(c, soloFase) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
