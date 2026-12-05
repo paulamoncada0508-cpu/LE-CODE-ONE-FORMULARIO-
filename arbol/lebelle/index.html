@@ -150,9 +150,9 @@ function ir(id){let p=padre[id];while(p){abiertos.add(p);p=padre[p]}sel=id;dibuj
  const n=byId[id];lienzo.scrollTo({left:Math.max(0,n._x*zoom-lienzo.clientWidth/2+wd(n)/2),top:Math.max(0,n._y*zoom-80),behavior:'smooth'})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){ir(g.dataset.go);return}
  const nd=e.target.closest('.nd');if(!nd)return;const id=nd.dataset.id,x=byId[id];
- if(x.link){const sub2=y=>[y.id,...(y.k||[]).flatMap(sub2)];sub2(byId[x.link]).forEach(i=>abiertos.add(i));ir(x.link);return}
+ if(x.link){abiertos.add(x.link);ir(x.link);return}
  const antes={x:x._x*zoom-lienzo.scrollLeft,y:x._y*zoom-lienzo.scrollTop};
- const sub=y=>[y.id,...(y.k||[]).flatMap(sub)];const uno=id==='menu'||padre[id]==='menu';if((x.k||[]).length){if(abiertos.has(id)&&sel===id)sub(x).forEach(i=>abiertos.delete(i));else if(uno){if(id==='menu')(x.k||[]).forEach(y=>sub(y).forEach(i=>abiertos.delete(i)));else (byId.menu.k||[]).forEach(y=>{if(y.id!==id)sub(y).forEach(i=>abiertos.delete(i))});abiertos.add(id)}else sub(x).forEach(i=>abiertos.add(i))}sel=id;dibujar();
+ const sub=y=>[y.id,...(y.k||[]).flatMap(sub)];if((x.k||[]).length){if(abiertos.has(id)&&sel===id)sub(x).forEach(i=>abiertos.delete(i));else{const pa=padre[id];if(pa)(byId[pa].k||[]).forEach(y=>{if(y.id!==id)sub(y).forEach(i=>abiertos.delete(i))});(x.k||[]).forEach(y=>sub(y).forEach(i=>abiertos.delete(i)));abiertos.add(id)}}sel=id;dibujar();
  if(manual){lienzo.scrollLeft=x._x*zoom-antes.x}});
 document.getElementById('todo').onclick=()=>{Object.keys(byId).forEach(i=>abiertos.add(i));dibujar()};
 document.getElementById('cerrar').onclick=()=>{abiertos.clear();['escribe','filtro','origen'].forEach(i=>abiertos.add(i));sel='escribe';manual=false;dibujar();lienzo.scrollTo(0,0)};
