@@ -995,7 +995,6 @@ function redesHTML(c) {
     : `<div class="card"><h3 style="margin:0 0 8px">${r ? RED_IC[r[0]] + ' ' + RED_NOM[r[0]] : '🎨 Guía de marca'}</h3>${estadoPasoHTML(c, p.n)}<div style="margin-top:10px">${r ? redHTML(c, p.n) : guiaHTML(c)}</div></div>`;
   return `<div class="tabs sub" role="tablist">${tiles || '<p class="det-elige">Todavía no tiene canales activos.</p>'}</div>${cuerpo}`;
 }
-const MT = { neg: '', d: null, cargando: false }, META_NEG = ['Le Belle Lashes'];
 function mtBarras(L, val, fmt, tit) {
   const n = L.length; if (!n) return '';
   const V = L.map(r => val(r) || 0), mx = Math.max(...V, 1), W = 320, H = 118, B0 = H - 16, bw = W / n;
