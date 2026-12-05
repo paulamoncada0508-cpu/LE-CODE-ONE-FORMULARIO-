@@ -1018,10 +1018,10 @@ const ICO_PASO = [[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
 function asisHTML(c, sin) {
-  const k = c.id + '|asis', v = SUBV[k] || (ARBOL[c.negocio] ? 'flujo' : 'chats');
+  const k = c.id + '|asis', v = SUBV[k] || '';
   const t = (id, ic, tit, sub) => `<button type="button" class="tab" data-asis="${id}" aria-selected="${v === id}"><span class="tab-ic">${ic}</span><b>${tit}</b><small>${sub}</small></button>`;
   return `<div class="tabs sub" role="tablist">${t('flujo', '🌳', 'Flujo del asistente', 'el sistema, en mapa')}${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
-    + (v === 'flujo' ? (ARBOL[c.negocio] ? arbolHTML(c) : sin('El mapa de su asistente se arma en este paso.')) : (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')));
+    + (v === 'flujo' ? (ARBOL[c.negocio] ? arbolHTML(c) : sin('El mapa de su asistente se arma en este paso.')) : v === 'chats' ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')) : '');
 }
 function arbolHTML(c) {
   return `<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>🌳 Flujo del asistente</b><a class="btn s mini" href="${ARBOL[c.negocio]}" target="_blank" rel="noopener">Abrir grande ↗</a></div>
@@ -1198,7 +1198,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { RAB[c.id + b.dataset.rp] = b.dataset.ab !== '1'; pintar(); });
   if ($('roiGuardar')) $('roiGuardar').onclick = async () => { const roi = { unidad: 'pesos', hoy: +$('roiHoy').value || 0, ticket: +$('roiTicket').value || 0, meta: +$('roiMeta').value || 0 };
     c.informe = Object.assign({}, c.informe || {}, { roi }); RAB[c.id + 3] = true; pintar(); await accion({ accion: 'roi', id: c.id, roi }, 'Meta y ROI guardados ✓'); };
-  document.querySelectorAll('[data-asis]').forEach(b => b.onclick = () => { SUBV[c.id + '|asis'] = b.dataset.asis; pintar(); });
+  document.querySelectorAll('[data-asis]').forEach(b => b.onclick = () => { const k = c.id + '|asis'; SUBV[k] = SUBV[k] === b.dataset.asis ? '' : b.dataset.asis; pintar(); });
   document.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const k = c.id + '|' + b.dataset.fz; SUBV[k] = SUBV[k] === b.dataset.sub ? '' : b.dataset.sub; pintar(); });
   document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
