@@ -951,6 +951,38 @@ function redHTML(c, n) {
     <div class="pr-vi">${R[2].map((x, i) => `<label class="${P['i' + i] ? 'ok' : ''}"><input type="checkbox" data-perf="${R[0]}|i${i}" ${P['i' + i] ? 'checked' : ''}> <b>${esc(x)}</b></label>`).join('')}</div>
     <p style="margin:8px 0 0;font-size:12.5px;color:var(--suave)">Al chulear todo, el paso queda listo. Si no tiene este canal, márcalo «No aplica».</p></div>`;
 }
+const RED_K = { ig: /instagram/i, wa: /whatsapp/i, fb: /facebook/i, gg: /google/i }, RED_IC = { ig: '📸', wa: '💬', fb: '📘', gg: '📍' }, RED_NOM = { ig: 'Instagram', wa: 'WhatsApp', fb: 'Facebook', gg: 'Google' };
+function redesActivas(c) {
+  const cx = c.conexiones || {}, A = cx.canales_activos; if (A) return Object.keys(RED_K).filter(k => A[k]);
+  const f = c.ficha || {}, cv = ((((f.completo_30nov || {}).canales_venta) || {}).canales || []).filter(x => !/no tiene/i.test(x[2] || '')).map(x => x[0]);
+  const txt = [...cv, ...((f.negocio || {}).canales || []), ...Object.entries(f.redes || {}).filter(([k, v]) => k !== 'referentes' && v).map(([k]) => k)].join(' ');
+  return Object.keys(RED_K).filter(k => RED_K[k].test(txt) || (k === 'fb' && cx.igfb));
+}
+function redesHTML(c) {
+  const { pasos, listo, lock: LK } = pasosDe(c), act = redesActivas(c), k = c.id + '|1', sel = PSEL[k] ?? -1, P = (c.conexiones || {}).perfil || {};
+  const L = pasos.map((p, i) => [p, i]).filter(([p]) => p.fz === 1 && (REDES[p.n] ? act.includes(REDES[p.n][0]) : !listo(p)));
+  const tiles = L.map(([p, i], j) => { const lk = LK(p, i), r = REDES[p.n], ic = r ? RED_IC[r[0]] : '🎨', nom = r ? RED_NOM[r[0]] : 'Guía de marca';
+    const n = r ? r[2].filter((x, q) => (P[r[0]] || {})['i' + q]).length : 0, sub = listo(p) ? '✓ Listo' : r ? `◐ ${n} de ${r[2].length}` : 'Le falta';
+    return `<button type="button" class="tab${listo(p) ? ' t-ok' : ''}${lk ? ' t-lock' : ''}" data-psel="${k}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><span class="tab-ic">${lk ? '🔒' : ic}</span><b>${nom}</b>${lk ? '' : `<small>${sub}</small>`}</button>`; }).join('');
+  const p = sel >= 0 && L[sel] ? L[sel][0] : null, r = p && REDES[p.n];
+  const cuerpo = !p ? '<p class="det-elige">Toca un canal para abrirlo 💛</p>'
+    : `<div class="card"><h3 style="margin:0 0 8px">${r ? RED_IC[r[0]] + ' ' + RED_NOM[r[0]] : '🎨 Guía de marca'}</h3>${estadoPasoHTML(c, p.n)}<div style="margin-top:10px">${r ? redHTML(c, p.n) : guiaHTML(c)}</div></div>`;
+  return `<div class="tabs sub" role="tablist">${tiles || '<p class="det-elige">Todavía no tiene canales activos.</p>'}</div>${cuerpo}`;
+}
+const MT = { neg: '', d: null, cargando: false }, META_NEG = ['Le Belle Lashes'];
+function metaHTML(c) {
+  if (!META_NEG.includes(c.negocio)) return '<div class="card" style="color:var(--suave);margin-top:12px">📊 Sus números de Meta salen cuando conectemos su cuenta de anuncios.</div>';
+  if (MT.neg !== c.negocio) { MT.neg = c.negocio; MT.d = null; }
+  if (!MT.d) { if (!MT.cargando) { MT.cargando = true; chatApi('ig_datos', { negocio: c.negocio + ' · Meta' }).then(j => { MT.cargando = false; MT.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { MT.cargando = false; MT.d = { datos: {} }; pintar(); }); }
+    return '<div class="card" style="color:var(--suave);margin-top:12px">Cargando Meta…</div>'; }
+  const x = MT.d.datos || {}, u = x.ult30 || {}, pl = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('es-CO');
+  const cuando = MT.d.extraido ? new Date(MT.d.extraido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  const tabla = (L, t) => L && L.length ? `<div class="card" style="margin-top:12px"><h4 class="ig-h">${t}</h4><div style="overflow-x:auto"><table class="ig-t"><tr><th>Desde</th><th>Hasta</th><th>Gasto</th><th>Conversaciones</th><th>Costo por conversación</th><th>Citas</th><th>Costo por cita</th></tr>${L.slice().reverse().map(r => `<tr><td>${esc(r.desde)}</td><td>${esc(r.hasta)}</td><td>${pl(r.gasto)}</td><td>${r.conversaciones}</td><td>${pl(r.costo_conv)}</td><td>${r.citas}</td><td>${pl(r.costo_cita)}</td></tr>`).join('')}</table></div></div>` : '';
+  return `<div class="card" style="margin-top:14px"><h4 class="ig-h" style="margin:0">📊 Meta · su pauta</h4><small style="color:var(--suave)">Actualizado ${esc(cuando)} · cada día a las 6 am · «citas» = todas las que agendó el asistente en esas fechas</small></div>
+    ${x.error ? `<div class="card ig-err">⚠️ ${esc(x.error)}</div>` : ''}
+    <div class="ig-g">${[['Gasto · últimos 30 días', pl(u.gasto)], ['Conversaciones', u.conversaciones ?? '—'], ['Costo por conversación', pl(u.costo_conv)], ['Citas', u.citas ?? '—'], ['Costo por cita', pl(u.costo_cita)]].map(q => `<div class="card ig-k"><span>${q[0]}</span><b>${q[1]}</b></div>`).join('')}</div>
+    ${tabla(x.semanas, 'Por semana · últimos 90 días')}${tabla(x.meses, 'Por mes')}`;
+}
 const AV_FILAS = ['Citas o pedidos por semana', 'De las que escriben, cuántas compran', 'Costo por clienta'];
 function avancesHTML(c) {
   const A = (c.conexiones || {}).avances || {}, F = A.filas || AV_FILAS.map(n => [n, '', '', '']);
@@ -991,6 +1023,7 @@ function pasosDe(c) {
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
+    if (!manDe(man, n) && REDES[n] && !redesActivas(c).includes(REDES[n][0])) est = 'no_aplica';
     return { n, fz, est }; });
   const listo = p => ['hecho', 'no_aplica'].includes(p.est);
   const cd = candado(pasos, listo);
@@ -1088,6 +1121,7 @@ function planearHTML(c) {
     <div class="fi-der">${der}</div></div>`;
 }
 function etapaHTML(c, fz) {
+  if (fz === 1) return redesHTML(c);
   const { pasos, listo, lock: LK } = pasosDe(c), k = c.id + '|' + fz, L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz);
   const extra = fz === 4 && !PROPIAS.includes(c.negocio), sel = PSEL[k] ?? (fz === 4 ? 0 : -1);
   const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
@@ -1102,16 +1136,16 @@ function etapaHTML(c, fz) {
     : /Cliente ideal/.test(n) ? nota('Corto y concreto: quién es, qué le duele y dónde está.') + (ciHTML(c, 'metas') || nota('Todavía no está escrito.'))
     : /Oferta/.test(n) ? nota('Precio medio: que la quieran las clientas con plata y las acomodadas. Una promo que las dos vean y digan «sin duda lo quiero».')
     : /Dolor y solución/.test(n) ? nota('El dolor de su clienta con sus palabras y cómo se lo resolvemos. De aquí salen los hooks.')
-    : /Plan de la pauta/.test(n) ? nota('Si ya pautó, sale de sus métricas de Meta: qué anuncio funcionó, costo por conversación y por cita. Si no, proponemos la primera: a quién, con qué video y cuánta plata.')
+    : /Plan de la pauta/.test(n) ? nota('Si ya pautó, sale de sus métricas de Meta: qué anuncio funcionó, costo por conversación y por cita. Si no, proponemos la primera: a quién, con qué video y cuánta plata.') + metaHTML(c)
     : /Video de la pauta/.test(n) ? nota('🎬 Hooks · guion · tomas · transiciones, a partir del cliente ideal.')
     : /Se lanza/.test(n) ? nota('🚀 Campaña de prueba de 7 días con 2 o 3 videos; se queda la que trae más citas o pedidos.')
-    : /Se mide/.test(n) ? nota('📏 Costo por conversación y costo por clienta. Si no da, se cambia una sola cosa y se vuelve a medir.')
+    : /Se mide/.test(n) ? nota('📏 Costo por conversación y costo por clienta. Si no da, se cambia una sola cosa y se vuelve a medir.') + metaHTML(c)
     : /Reportes y avances/.test(n) ? avancesHTML(c)
     : /Contenido constante/.test(n) ? (((c.ficha || {}).completo_30nov || {}).planilla_semana ? `<div>${planillaHTML(c)}${ciHTML(c)}</div>` : sin('La planilla se arma en este paso.'))
     : nota('Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.');
   const p = sel >= 0 ? L[sel] : null;
   const der = sel === -2 ? `<h3>💰 Ventas y cobros</h3>${ventasHTML(c)}`
-    : !p ? `<h3>${FASES[fz][0]}</h3>${nota(FASES[fz][1].charAt(0).toUpperCase() + FASES[fz][1].slice(1) + '.')}<ul>${L.map(([x]) => `<li><b>${esc(corto(x.n))}</b></li>`).join('')}</ul>${fz === 1 ? canalesHTML(c) : ''}`
+    : !p ? `<h3>${FASES[fz][0]}</h3>${nota(FASES[fz][1].charAt(0).toUpperCase() + FASES[fz][1].slice(1) + '.')}<ul>${L.map(([x]) => `<li><b>${esc(corto(x.n))}</b></li>`).join('')}</ul>${fz === 5 ? (f => f.length ? nota('📲 Canales por abrir: ' + f.map(q => RED_IC[q] + ' ' + RED_NOM[q]).join(' · ') + '.') : '')(Object.keys(RED_K).filter(q => !redesActivas(c).includes(q))) : ''}`
     : LK(p[0], p[1]) ? `<h3>🔒 ${esc(corto(p[0].n))}</h3>`
     : `<h3>${ico(p[0].n)} ${esc(corto(p[0].n))}</h3>${estadoPasoHTML(c, p[0].n)}<div style="margin-top:10px">${cont(p[0].n)}</div>`;
   return `<div class="fi-dos"><div class="fi-tit"><button type="button" data-psel="${k}|-1" aria-selected="${sel === -1}" class="fi-top"><b>${FASES[fz][0]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></button>${L.map(([x, i], j) => { const lk = LK(x, i), t = T[x.est] || T.falta; return `<button type="button" data-psel="${k}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><i>${lk ? '🔒' : ico(x.n)}</i><span>${esc(corto(x.n))}</span><span class="${t[0]}">${lk ? '' : t[1]}</span></button>`; }).join('')}${extra ? `<button type="button" data-psel="${k}|-2" aria-selected="${sel === -2}"><i>💰</i><span>Ventas y cobros</span><span class="fi-no">comisión</span></button>` : ''}</div>
@@ -1221,7 +1255,7 @@ function pintarDetalle() {
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'crec' ? '<p class="det-elige">Toca 📊 Reportes y avances o 🚀 Escalar 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
       <button type="button" class="btn p" id="guardarCom">Guardar</button></div>
-      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f\d+$/.test(vistaDet) ? faseHTML(c, +vistaDet.slice(1)) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card"><b>📷 Instagram</b>${estadoPasoHTML(c, 'Métricas de Instagram')}<b>📊 Meta (si ya pautó)</b>${estadoPasoHTML(c, 'Métricas de Meta')}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) + guiaConexHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
+      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f\d+$/.test(vistaDet) ? faseHTML(c, +vistaDet.slice(1)) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card"><b>📷 Instagram</b>${estadoPasoHTML(c, 'Métricas de Instagram')}<b>📊 Meta (si ya pautó)</b>${estadoPasoHTML(c, 'Métricas de Meta')}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}${metaHTML(c)}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) + guiaConexHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
     ${(() => { const S = secsDe(c), lab = {}; S.forEach(s => s[2].forEach(q => { lab[s[0] + '.' + q[0]] = q[1]; }));
       const v = (sk, qk) => String(mostrar((f[sk] || {})[qk]) || ''), ENFILA = ['negocio.ventas_mes', 'negocio.ventas_n', 'negocio.precio_prom', 'metas.meta_ventas', 'quienes.anios'];
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
@@ -1277,7 +1311,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-avm]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.avances = Object.assign({}, cx.avances || {}, { mejora: x.value }); guardaCx(cx); });
   document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
-  document.querySelectorAll('[data-psel]').forEach(b => b.onclick = () => { const a = b.dataset.psel.split('|'); if (a.length === 3) PSEL[a[0] + '|' + a[1]] = +a[2]; else PSEL[c.id] = +b.dataset.psel; pintar(); });
+  document.querySelectorAll('[data-psel]').forEach(b => b.onclick = () => { const a = b.dataset.psel.split('|'); if (a.length === 3) { const q = a[0] + '|' + a[1]; PSEL[q] = PSEL[q] === +a[2] ? -1 : +a[2]; } else PSEL[c.id] = +b.dataset.psel; pintar(); });
   document.querySelectorAll('[data-proc]').forEach(x => x.onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.proceso = Object.assign({}, cx.proceso || {}); cx.proceso[x.dataset.proc] = x.dataset.sig; c.conexiones = cx; cx.paso_plan = pasoPlanAuto(c); pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Paso actualizado ✓'); });
   document.querySelectorAll('[data-gcxab]').forEach(b => b.onclick = () => { GCXA[c.id] = GCXA[c.id] === b.dataset.gcxab ? '' : b.dataset.gcxab; pintar(); });
   document.querySelectorAll('[data-gcx]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); const g = Object.assign({ listos: {}, datos: {} }, cx.guia || {}); g.datos = Object.assign({}, g.datos, { [x.dataset.gcx]: x.value.trim() }); cx.guia = g; c.conexiones = cx; await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
