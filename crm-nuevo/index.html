@@ -919,8 +919,9 @@ function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO
 function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
 function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
 const FASES = [['🔍 Auditar', 'conocerla: ficha, diagnóstico, acuerdo y conexiones', 'Auditar'],
-  ['📊 Métricas', 'de sus canales y, si ya pautó, las de Meta', 'Auditar'], ['🎯 Cliente ideal y oferta', 'quién es, su dolor, la solución y la oferta de valor', 'Planear'],
-  ['📣 Plan de la primera pauta', 'a quién, con qué video y cuánta plata', 'Planear'], ['🎨 Presencia de marca y canales', 'perfiles, bio, Google, guía de marca y por dónde vende', 'Construir'],
+  ['📊 Métricas', 'de sus canales y, si ya pautó, las de Meta', 'Auditar'],
+  ['🗺️ Planear', 'cliente ideal, oferta de valor y el plan de la primera pauta', 'Planear'],
+  ['🎨 Presencia de marca y canales', 'perfiles, bio, Google, guía de marca y por dónde vende', 'Construir'],
   ['💬 Agente', 'responde en 1 minuto y agenda solo', 'Construir'], ['🎬 Contenido 1ª pauta', 'hooks, guion, tomas y transiciones', 'Construir'],
   ['🧪 Pruebas', 'nada sale a las clientas sin probarse', 'Probar'], ['🚀 Lanzar la primera pauta', 'campaña de prueba; se queda la ganadora', 'Probar'],
   ['📋 Reportes', 'cómo vamos, con números', 'Optimizar'], ['🌐 Escalamiento', 'el resto de canales en orden hasta completar el ecosistema', 'Optimizar']];
@@ -930,16 +931,15 @@ const PAR = new Set();
 const PROC = [
   ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
   ['Métricas de Instagram', [], 1], ['Métricas de Meta (si ya pautó)', [], 1],
-  ['Cliente ideal', ['Cliente ideal'], 2], ['Oferta de valor', ['Oferta', 'Decisiones'], 2],
-  ['Plan de la primera pauta', [], 3],
-  ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 4], ['Por dónde vende (canales)', [], 4], ['Ficha de Google', ['Ficha de Google'], 4], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 4], ['Catálogo y precios a la mano', [], 4],
-  ['Asistente', ['Asistente y pruebas'], 5], ['Embudo', ['Embudo'], 5],
-  ['Primer video de pauta', [], 6],
-  ['Prueba obligatoria del asistente', [], 7], ['Prueba real de Paula', [], 7], ['Revisión de seguridad', [], 7],
-  ['Primera campaña (pauta)', ['Pauta'], 8],
-  ['Resumen de los viernes', [], 9], ['Informe mensual (cada mes)', [], 9],
-  ['Reseñas', ['Reseñas automáticas'], 10], ['Recompra', ['Recompra (retoques)', 'Recompra'], 10], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 10],
-  ['Planilla de contenido', ['Planilla de contenido'], 10], ['Grabación', [], 10], ['Edición', [], 10], ['Publicación', [], 10]];
+  ['Cliente ideal', ['Cliente ideal'], 2], ['Oferta de valor', ['Oferta', 'Decisiones'], 2], ['Plan de la primera pauta', [], 2],
+  ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 3], ['Por dónde vende (canales)', [], 3], ['Ficha de Google', ['Ficha de Google'], 3], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 3], ['Catálogo y precios a la mano', [], 3],
+  ['Asistente', ['Asistente y pruebas'], 4], ['Embudo', ['Embudo'], 4],
+  ['Primer video de pauta', [], 5],
+  ['Prueba obligatoria del asistente', [], 6], ['Prueba real de Paula', [], 6], ['Revisión de seguridad', [], 6],
+  ['Primera campaña (pauta)', ['Pauta'], 7],
+  ['Resumen de los viernes', [], 8], ['Informe mensual (cada mes)', [], 8],
+  ['Reseñas', ['Reseñas automáticas'], 9], ['Recompra', ['Recompra (retoques)', 'Recompra'], 9], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 9],
+  ['Planilla de contenido', ['Planilla de contenido'], 9], ['Grabación', [], 9], ['Edición', [], 9], ['Publicación', [], 9]];
 // Candado: la línea principal va en orden; el Asistente (paralelo) se abre al terminar Auditar y va en orden dentro de sí.
 function candado(pasos, listo) {
   const primero = pasos.findIndex(p => !PAR.has(p.n) && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
@@ -1026,7 +1026,7 @@ function canalesHTML(c) {
   return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
     <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
 }
-const ICO_PASO = [[/Métricas de Meta/, '📊'], [/Plan de la primera pauta/, '📣'],[/Prueba real/, '📱'], [/Resumen de los viernes/, '🗓️'], [/Primer video/, '🎬'],[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
+const ICO_PASO = [[/^Oferta/, '💸'], [/^Cliente ideal/, '🎯'],[/Métricas de Meta/, '📊'], [/Plan de la primera pauta/, '📣'],[/Prueba real/, '📱'], [/Resumen de los viernes/, '🗓️'], [/Primer video/, '🎬'],[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
 function asisHTML(c, sin) {
@@ -1062,7 +1062,7 @@ function planearHTML(c) {
 }
 function etapaHTML(c, fz) {
   const { pasos, listo, lock: LK } = pasosDe(c), k = c.id + '|' + fz, L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz);
-  const extra = fz === 9 && !PROPIAS.includes(c.negocio), sel = PSEL[k] ?? -1;
+  const extra = fz === 8 && !PROPIAS.includes(c.negocio), sel = PSEL[k] ?? -1;
   const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, ''), ico = n => (ICO_PASO.find(x => x[0].test(n)) || [0, '•'])[1];
