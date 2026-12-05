@@ -918,18 +918,17 @@ async function chatApi(accion, extra) {
 function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
 function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
-const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'guía de marca (brandbook) y por dónde vende'], ['🔧 Construir', 'optimizar sus canales + el asistente (en paralelo)'],
-  ['🧪 Probar', 'que el asistente funcione antes de meter plata'], ['📈 Optimizar', 'estrategia → primer video de pauta → crecer → contenido']];
+const FASES = [['🔍 Auditar', 'conocer y analizar cómo está hoy'], ['🗺️ Planear', 'decidir y dibujar: cliente ideal, oferta, marca, canales y el mapa de su sistema'], ['🔧 Construir', 'hacerlo: canales optimizados + el asistente (en paralelo)'],
+  ['🧪 Probar', 'que el asistente funcione antes de meter plata'], ['📈 Optimizar', 'primer video de pauta → crecer → contenido']];
 // Pasos del asistente: van EN PARALELO (se abren apenas termina Auditar), aunque estén dentro de Construir y Probar.
 const PAR = new Set(['Asistente', 'Embudo', 'Prueba obligatoria del asistente', 'Revisión de seguridad']);
 const PROC = [
-  ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
-  ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1],
+  ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0], ['Métricas de Instagram', [], 0],
+  ['Cliente ideal', ['Cliente ideal'], 1], ['Oferta de valor', ['Oferta', 'Decisiones'], 1], ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1], ['Mapa de su sistema', [], 1],
   ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2],
   ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
   ['Prueba obligatoria del asistente', [], 3], ['Revisión de seguridad', [], 3],
-  ['Métricas de Instagram', [], 4], ['Cliente ideal', ['Cliente ideal'], 4], ['Oferta de valor', ['Oferta', 'Decisiones'], 4], ['Propuesta de valor y dolor de su clienta', [], 4], ['Primer video de pauta', [], 4],
-  ['Primera campaña (pauta)', ['Pauta'], 4], ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4],
+  ['Primer video de pauta', [], 4], ['Primera campaña (pauta)', ['Pauta'], 4], ['Reseñas', ['Reseñas automáticas'], 4], ['Recompra', ['Recompra (retoques)', 'Recompra'], 4], ['Nuevos canales: Marketplace, TikTok, web', ['Marketplace', 'Página web'], 4], ['Informe mensual (cada mes)', [], 4],
   ['Planilla de contenido', ['Planilla de contenido'], 4], ['Grabación', [], 4], ['Edición', [], 4], ['Publicación', [], 4]];
 // Candado: la línea principal va en orden; el Asistente (paralelo) se abre al terminar Auditar y va en orden dentro de sí.
 function candado(pasos, listo) {
@@ -949,7 +948,7 @@ function pasoPlanAuto(c) {
   let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica'].includes(est(n)))) k++;
   return k;
 }
-const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones']];
+const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones'], ['ig', '📈', 'Métricas', 'Métricas de Instagram']];
 const ETAPAS_A = [['f1', '🗺️', 'Planear', 1], ['f2', '🔧', 'Construir', 2], ['f3', '🧪', 'Probar', 3], ['f4', '📈', 'Optimizar', 4]];
 const ARREGLOS = [['google', 'Ficha de Google básica'], ['bio', 'Link a WhatsApp en la bio'], ['precios', 'Precios y horarios al día (destacado «Precios»)']];
 const SUBV = {};
@@ -1033,7 +1032,24 @@ function logoHTML(c) {
   return `<div class="card">${logo ? `<div style="display:flex;gap:14px;align-items:center"><img src="${esc(logo)}" alt="Logo" style="width:110px;height:110px;object-fit:contain;border-radius:14px;background:#fff"><p style="margin:0">✓ Ya tiene logo. Revisa que se vea bien en el perfil (redondo) y sobre fondo claro y oscuro.</p></div>`
     : '<p style="margin:0;color:var(--suave)">No tiene logo todavía: se lo creamos en esta etapa (y su imagen: colores, letras y fotos).</p>'}</div>`;
 }
+const PSEL = {};
+function planearHTML(c) {
+  const { pasos, listo } = pasosDe(c), L = pasos.filter(p => p.fz === 1), sel = PSEL[c.id] ?? -1, p = L[sel];
+  const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
+  const IC = ['🎯', '💸', '🎨', '🛍️', '🗺️'], NOM = ['Cliente ideal y su dolor', 'Oferta', 'Guía de marca', 'Por dónde vende', 'Mapa de su sistema'];
+  const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`;
+  const der = !p ? `<h3>🗺️ Planear</h3>${nota('Aquí se decide y se dibuja todo en papel, antes de construir. Cada paso usa lo del anterior.')}<ul><li><b>Cliente ideal y su dolor:</b> corto y concreto.</li><li><b>Oferta:</b> a precio medio, que la quieran las clientas con plata y las acomodadas, con una promo que las dos vean y digan «sin duda lo quiero».</li><li><b>Guía de marca:</b> colores, letras, tono y fotos (si no tiene, se crea).</li><li><b>Por dónde vende:</b> sus canales.</li><li><b>Mapa de su sistema:</b> cómo llega la clienta, cómo la atiende el asistente, cómo agenda o compra y cómo vuelve.</li></ul>`
+    : `<h3>${IC[sel]} ${NOM[sel]}</h3>${estadoPasoHTML(c, p.n)}<div style="margin-top:10px">` + [
+      () => nota('Corto y concreto: quién es, qué le duele y dónde está.') + (ciHTML(c, 'metas') || nota('Todavía no está escrito.')),
+      () => nota('Precio medio: que la quieran las clientas con plata y las acomodadas. Una promo que las dos vean y digan «sin duda lo quiero».'),
+      () => guiaHTML(c),
+      () => canalesHTML(c),
+      () => (ARBOL[c.negocio] ? nota('Por ahora está el mapa del asistente; aquí va el mapa de todo su sistema.') + arbolHTML(c) : nota('El mapa de su sistema se dibuja en este paso.'))][sel]() + '</div>';
+  return `<div class="fi-dos"><div class="fi-tit"><button type="button" data-psel="-1" aria-selected="${sel === -1}" class="fi-top"><b>🗺️ Planear</b><span>${L.filter(listo).length} de ${L.length} ✓</span></button>${L.map((x, k) => { const t = T[x.est] || T.falta; return `<button type="button" data-psel="${k}" aria-selected="${k === sel}"><i>${IC[k]}</i><span>${NOM[k]}</span><span class="${t[0]}">${t[1]}</span></button>`; }).join('')}</div>
+    <div class="fi-der">${der}</div></div>`;
+}
 function faseHTML(c, fz) {
+  if (fz === 1) return planearHTML(c);
   const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
   const L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz), sv = SUBV[c.id + '|' + fz] || '';
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, '');
@@ -1186,6 +1202,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const k = c.id + '|' + b.dataset.fz; SUBV[k] = SUBV[k] === b.dataset.sub ? '' : b.dataset.sub; pintar(); });
   document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
+  document.querySelectorAll('[data-psel]').forEach(b => b.onclick = () => { PSEL[c.id] = +b.dataset.psel; pintar(); });
   document.querySelectorAll('[data-proc]').forEach(x => x.onclick = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.proceso = Object.assign({}, cx.proceso || {}); cx.proceso[x.dataset.proc] = x.dataset.sig; c.conexiones = cx; cx.paso_plan = pasoPlanAuto(c); pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Paso actualizado ✓'); });
   document.querySelectorAll('[data-gcxab]').forEach(b => b.onclick = () => { GCXA[c.id] = GCXA[c.id] === b.dataset.gcxab ? '' : b.dataset.gcxab; pintar(); });
   document.querySelectorAll('[data-gcx]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); const g = Object.assign({ listos: {}, datos: {} }, cx.guia || {}); g.datos = Object.assign({}, g.datos, { [x.dataset.gcx]: x.value.trim() }); cx.guia = g; c.conexiones = cx; await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
