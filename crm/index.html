@@ -186,6 +186,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .mt-nota{margin:8px 0 0;font-size:12px;color:var(--suave)}
 .mt-tab{margin-top:8px;font-size:13px}.mt-tab summary{cursor:pointer;color:var(--suave)}
 @media (max-width:520px){.mt-hero,.mt-2{grid-template-columns:1fr}}
+
+/* 5-dic: métricas por canal */
+.mt-kp4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;margin-bottom:10px}
+.mt-sig{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(224,98,143,.08);border:1px solid rgba(224,98,143,.25);font-size:13.5px}
+.mt-sig ul{margin:6px 0 0;padding-left:18px}.mt-sig li{margin-bottom:4px}
+.mt-nt{display:block;margin-top:10px;font-size:13px}.mt-nt span{display:block;font-weight:600;margin-bottom:4px}
+.mt-nt textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--linea);background:var(--sup2);color:inherit;padding:8px 10px;font:inherit;resize:vertical}
+.mt-top{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--sup2);margin:6px 0;color:inherit;text-decoration:none;font-size:13px}
+.mt-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-top em{font-style:normal;color:var(--suave);white-space:nowrap}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -954,22 +963,26 @@ const ROJAS = ['🔍 Auditar', '🗺️ Planear', '🔧 Construir', '🧪 Probar
 // Todo va EN SECUENCIA (Paula 5-dic): ya no hay pasos en paralelo.
 const PAR = new Set();
 const PROC = [
-  ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0], ['Métricas de Instagram', [], 0], ['Métricas de Meta (si ya pautó)', [], 0],
-  ['Perfil de Instagram', ['Bases'], 1], ['Perfil de WhatsApp', [], 1], ['Ficha de Google', ['Ficha de Google'], 1], ['Página de Facebook', [], 1], ['Guía de marca (si le falta)', ['Brandbook'], 1],
+  ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0], ['Métricas de Instagram', [], 0],
+  ['Instagram · Métricas', [], 1], ['Instagram · Optimizar el perfil', ['Bases'], 1], ['Instagram · Conectarlo al asistente', [], 1], ['Instagram · Contenido de la semana', [], 1], ['Instagram · Medir y mejorar', [], 1],
+  ['WhatsApp · Métricas', [], 1], ['WhatsApp · Perfil completo', [], 1], ['WhatsApp · Asistente activo', [], 1], ['WhatsApp · Mensajes automáticos', [], 1], ['WhatsApp · Botones y formulario', [], 1],
+  ['Facebook · Métricas', [], 1], ['Facebook · Recuperar la página', [], 1], ['Facebook · Optimizar el perfil', [], 1], ['Facebook · Unirla a Instagram', [], 1],
+  ['Google · Métricas', [], 1], ['Google · Verificar la ficha', [], 1], ['Google · Perfil completo', ['Ficha de Google'], 1], ['Google · Reseñas automáticas', [], 1],
+  ['Guía de marca (si le falta)', ['Brandbook'], 1],
   ['Asistente', ['Asistente y pruebas'], 2], ['Prueba obligatoria y seguridad', [], 2], ['Se prende para todas', [], 2], ['Mapa del asistente', [], 2],
   ['Cliente ideal', ['Cliente ideal'], 3], ['Oferta de valor', ['Oferta', 'Decisiones'], 3], ['Dolor y solución', [], 3], ['Plan de la pauta', [], 3], ['Video de la pauta', [], 3], ['Se lanza la pauta', ['Pauta'], 3], ['Se mide la pauta', [], 3],
   ['Reportes y avances', [], 4],
   ['Reseñas', ['Reseñas automáticas'], 5], ['Recompra y cumpleaños', ['Recompra (retoques)', 'Recompra'], 5], ['TikTok', [], 5], ['Página web', ['Página web'], 5], ['Marketplace', ['Marketplace'], 5], ['Contenido constante', ['Planilla de contenido'], 5]];
 // Nombres viejos → nuevos, para no perder lo que ya estaba marcado (5-dic)
-const MAN_OLD = { 'Perfil de Instagram': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Perfil de WhatsApp': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Página de Facebook': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'],
+const MAN_OLD = { 'Instagram · Optimizar el perfil': ['Perfil de Instagram'], 'WhatsApp · Perfil completo': ['Perfil de WhatsApp'], 'Facebook · Optimizar el perfil': ['Página de Facebook'], 'Perfil de Instagram': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Perfil de WhatsApp': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Página de Facebook': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'],
   'Guía de marca (si le falta)': ['Guía de marca (1 a 2 páginas)'], 'Prueba obligatoria y seguridad': ['Prueba obligatoria del asistente'], 'Plan de la pauta': ['Plan de la primera pauta'], 'Video de la pauta': ['Primer video de pauta'],
   'Se lanza la pauta': ['Primera campaña (pauta)'], 'Reportes y avances': ['Resumen de los viernes', 'Informe mensual (cada mes)'], 'Recompra y cumpleaños': ['Recompra'], 'Contenido constante': ['Planilla de contenido'], 'Marketplace': ['Nuevos canales: Marketplace, TikTok, web'] };
 const manDe = (man, n) => man[n] || (MAN_OLD[n] || []).map(o => man[o]).find(Boolean);
 const REDES = {
-  'Perfil de Instagram': ['ig', 'Que en 3 segundos se entienda qué hace, dónde y cómo agendar.', ['Foto o logo claro', 'Nombre con lo que hace', 'Biografía: qué, dónde y para quién', 'Link a WhatsApp', 'Destacadas (precios, resultados, ubicación)', '3 publicaciones fijadas', 'Botones y categoría']],
-  'Perfil de WhatsApp': ['wa', 'WhatsApp Business completo: la clienta ve todo sin tener que preguntar.', ['Foto o logo', 'Nombre del negocio', 'Descripción', 'Horario y zona', 'Catálogo con precios', 'Link directo (wa.me)']],
-  'Ficha de Google': ['gg', 'Que la encuentren en Google Maps cuando buscan cerca.', ['Ficha verificada', 'Categoría, horario y zona', 'Fotos', 'Link de reseñas']],
-  'Página de Facebook': ['fb', 'Una página al día que respalda la pauta y lleva a WhatsApp.', ['Foto y portada', 'Descripción', 'Botón de WhatsApp', 'Horario y zona']] };
+  'Instagram · Optimizar el perfil': ['ig', 'Que en 3 segundos se entienda qué hace, dónde y cómo agendar.', ['Foto o logo claro', 'Nombre con lo que hace', 'Biografía: qué, dónde y para quién', 'Link a WhatsApp', 'Destacadas (precios, resultados, ubicación)', '3 publicaciones fijadas', 'Botones y categoría']],
+  'WhatsApp · Perfil completo': ['wa', 'WhatsApp Business completo: la clienta ve todo sin tener que preguntar.', ['Foto o logo', 'Nombre del negocio', 'Descripción', 'Horario y zona', 'Catálogo con precios', 'Link directo (wa.me)']],
+  'Google · Perfil completo': ['gg', 'Que la encuentren en Google Maps cuando buscan cerca.', ['Ficha verificada', 'Categoría, horario y zona', 'Fotos', 'Link de reseñas']],
+  'Facebook · Optimizar el perfil': ['fb', 'Una página al día que respalda la pauta y lleva a WhatsApp.', ['Foto y portada', 'Descripción', 'Botón de WhatsApp', 'Horario y zona']] };
 function redHTML(c, n) {
   const R = REDES[n], P = (((c.conexiones || {}).perfil || {})[R[0]]) || {}, ok = R[2].filter((x, i) => P['i' + i]).length;
   return `<div class="card"><label style="display:block;margin:0 0 10px"><b>📍 Hoy (según sus métricas):</b> <input data-perfhoy="${R[0]}" value="${esc(P.hoy || '')}" placeholder="${ok} de ${R[2].length} listos" autocomplete="off" style="width:100%;margin-top:4px"></label>
@@ -984,16 +997,93 @@ function redesActivas(c) {
   const txt = [...cv, ...((f.negocio || {}).canales || []), ...Object.entries(f.redes || {}).filter(([k, v]) => k !== 'referentes' && v).map(([k]) => k)].join(' ');
   return Object.keys(RED_K).filter(k => RED_K[k].test(txt) || (k === 'fb' && cx.igfb));
 }
+const CANALES = ['ig', 'wa', 'fb', 'gg'], CANAL_N = { Instagram: 'ig', WhatsApp: 'wa', Facebook: 'fb', Google: 'gg' };
+function canalDe(n) { const t = String(n); return t.includes(' · ') ? (CANAL_N[t.split(' · ')[0]] || null) : null; }
+const PASO_IC = { 'Métricas': '📊', 'Optimizar el perfil': '✨', 'Conectarlo al asistente': '🔗', 'Contenido de la semana': '🎬', 'Medir y mejorar': '🔧', 'Perfil completo': '✨', 'Asistente activo': '💬',
+  'Mensajes automáticos': '🔁', 'Botones y formulario': '🔘', 'Recuperar la página': '🔑', 'Unirla a Instagram': '🔗', 'Verificar la ficha': '✅', 'Reseñas automáticas': '⭐', 'Guía de marca': '🎨' };
+const LD = {};
+function carga(neg) { if (LD[neg]) return LD[neg].d; LD[neg] = { d: null }; chatApi('ig_datos', { negocio: neg }).then(j => { LD[neg].d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { LD[neg].d = { datos: {} }; pintar(); }); return null; }
+function igD(c) { if (IG.neg !== c.negocio) { IG.neg = c.negocio; IG.d = null; } if (!IG.d && !IG.cargando) { IG.cargando = true; chatApi('ig_datos', { negocio: c.negocio }).then(j => { IG.cargando = false; IG.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { IG.cargando = false; IG.d = { datos: {} }; pintar(); }); } return IG.d; }
+const signif = L => L.length ? `<div class="mt-sig">💡 <b>Qué significa</b><ul>${L.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';
+function notaMetHTML(c, k) { const v = (((c.conexiones || {}).notas_met) || {})[k] || ''; return `<label class="mt-nt"><span>✍️ Tu nota</span><textarea data-notamet="${k}" rows="2" placeholder="Lo que tú ves aquí…">${esc(v)}</textarea></label>`; }
+const mtDelta = (hoy, ini, menos) => { if (hoy == null || ini == null || ini === hoy) return ''; const up = hoy > ini, bien = menos ? !up : up; return `<small class="ig-c ${bien ? 'up' : 'down'}">${up ? '↑' : '↓'} vs. inicio (${igNum(ini)})</small>`; };
+const mtKpi = (t, v, d) => `<div><span>${t}</span><b>${v}</b>${d || ''}</div>`;
+const mtPl = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('es-CO');
+const mtCargando = t => `<div class="card" style="color:var(--suave)">Cargando ${t}…</div>`;
+function igCanalHTML(c) {
+  if (!IG_NEG.includes(c.negocio)) return '<div class="card" style="color:var(--suave)">Sus métricas salen apenas conectemos su Instagram.</div>' + notaMetHTML(c, 'ig');
+  const d = igD(c), X = carga(c.negocio + ' · IG+'); if (!d || !X) return mtCargando('Instagram');
+  const x = d.datos || {}, v = x.v30 || {}, g = X.datos || {}, I = (c.conexiones || {}).inicio || {}, toq = g.toques, alc = v.reach || 0;
+  const emb = [['Las vieron', v.reach], ['Entraron al perfil', v.profile_views], ['Interactuaron', v.accounts_engaged], ['Te escribieron', toq]], L = [];
+  if (alc && toq != null) L.push(`De ${igNum(alc)} que la vieron, ${igNum(toq)} le escribieron desde el perfil${toq / alc < 0.01 ? ': muchas la ven y casi nadie escribe. Revisar la bio y el link a WhatsApp.' : '.'}`);
+  if (alc && v.profile_views != null && v.profile_views / alc < 0.1) L.push('Menos de 1 de cada 10 que la ven entra al perfil: el contenido no está invitando a conocerla.');
+  if (!(g.top_mes || []).length) L.push(`No hay publicaciones en los últimos 30 días${g.ultima_publicacion ? ' (la última visible es del ' + esc(g.ultima_publicacion) + ')' : ''}: sin contenido nuevo, Instagram la muestra menos.`);
+  if (I.seguidores != null && x.seguidores != null && x.seguidores !== I.seguidores) L.push(`Desde el inicio ${x.seguidores > I.seguidores ? 'ganó' : 'perdió'} ${igNum(Math.abs(x.seguidores - I.seguidores))} seguidores.`);
+  const top = (g.top_mes || []).map((p, i) => `<a class="mt-top" href="${esc(p.link || '#')}" target="_blank" rel="noopener"><b>${['🥇', '🥈', '🥉'][i]}</b><span>${esc(p.texto || p.tipo || 'Publicación')}</span><em>${igNum(p.interacciones)} interacciones</em></a>`).join('');
+  return `<div class="card mt-col"><div class="mt-cab"><b>📸 Instagram ${esc(x.cuenta || '')}</b><small>últimos 30 días</small></div>
+    <div class="mt-kp mt-kp4">${mtKpi('Seguidores', igNum(x.seguidores), mtDelta(x.seguidores, I.seguidores))}${mtKpi('La vieron', igNum(v.reach), mtDelta(v.reach, I.alcance))}${mtKpi('Entraron al perfil', igNum(v.profile_views), mtDelta(v.profile_views, I.visitas))}${mtKpi('Le escribieron', igNum(toq), mtDelta(toq, I.toques))}</div>
+    <div class="mt-ch"><h5>Embudo · de las que la vieron, cuántas avanzan</h5>${emb.map(e => { const w = alc ? Math.max(2, Math.round(100 * (e[1] || 0) / alc)) : 0; return `<div class="mt-emb"><span>${e[0]}</span><i><b style="width:${w}%"></b></i><em>${igNum(e[1])}</em></div>`; }).join('')}</div>
+    <div class="mt-ch"><h5>🏆 Sus 3 mejores publicaciones del mes</h5>${top || '<p class="mt-nota" style="margin:0">No publicó en los últimos 30 días.</p>'}</div>
+    ${signif(L)}${notaMetHTML(c, 'ig')}</div>`;
+}
+function waCanalHTML(c) {
+  if (!META_NEG.includes(c.negocio)) return '<div class="card" style="color:var(--suave)">Sus números de WhatsApp salen cuando su asistente esté conectado.</div>' + notaMetHTML(c, 'wa');
+  const W = carga(c.negocio + ' · WA'); if (!W) return mtCargando('WhatsApp');
+  const x = W.datos || {}, u = x.ult30 || {}, I = (c.conexiones || {}).inicio || {}, S = x.semanas || [], a = S[S.length - 2], b = S[S.length - 1], L = [];
+  if (u.pct != null) L.push(`De cada 10 que escriben por primera vez, agenda${Math.round(u.pct / 10) === 1 ? '' : 'n'} ${Math.round(u.pct / 10)}${u.pct < 15 ? ': revisar la respuesta del precio y la invitación a agendar.' : '.'}`);
+  if (a && b && a.pct != null && b.pct != null && a.pct !== b.pct) L.push(`Esta semana agendan ${b.pct > a.pct ? 'más' : 'menos'} que la anterior (${b.pct}% frente a ${a.pct}%); la semana todavía no termina.`);
+  return `<div class="card mt-col"><div class="mt-cab"><b>💬 WhatsApp</b><small>últimos 30 días · nuevas = primera vez que escriben</small></div>
+    <div class="mt-kp mt-kp4">${mtKpi('Escribieron (nuevas)', igNum(u.escribieron), mtDelta(u.escribieron, I.escribieron))}${mtKpi('Agendaron', igNum(u.agendaron), mtDelta(u.agendaron, I.agendaron))}${mtKpi('% que agenda', u.pct == null ? '—' : u.pct + '%', mtDelta(u.pct, I.pct_wa))}</div>
+    <div class="mt-2">${mtBarras(S, r => r.escribieron, q => igNum(q), 'Escriben por semana')}${mtBarras(S, r => r.pct, q => q == null ? '—' : q + '%', '% que agenda por semana')}</div>
+    <p class="mt-nota">«Agendaron» = de las nuevas, las que sacaron cita en los 14 días siguientes.</p>${signif(L)}${notaMetHTML(c, 'wa')}</div>`;
+}
+function pasoRedHTML(c, k, n) {
+  const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
+  if (/^Guía de marca/.test(n)) return nota('Solo si le falta: colores, letras, tono y fotos.') + guiaHTML(c);
+  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Las métricas de Google (vistas, llamadas, reseñas) salen cuando la ficha esté verificada.') + notaMetHTML(c, k);
+  if (REDES[n]) return redHTML(c, n);
+  if (/Asistente activo/.test(n)) return nota('Responde en 1 minuto, agenda solo y le avisa a Paula.') + asisHTML(c, sin);
+  if (/Contenido de la semana/.test(n)) return ((c.ficha || {}).completo_30nov || {}).planilla_semana ? planillaHTML(c) : sin('La planilla de contenido de la semana se arma en este paso.');
+  const T = { 'Instagram · Conectarlo al asistente': 'El link de la bio lleva directo al WhatsApp del asistente, con un mensaje listo para que la clienta solo toque enviar.',
+    'Instagram · Medir y mejorar': 'Cada mes se mira el embudo y se cambia UNA sola cosa (bio, destacadas o tipo de video). Abajo se escribe qué se cambió.',
+    'WhatsApp · Mensajes automáticos': 'Seguimiento a las que no agendaron, recordatorio de la cita y mensaje de después del servicio.',
+    'WhatsApp · Botones y formulario': 'Botones para que la clienta elija sin escribir (servicio, día y hora) y formulario de sus datos. Se prueba antes de pasarlo a todas.',
+    'Facebook · Recuperar la página': 'Recuperar el acceso a la página y pasarla al portafolio para poder pautar y medir desde ahí.',
+    'Facebook · Unirla a Instagram': 'Unir la página con Instagram para que lo que se publica en Instagram salga solo en Facebook.',
+    'Google · Verificar la ficha': 'La ficha ya está creada; falta verificarla con el video que pide Google.',
+    'Google · Reseñas automáticas': 'Después de cada cita, el asistente le manda a la clienta el link para dejar su reseña en Google.' };
+  return nota(T[n] || 'Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.') + (/Medir y mejorar/.test(n) ? notaMetHTML(c, k + '_mejora') : '');
+}
 function redesHTML(c) {
-  const { pasos, listo, lock: LK } = pasosDe(c), act = redesActivas(c), k = c.id + '|1', sel = PSEL[k] ?? -1, P = (c.conexiones || {}).perfil || {};
-  const L = pasos.map((p, i) => [p, i]).filter(([p]) => p.fz === 1 && (REDES[p.n] ? act.includes(REDES[p.n][0]) : !listo(p)));
-  const tiles = L.map(([p, i], j) => { const lk = LK(p, i), r = REDES[p.n], ic = r ? RED_IC[r[0]] : '🎨', nom = r ? RED_NOM[r[0]] : 'Guía de marca';
-    const n = r ? r[2].filter((x, q) => (P[r[0]] || {})['i' + q]).length : 0, sub = listo(p) ? '✓ Listo' : r ? `◐ ${n} de ${r[2].length}` : 'Le falta';
-    return `<button type="button" class="tab${listo(p) ? ' t-ok' : ''}${lk ? ' t-lock' : ''}" data-psel="${k}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><span class="tab-ic">${lk ? '🔒' : ic}</span><b>${nom}</b>${lk ? '' : `<small>${sub}</small>`}</button>`; }).join('');
-  const p = sel >= 0 && L[sel] ? L[sel][0] : null, r = p && REDES[p.n];
-  const cuerpo = !p ? '<p class="det-elige">Toca un canal para abrirlo 💛</p>'
-    : `<div class="card"><h3 style="margin:0 0 8px">${r ? RED_IC[r[0]] + ' ' + RED_NOM[r[0]] : '🎨 Guía de marca'}</h3>${estadoPasoHTML(c, p.n)}<div style="margin-top:10px">${r ? redHTML(c, p.n) : guiaHTML(c)}</div></div>`;
+  const { pasos, listo, lock: LK } = pasosDe(c), act = CANALES.filter(k => redesActivas(c).includes(k)), kc = c.id + '|red', selC = PSEL[kc] ?? -1;
+  const st = p => listo(p) ? '<span class="fi-ok">✓</span>' : ['parcial', 'pausada'].includes(p.est) ? '<span style="color:#F2B36F">◐</span>' : '<span class="fi-no">☐</span>';
+  const corto = n => n.includes(' · ') ? n.split(' · ')[1] : n.replace(/ \(.*\)$/, '');
+  const todos = pasos.map((p, i) => [p, i]).filter(([p]) => p.fz === 1), guia = todos.find(([p]) => /^Guía de marca/.test(p.n));
+  const grupos = act.map(k => [k, todos.filter(([p]) => canalDe(p.n) === k)]); if (guia && !listo(guia[0])) grupos.push(['guia', [guia]]);
+  const tiles = grupos.map(([k, L], j) => { const n = L.filter(x => listo(x[0])).length, lk = L.every(x => LK(x[0], x[1])), ic = k === 'guia' ? '🎨' : RED_IC[k], nom = k === 'guia' ? 'Guía de marca' : RED_NOM[k];
+    return `<button type="button" class="tab${n === L.length ? ' t-ok' : ''}${lk ? ' t-lock' : ''}" data-psel="${kc}|${j}" aria-selected="${j === selC}"${lk ? ' disabled' : ''}><span class="tab-ic">${lk ? '🔒' : ic}</span><b>${nom}</b>${lk ? '' : `<small>${n === L.length ? '✓ Listo' : `◐ ${n} de ${L.length}`}</small>`}</button>`; }).join('');
+  let cuerpo = '<p class="det-elige">Toca un canal para ver su caminito 💛</p>';
+  const g = grupos[selC];
+  if (g) { const [k, L] = g, ks = c.id + '|r' + selC, sel = PSEL[ks] ?? 0, p = L[sel];
+    const izq = L.map(([x, i], j) => { const lk = LK(x, i); return `<button type="button" data-psel="${ks}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><i>${lk ? '🔒' : (PASO_IC[corto(x.n)] || '•')}</i><span>${j + 1}. ${esc(corto(x.n))}</span>${lk ? '<span></span>' : st(x)}</button>`; }).join('');
+    const der = !p ? '<p class="det-elige">Toca un paso 💛</p>' : LK(p[0], p[1]) ? `<h3>🔒 ${esc(corto(p[0].n))}</h3>`
+      : `<h3>${PASO_IC[corto(p[0].n)] || '•'} ${esc(corto(p[0].n))}</h3>${estadoPasoHTML(c, p[0].n)}<div style="margin-top:10px">${pasoRedHTML(c, k, p[0].n)}</div>`;
+    cuerpo = `<div class="fi-dos"><div class="fi-tit"><div class="fi-top" style="display:flex;justify-content:space-between;padding:10px 12px"><b>${k === 'guia' ? '🎨 Guía de marca' : RED_IC[k] + ' ' + RED_NOM[k]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></div>${izq}</div><div class="fi-der">${der}</div></div>`; }
   return `<div class="tabs sub" role="tablist">${tiles || '<p class="det-elige">Todavía no tiene canales activos.</p>'}</div>${cuerpo}`;
+}
+const INI_K = [['seguidores', '📸 Seguidores'], ['alcance', '📸 La vieron (30 días)'], ['visitas', '📸 Entraron al perfil'], ['toques', '📸 Le escribieron desde el perfil'], ['escribieron', '💬 Escribieron (nuevas)'], ['agendaron', '💬 Agendaron'], ['pct_wa', '💬 % que agenda'], ['gasto', '📣 Gasto en pauta'], ['costo_conv', '📣 Costo por conversación'], ['costo_cita', '📣 Costo por cita de pauta'], ['pct_pauta', '📣 % de la pauta que agenda']];
+function fotoHoy(c) {
+  const d = igD(c), X = carga(c.negocio + ' · IG+'), W = carga(c.negocio + ' · WA'), M = carga(c.negocio + ' · Meta'); if (!d || !X || !W || !M) return null;
+  const v = (d.datos || {}).v30 || {}, w = (W.datos || {}).ult30 || {}, m = (M.datos || {}).ult30 || {};
+  return { fecha: new Date().toISOString().slice(0, 10), seguidores: (d.datos || {}).seguidores ?? null, alcance: v.reach ?? null, visitas: v.profile_views ?? null, toques: (X.datos || {}).toques ?? null,
+    escribieron: w.escribieron ?? null, agendaron: w.agendaron ?? null, pct_wa: w.pct ?? null, gasto: m.gasto ?? null, costo_conv: m.costo_conv ?? null, costo_cita: m.costo_cita ?? null, pct_pauta: m.pct_agenda ?? null };
+}
+function puntoPartidaHTML(c) {
+  const I = (c.conexiones || {}).inicio, f = fotoHoy(c), fmt = (k, v) => v == null ? '—' : /pct/.test(k) ? v + '%' : /gasto|costo/.test(k) ? mtPl(v) : igNum(v);
+  return `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}<h3 style="margin:10px 0 4px">📌 Punto de partida</h3>
+    <p class="mt-nota" style="margin:0 0 10px">La foto de cómo estaba al empezar con nosotras. Contra esto se comparan las métricas de cada canal (↑↓) y la columna «Inicio» de Reportes.</p>
+    ${I ? `<p style="margin:0 0 8px"><b>Foto del ${esc(I.fecha || '')}</b></p><div class="mt-kp mt-kp4">${INI_K.map(k => mtKpi(k[1], fmt(k[0], I[k[0]]))).join('')}</div>` : '<p class="mt-nota">Todavía no hay foto guardada.</p>'}
+    <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>`;
 }
 function mtBarras(L, val, fmt, tit, ancho) {
   const n = L.length; if (!n) return '';
@@ -1008,21 +1098,27 @@ function mtBarras(L, val, fmt, tit, ancho) {
 const MT = { neg: '', d: null, cargando: false }, META_NEG = ['Le Belle Lashes'];
 function metaHTML(c) {
   if (!META_NEG.includes(c.negocio)) return '<div class="card mt-col" style="color:var(--suave)">📊 Sus números de Meta salen cuando conectemos su cuenta de anuncios.</div>';
-  if (MT.neg !== c.negocio) { MT.neg = c.negocio; MT.d = null; }
-  if (!MT.d) { if (!MT.cargando) { MT.cargando = true; chatApi('ig_datos', { negocio: c.negocio + ' · Meta' }).then(j => { MT.cargando = false; MT.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { MT.cargando = false; MT.d = { datos: {} }; pintar(); }); }
-    return '<div class="card mt-col" style="color:var(--suave)">Cargando Meta…</div>'; }
-  const x = MT.d.datos || {}, u = x.ult30 || {}, pl = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('es-CO');
-  const cuando = MT.d.extraido ? new Date(MT.d.extraido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-  const S = (x.semanas || []).slice(-12), M = (x.meses || []).slice(-12);
-  const tabla = (L, t) => L.length ? `<p style="margin:8px 0 4px;font-weight:600">${t}</p><div style="overflow-x:auto"><table class="ig-t"><tr><th>Desde</th><th>Hasta</th><th>Gasto</th><th>Conversaciones</th><th>Costo por conv.</th><th>Citas</th><th>Costo por cita</th></tr>${L.slice().reverse().map(r => `<tr><td>${esc(r.desde)}</td><td>${esc(r.hasta)}</td><td>${pl(r.gasto)}</td><td>${r.conversaciones}</td><td>${pl(r.costo_conv)}</td><td>${r.citas}</td><td>${pl(r.costo_cita)}</td></tr>`).join('')}</table></div>` : '';
+  const M0 = carga(c.negocio + ' · Meta'); if (!M0) return mtCargando('Meta');
+  const x = M0.datos || {}, u = x.ult30 || {}, I = (c.conexiones || {}).inicio || {}, pl = mtPl;
+  const cuando = M0.extraido ? new Date(M0.extraido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  const S = (x.semanas || []).slice(-12), M = (x.meses || []).slice(-12), A = x.anuncios || [];
+  const mejor = A.filter(a => a.citas > 0).sort((p, q) => p.costo_cita - q.costo_cita)[0] || A.filter(a => a.conversaciones >= 3).sort((p, q) => p.costo_conv - q.costo_conv)[0];
+  const s1 = S[S.length - 2], s2 = S[S.length - 1], L = [];
+  if (s1 && s2 && s1.costo_cita && s2.costo_cita) L.push(`El costo por cita ${s2.costo_cita < s1.costo_cita ? 'bajó' : 'subió'} frente a la semana anterior (${pl(s2.costo_cita)} vs. ${pl(s1.costo_cita)}).`);
+  if (u.pct_agenda != null && u.pct_agenda < 10) L.push(`El anuncio trae conversaciones baratas (${pl(u.costo_conv)} cada una), pero solo agenda el ${u.pct_agenda}%: el problema está después del primer mensaje, no en el anuncio.`);
+  const sinC = A.filter(a => a.llegaron >= 5 && !a.citas); if (sinC.length) L.push(`${sinC.map(a => '«' + esc(a.nombre) + '»').join(', ')} trajo ${sinC.reduce((t, a) => t + a.llegaron, 0)} clientas y ninguna agendó.`);
+  if (I.costo_cita != null && u.costo_cita != null && I.costo_cita !== u.costo_cita) L.push(`Frente al inicio, cada cita de pauta cuesta ${u.costo_cita < I.costo_cita ? 'menos' : 'más'} (${pl(u.costo_cita)} vs. ${pl(I.costo_cita)}).`);
+  const tabla = (T, t) => T.length ? `<p style="margin:8px 0 4px;font-weight:600">${t}</p><div style="overflow-x:auto"><table class="ig-t"><tr><th>Desde</th><th>Hasta</th><th>Gasto</th><th>Conversaciones</th><th>Costo por conv.</th><th>Llegaron</th><th>Agendaron</th><th>Costo por cita</th></tr>${T.slice().reverse().map(r => `<tr><td>${esc(r.desde)}</td><td>${esc(r.hasta)}</td><td>${pl(r.gasto)}</td><td>${r.conversaciones}</td><td>${pl(r.costo_conv)}</td><td>${r.llegaron_pauta ?? '—'}</td><td>${r.citas_pauta ?? '—'}</td><td>${pl(r.costo_cita)}</td></tr>`).join('')}</table></div>` : '';
   return `<div class="card mt-col"><div class="mt-cab"><b>📊 Meta · su pauta</b><small>últimos 30 días · ${esc(cuando)}</small></div>
     ${x.error ? `<div class="ig-err" style="font-size:13px">⚠️ ${esc(x.error)}</div>` : ''}
-    <div class="mt-hero"><div><span>Costo por cita</span><b>${pl(u.costo_cita)}</b></div>
-      <div class="mt-kp">${[['Gasto', pl(u.gasto)], ['Conversaciones', u.conversaciones ?? '—'], ['Costo por conversación', pl(u.costo_conv)], ['Citas', u.citas ?? '—']].map(q => `<div><span>${q[0]}</span><b>${q[1]}</b></div>`).join('')}</div></div>
-    <div class="mt-2">${mtBarras(S, r => r.conversaciones, v => igNum(v), 'Conversaciones por semana')}${mtBarras(S, r => r.costo_cita, pl, 'Costo por cita por semana')}</div>
+    <div class="mt-hero"><div><span>Costo por cita (solo pauta)</span><b>${pl(u.costo_cita)}</b>${mtDelta(u.costo_cita, I.costo_cita, true)}</div>
+      <div class="mt-kp">${[['Gasto', pl(u.gasto)], ['Costo por conversación', pl(u.costo_conv)], ['Llegaron de la pauta', u.llegaron_pauta ?? '—'], ['Agendaron', u.citas_pauta ?? '—'], ['% que agenda', u.pct_agenda == null ? '—' : u.pct_agenda + '%'], ['Conversaciones (Meta)', u.conversaciones ?? '—']].map(q => mtKpi(q[0], q[1])).join('')}</div></div>
+    ${mejor ? `<div class="mt-top" style="cursor:default"><b>🏆</b><span>Mejor anuncio: «${esc(mejor.nombre)}»</span><em>${mejor.citas ? `${mejor.citas} cita${mejor.citas > 1 ? 's' : ''} · ${pl(mejor.costo_cita)} c/u` : `${mejor.conversaciones} conversaciones · ${pl(mejor.costo_conv)} c/u`}</em></div>` : ''}
+    <div class="mt-2">${mtBarras(S, r => r.conversaciones, q => igNum(q), 'Conversaciones por semana')}${mtBarras(S, r => r.costo_cita, pl, 'Costo por cita de pauta por semana')}</div>
     ${mtBarras(M, r => r.gasto, pl, 'Gasto por mes', 700)}
-    <p class="mt-nota">«Citas» = todas las que agendó el asistente en esas fechas. Pasa el mouse por una barra para ver el número.</p>
-    <details class="mt-tab"><summary>Ver en tabla</summary>${tabla(S, 'Por semana')}${tabla(M, 'Por mes')}</details></div>`;
+    <p class="mt-nota">«Agendaron» = las que llegaron del anuncio y sacaron cita en los 14 días siguientes. Pasa el mouse por una barra para ver el número.</p>
+    <details class="mt-tab"><summary>Ver en tabla</summary>${tabla(S, 'Por semana')}${tabla(M, 'Por mes')}</details>
+    ${signif(L)}${notaMetHTML(c, 'meta')}</div>`;
 }
 function igMarcaHTML(c) {
   if (IG.neg !== c.negocio) { IG.neg = c.negocio; IG.d = null; }
@@ -1063,13 +1159,13 @@ function avancesHTML(c) {
 function candado(pasos, listo) {
   const primero = pasos.findIndex(p => !PAR.has(p.n) && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
   const primeroPar = pasos.findIndex(p => PAR.has(p.n) && !listo(p));
-  const lock = (p, i) => !listo(p) && (PAR.has(p.n) ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
+  const lock = (p, i) => !listo(p) && (canalDe(p.n) ? !auditOk : PAR.has(p.n) ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
   return { primero, primeroPar, lock };
 }
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
 // Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
 const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria y seguridad'], ['Se prende para todas'],
-  ['Cliente ideal', 'Oferta de valor', 'Perfil de Instagram', 'Contenido constante'], ['Se lanza la pauta'], ['Reseñas', 'Recompra y cumpleaños']];
+  ['Cliente ideal', 'Oferta de valor', 'Instagram · Optimizar el perfil', 'Contenido constante'], ['Se lanza la pauta'], ['Reseñas', 'Recompra y cumpleaños']];
 function pasoPlanAuto(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
   const est = n => { const ali = (PROC.find(p => p[0] === n) || [n, []])[1], de = E.filter(e => ali.includes(e[0]));
@@ -1086,7 +1182,7 @@ function pasosDe(c) {
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
-    if (!manDe(man, n) && REDES[n] && !redesActivas(c).includes(REDES[n][0])) est = 'no_aplica';
+    if (!manDe(man, n) && canalDe(n) && !redesActivas(c).includes(canalDe(n))) est = 'no_aplica';
     return { n, fz, est }; });
   const listo = p => ['hecho', 'no_aplica'].includes(p.est);
   const cd = candado(pasos, listo);
@@ -1318,7 +1414,7 @@ function pintarDetalle() {
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'crec' ? '<p class="det-elige">Toca 📊 Reportes y avances o 🚀 Escalar 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
       <button type="button" class="btn p" id="guardarCom">Guardar</button></div>
-      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f\d+$/.test(vistaDet) ? faseHTML(c, +vistaDet.slice(1)) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? metricasMarcaHTML(c) : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) + guiaConexHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
+      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f\d+$/.test(vistaDet) ? faseHTML(c, +vistaDet.slice(1)) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? puntoPartidaHTML(c) : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) + guiaConexHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
     ${(() => { const S = secsDe(c), lab = {}; S.forEach(s => s[2].forEach(q => { lab[s[0] + '.' + q[0]] = q[1]; }));
       const v = (sk, qk) => String(mostrar((f[sk] || {})[qk]) || ''), ENFILA = ['negocio.ventas_mes', 'negocio.ventas_n', 'negocio.precio_prom', 'metas.meta_ventas', 'quienes.anios'];
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
@@ -1372,6 +1468,8 @@ function pintarDetalle() {
   document.querySelectorAll('[data-perfhoy]').forEach(x => x.onchange = () => { const r = x.dataset.perfhoy, cx = Object.assign({}, c.conexiones || {}); cx.perfil = Object.assign({}, cx.perfil || {}); cx.perfil[r] = Object.assign({}, cx.perfil[r] || {}, { hoy: x.value }); guardaCx(cx); });
   document.querySelectorAll('[data-av]').forEach(x => x.onchange = () => { const [r, k] = x.dataset.av.split('|').map(Number), cx = Object.assign({}, c.conexiones || {}), A = Object.assign({}, cx.avances || {}); A.filas = (A.filas || AV_FILAS.map(n => [n, '', '', ''])).map(f => f.slice()); A.filas[r][k] = x.value; cx.avances = A; guardaCx(cx, '', true); });
   document.querySelectorAll('[data-avm]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.avances = Object.assign({}, cx.avances || {}, { mejora: x.value }); guardaCx(cx); });
+  document.querySelectorAll('[data-notamet]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.notas_met = Object.assign({}, cx.notas_met || {}, { [x.dataset.notamet]: x.value }); guardaCx(cx, 'Nota guardada ✓'); });
+  document.querySelectorAll('[data-inicio]').forEach(x => x.onclick = () => { const f = fotoHoy(c); if (!f) return; const cx = Object.assign({}, c.conexiones || {}); cx.inicio = f; guardaCx(cx, 'Punto de partida guardado ✓', true); });
   document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-fsel]').forEach(b => b.onclick = () => { FSEL[c.id] = +b.dataset.fsel; pintar(); });
   document.querySelectorAll('[data-psel]').forEach(b => b.onclick = () => { const a = b.dataset.psel.split('|'); if (a.length === 3) { const q = a[0] + '|' + a[1]; PSEL[q] = PSEL[q] === +a[2] ? -1 : +a[2]; } else PSEL[c.id] = +b.dataset.psel; pintar(); });
