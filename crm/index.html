@@ -981,9 +981,9 @@ function estadoPasoHTML(c, nombre) {
   return `<div class="pe-bar"><span>Estado de este paso:</span>${O.map(o => `<button type="button" class="pr-e ${o[0] === p.est ? o[2] + ' on' : ''}" data-proc="${esc(p.n)}" data-sig="${o[0]}">${o[1]}</button>`).join('')}</div>`;
 }
 function conexCrmHTML(c) {
-  const cx = c.conexiones || {};
-  return `<div class="card">${estadoPasoHTML(c, 'Conexiones')}<div class="pr-vi">${VINC.map(v => `<label class="${cx[v[0]] ? 'ok' : ''}"><input type="checkbox" data-vinc="${v[0]}" ${cx[v[0]] ? 'checked' : ''}> <b>${esc(v[1])}</b></label>`).join('')}</div>
-    <div class="lbl" style="margin-top:12px">Lo hacemos nosotras</div><ul style="margin:6px 0 0;padding-left:18px;color:var(--suave);font-size:13px">${NOSOTRAS.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  // 5-dic (Paula): las conexiones de cada marca son los 9 pasos de la «🔌 Guía de conexiones» (no la lista vieja de 5)
+  const L = (((c.conexiones || {}).guia || {}).listos) || {}, n = GCX.filter(p => L[p[0]]).length;
+  return `<div class="card">${estadoPasoHTML(c, 'Conexiones')}<p style="margin:0 0 8px;color:var(--suave);font-size:13px">${n} de ${GCX.length} conexiones listas. Cuando estén las ${GCX.length}, marca el paso como Listo.</p></div>${guiaConexHTML(c)}`;
 }
 function arreglosHTML(c) {
   const a = (c.conexiones || {}).arreglos || {};
