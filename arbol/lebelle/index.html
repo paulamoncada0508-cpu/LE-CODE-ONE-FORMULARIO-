@@ -117,6 +117,10 @@ const _norm=t=>String(t).toLowerCase().replace(/^[a-z0-9] · /,'').replace(/[^a-
  k.forEach(y=>{if(!usados.has(y.id))nk.push(y)});x.k=nk;nk.forEach(opciones)})(RAIZ);
 (function(){const ag=_ids['agendar'],ef=_ids['efectos'];if(!ag||!ef)return;const ay=(ag.k||[]).find(y=>y.link==='efectos');if(!ay)return;
  delete ay.link;ay.s='Le llegan las tarjetas';ay.k=[{id:'ay-t',i:'✨',c:R,t:'Escoge en las tarjetas',s:'Toca 📅 Agendar en la que le gusta',sc:ef.sc,k:[{id:'ay-d',i:'👆',c:R,t:'📅 Agendar',s:'↪ Sigue en: a · Sus datos (con el efecto ya escogido)',op:1,link:'datos'}]}]})();
+(function(){const sin=_ids['sin'],da=_ids['datos'];if(!sin||!da)return;
+ const cl=(x,pre)=>Object.assign({},x,{id:pre+x.id,k:(x.k||[]).map(y=>cl(y,pre))});
+ const o=(sin.k||[]).find(y=>y.link==='agendar'||y.link==='datos');
+ if(o){delete o.link;o.s='Se abre el formulario';o.k=[cl(da,'sin-')]}else sin.k=[cl(da,'sin-')]})();
 const byId={},padre={};const walk=(x,p)=>{byId[x.id]=x;padre[x.id]=p;(x.k||[]).forEach(y=>walk(y,x.id))};walk(RAIZ,null);
 const abiertos=new Set(['escribe','filtro','origen','menu']);let manual=false;let sel='menu',zoom=1;
 const W=176,GX=22,GY=64,H=66,HR=86;const ET=x=>/^\d+ ·/.test(x.t),wd=x=>ET(x)?236:W,ht=x=>ET(x)?86:H;
@@ -148,7 +152,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  const nd=e.target.closest('.nd');if(!nd)return;const id=nd.dataset.id,x=byId[id];
  if(x.link){const sub2=y=>[y.id,...(y.k||[]).flatMap(sub2)];sub2(byId[x.link]).forEach(i=>abiertos.add(i));ir(x.link);return}
  const antes={x:x._x*zoom-lienzo.scrollLeft,y:x._y*zoom-lienzo.scrollTop};
- const sub=y=>[y.id,...(y.k||[]).flatMap(sub)];if((x.k||[]).length){if(abiertos.has(id)&&sel===id)sub(x).forEach(i=>abiertos.delete(i));else sub(x).forEach(i=>abiertos.add(i))}sel=id;dibujar();
+ const sub=y=>[y.id,...(y.k||[]).flatMap(sub)];const uno=id==='menu'||padre[id]==='menu';if((x.k||[]).length){if(abiertos.has(id)&&sel===id)sub(x).forEach(i=>abiertos.delete(i));else if(uno){if(id==='menu')(x.k||[]).forEach(y=>sub(y).forEach(i=>abiertos.delete(i)));else (byId.menu.k||[]).forEach(y=>{if(y.id!==id)sub(y).forEach(i=>abiertos.delete(i))});abiertos.add(id)}else sub(x).forEach(i=>abiertos.add(i))}sel=id;dibujar();
  if(manual){lienzo.scrollLeft=x._x*zoom-antes.x}});
 document.getElementById('todo').onclick=()=>{Object.keys(byId).forEach(i=>abiertos.add(i));dibujar()};
 document.getElementById('cerrar').onclick=()=>{abiertos.clear();['escribe','filtro','origen'].forEach(i=>abiertos.add(i));sel='escribe';manual=false;dibujar();lienzo.scrollTo(0,0)};
