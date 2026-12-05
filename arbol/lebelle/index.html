@@ -118,7 +118,7 @@ const _norm=t=>String(t).toLowerCase().replace(/^[a-z0-9] · /,'').replace(/[^a-
 (function(){const ag=_ids['agendar'],ef=_ids['efectos'];if(!ag||!ef)return;const ay=(ag.k||[]).find(y=>y.link==='efectos');if(!ay)return;
  delete ay.link;ay.s='Le llegan las tarjetas';ay.k=[{id:'ay-t',i:'✨',c:R,t:'Escoge en las tarjetas',s:'Toca 📅 Agendar en la que le gusta',sc:ef.sc,k:[{id:'ay-d',i:'👆',c:R,t:'📅 Agendar',s:'↪ Sigue en: a · Sus datos (con el efecto ya escogido)',op:1,link:'datos'}]}]})();
 (function(){const pn=_ids['p-nada'];if(!pn)return;pn.k=(pn.k||[]).concat([{id:'seg3',i:'⏰',c:A,t:'3 días sin responder',s:'Segundo mensaje (plantilla)',sc:[b('Hola bella 🌸 Vamos hasta tu casa y en unas 2 horas te dejamos la mirada lista. Lo pagas al terminar, sin anticipo. ¿Qué día te queda mejor?')],k:[
- {id:'seg7',i:'🕊️',c:A,t:'7 días: último mensaje',s:'Y pasa a Perdido en el CRM',sc:[b('Hola bella, este es mi último mensaje para no molestarte 🌸 Cuando quieras tu mirada lista sin salir de casa, aquí estoy.'),n('No se le escribe más. En el CRM queda en Perdido. Si ella vuelve a escribir, empieza de nuevo.')]}]}])})();
+ {id:'seg7',i:'🕊️',c:A,t:'7 días: último mensaje',s:'Y pasa a Perdido en el CRM',sc:[b('Hola bella 🌸 Te dejo un tip: unas pestañas bien puestas te ahorran hasta 15 minutos de maquillaje cada mañana ✨ Cuando quieras, te las llevamos a tu casa 💕'),n('No se le escribe más. En el CRM queda en Perdido. Si ella vuelve a escribir, empieza de nuevo.')]}]}])})();
 (function(){const sin=_ids['sin'],da=_ids['datos'];if(!sin||!da)return;
  const cl=(x,pre)=>Object.assign({},x,{id:pre+x.id,k:(x.k||[]).map(y=>cl(y,pre))});
  const o=(sin.k||[]).find(y=>y.link==='agendar'||y.link==='datos');
