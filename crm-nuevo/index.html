@@ -995,9 +995,9 @@ function redesHTML(c) {
     : `<div class="card"><h3 style="margin:0 0 8px">${r ? RED_IC[r[0]] + ' ' + RED_NOM[r[0]] : '🎨 Guía de marca'}</h3>${estadoPasoHTML(c, p.n)}<div style="margin-top:10px">${r ? redHTML(c, p.n) : guiaHTML(c)}</div></div>`;
   return `<div class="tabs sub" role="tablist">${tiles || '<p class="det-elige">Todavía no tiene canales activos.</p>'}</div>${cuerpo}`;
 }
-function mtBarras(L, val, fmt, tit) {
+function mtBarras(L, val, fmt, tit, ancho) {
   const n = L.length; if (!n) return '';
-  const V = L.map(r => val(r) || 0), mx = Math.max(...V, 1), W = 320, H = 118, B0 = H - 16, bw = W / n;
+  const V = L.map(r => val(r) || 0), mx = Math.max(...V, 1), W = ancho || 320, H = 118, B0 = H - 16, bw = W / n;
   const h = v => Math.max(2, v / mx * (B0 - 18));
   const bars = L.map((r, i) => `<rect x="${(i * bw + 1).toFixed(1)}" y="${(B0 - h(V[i])).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h(V[i]).toFixed(1)}" rx="3" fill="#E0628F" fill-opacity="${i === n - 1 ? 1 : .5}"><title>${esc(r.desde)} a ${esc(r.hasta)}: ${fmt(val(r))}</title></rect>`).join('');
   return `<div class="mt-ch"><h5>${tit}</h5><svg viewBox="0 0 ${W} ${H}" class="mt-svg" role="img" aria-label="${tit}">${bars}
@@ -1020,7 +1020,7 @@ function metaHTML(c) {
     <div class="mt-hero"><div><span>Costo por cita</span><b>${pl(u.costo_cita)}</b></div>
       <div class="mt-kp">${[['Gasto', pl(u.gasto)], ['Conversaciones', u.conversaciones ?? '—'], ['Costo por conversación', pl(u.costo_conv)], ['Citas', u.citas ?? '—']].map(q => `<div><span>${q[0]}</span><b>${q[1]}</b></div>`).join('')}</div></div>
     <div class="mt-2">${mtBarras(S, r => r.conversaciones, v => igNum(v), 'Conversaciones por semana')}${mtBarras(S, r => r.costo_cita, pl, 'Costo por cita por semana')}</div>
-    ${mtBarras(M, r => r.gasto, pl, 'Gasto por mes')}
+    ${mtBarras(M, r => r.gasto, pl, 'Gasto por mes', 700)}
     <p class="mt-nota">«Citas» = todas las que agendó el asistente en esas fechas. Pasa el mouse por una barra para ver el número.</p>
     <details class="mt-tab"><summary>Ver en tabla</summary>${tabla(S, 'Por semana')}${tabla(M, 'Por mes')}</details></div>`;
 }
