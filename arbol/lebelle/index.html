@@ -35,7 +35,7 @@ h1{font:700 clamp(26px,3.4vw,38px)/1.05 "Cormorant Garamond",serif;margin:0}
 .nd b{display:block;font-weight:600;font-size:13px;line-height:1.25}
 .nd small{display:block;color:var(--soft);font-size:11.5px;line-height:1.3;margin-top:2px}
 .nd .mas{pointer-events:none;position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--c);color:#1a0d14;border-radius:99px;font:700 11px Inter;padding:1px 8px;white-space:nowrap}
-.nd.etapa{width:236px;min-height:86px;padding:12px 14px;grid-template-columns:30px 1fr;border-width:2px;background:color-mix(in srgb,var(--c) 10%,var(--panel))}.nd.etapa .ic{font-size:22px}.nd.etapa b{font-size:16px}.nd.etapa small{font-size:12.5px}.nd.raiz{width:236px}.nd.raiz b{font:700 18px/1.1 "Cormorant Garamond",serif}
+.nd.op{border-style:dashed;min-height:52px}.nd.op b{font-size:12.5px}.nd.etapa{width:236px;min-height:86px;padding:12px 14px;grid-template-columns:30px 1fr;border-width:2px;background:color-mix(in srgb,var(--c) 10%,var(--panel))}.nd.etapa .ic{font-size:22px}.nd.etapa b{font-size:16px}.nd.etapa small{font-size:12.5px}.nd.raiz{width:236px}.nd.raiz b{font:700 18px/1.1 "Cormorant Garamond",serif}
 .lado{position:sticky;top:12px;align-self:start}
 .lado h2{font:700 22px/1.1 "Cormorant Garamond",serif;margin:0 0 2px}
 .lado p.q{color:var(--soft);margin:0 0 10px;font-size:13px}
@@ -106,6 +106,17 @@ const RAIZ={id:'escribe',i:'💬',c:R,t:'1 · La clienta escribe',s:'Cualquier m
      {id:'otra',i:'✍️',c:R,t:'Otra pregunta',s:'La escribe y responde la IA',sc:[c('✍️ Otra pregunta'),b('Claro, bella 🌸 Escríbeme tu pregunta aquí 👇'),c('¿Tengo que estar sin maquillaje?'),b('Sí, bella 🌸 Cuando lleguemos a tu casa, mejor tener los ojos sin maquillaje para que el pegante agarre perfecto 💕 ¿Te quedó claro?'),btn('✅ Sí, gracias','menu'),btn('💬 Hablar con una asesora','asesora')],k:[
       {id:'asesora',i:'💬',c:R,t:'Hablar con una asesora',s:'El bot se pausa y te avisa',sc:[c('💬 Hablar con una asesora'),b('Listo, bella 💕 Ya le aviso a la asesora y te escribe en un ratico 🌸'),n('El bot se pausa con ella y a Paula le llega el aviso')]}]}]},
     {id:'libre',i:'✍️',c:R,t:'Escribe lo que quiera',s:'Responde la IA (también audios)',sc:[c('¿Van hasta Envigado?'),b('¡Sí, bella! 🌸 Vamos a Medellín, Envigado, Sabaneta, Itagüí y Bello.')]}]}]}]}]};
+const _ids={};(function idx(x){_ids[x.id]=x;(x.k||[]).forEach(idx)})(RAIZ);
+const _norm=t=>String(t).toLowerCase().replace(/^[a-z0-9] · /,'').replace(/[^a-záéíóúñü ]/g,'').trim();
+(function opciones(x){const k=x.k||[];const bs=(x.sc||[]).filter(m=>m.btn&&m.go&&m.go!==x.id&&m.go!=='menu');
+ const nk=[];const usados=new Set();
+ bs.forEach((m,i)=>{const h=k.find(y=>y.id===m.go);
+  if(h&&_norm(h.t)===_norm(m.btn)){nk.push(h);usados.add(h.id);return}
+  if(h){nk.push({id:x.id+'>'+i,i:'👆',c:x.c,t:m.btn,s:'Si toca este botón',op:1,k:[h]});usados.add(h.id);return}
+  const d=_ids[m.go];if(d)nk.push({id:x.id+'>'+i,i:'👆',c:x.c,t:m.btn,s:'↪ Sigue en: '+d.t,op:1,link:m.go})});
+ k.forEach(y=>{if(!usados.has(y.id))nk.push(y)});x.k=nk;nk.forEach(opciones)})(RAIZ);
+(function(){const ag=_ids['agendar'],ef=_ids['efectos'];if(!ag||!ef)return;const ay=(ag.k||[]).find(y=>y.link==='efectos');if(!ay)return;
+ delete ay.link;ay.s='Le llegan las tarjetas';ay.k=[{id:'ay-t',i:'✨',c:R,t:'Escoge en las tarjetas',s:'Toca 📅 Agendar en la que le gusta',sc:ef.sc,k:[{id:'ay-d',i:'👆',c:R,t:'📅 Agendar',s:'↪ Sigue en: a · Sus datos (con el efecto ya escogido)',op:1,link:'datos'}]}]})();
 const byId={},padre={};const walk=(x,p)=>{byId[x.id]=x;padre[x.id]=p;(x.k||[]).forEach(y=>walk(y,x.id))};walk(RAIZ,null);
 const abiertos=new Set(['escribe','filtro','origen','menu']);let manual=false;let sel='menu',zoom=1;
 const W=176,GX=22,GY=64,H=66,HR=86;const ET=x=>/^\d+ ·/.test(x.t),wd=x=>ET(x)?236:W,ht=x=>ET(x)?86:H;
@@ -128,13 +139,14 @@ function dibujar(){medir(RAIZ);ubicar(RAIZ,24,0);const r=ruta(),todos=[];const r
   return `<path class="${r.has(x.id)?'ruta':''}" style="--c:${x.c}" d="M${x1},${y1} V${m} H${x2} V${y2}"/>`}).join('');
  mapa.querySelectorAll('.nd').forEach(e=>e.remove());
  mapa.insertAdjacentHTML('beforeend',todos.map(x=>{const k=(x.k||[]).length,o=abiertos.has(x.id);
-  return `<button class="nd${ET(x)?' etapa':''}${x.id==='escribe'?' raiz':''}${r.has(x.id)?' ruta':''}${sel===x.id?' sel':''}" data-id="${x.id}" style="--c:${x.c};left:${x._x}px;top:${x._y}px"><span class="ic">${x.i}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${k?`<span class="mas">${o?'▴ cerrar':'▾ '+k+(k>1?' ramas':' rama')}</span>`:''}</button>`}).join(''));
+  return `<button class="nd${ET(x)?' etapa':''}${x.op?' op':''}${x.id==='escribe'?' raiz':''}${r.has(x.id)?' ruta':''}${sel===x.id?' sel':''}" data-id="${x.id}" style="--c:${x.c};left:${x._x}px;top:${x._y}px"><span class="ic">${x.i}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${k?`<span class="mas">${o?'▴ cerrar':'▾ '+k+(k>1?' ramas':' rama')}</span>`:''}</button>`}).join(''));
  const x=byId[sel],miga=[...r].reverse().map(i=>esc(byId[i].t)).join(' → ');
  lado.innerHTML=`<div class="miga">${miga}</div><h2>${esc(x.t)}</h2><p class="q">${esc(x.s)}</p>${pantalla(x)}`}
 function ir(id){let p=padre[id];while(p){abiertos.add(p);p=padre[p]}sel=id;dibujar();
  const n=byId[id];lienzo.scrollTo({left:Math.max(0,n._x*zoom-lienzo.clientWidth/2+wd(n)/2),top:Math.max(0,n._y*zoom-80),behavior:'smooth'})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){ir(g.dataset.go);return}
  const nd=e.target.closest('.nd');if(!nd)return;const id=nd.dataset.id,x=byId[id];
+ if(x.link){const sub2=y=>[y.id,...(y.k||[]).flatMap(sub2)];sub2(byId[x.link]).forEach(i=>abiertos.add(i));ir(x.link);return}
  const antes={x:x._x*zoom-lienzo.scrollLeft,y:x._y*zoom-lienzo.scrollTop};
  const sub=y=>[y.id,...(y.k||[]).flatMap(sub)];if((x.k||[]).length){if(abiertos.has(id)&&sel===id)sub(x).forEach(i=>abiertos.delete(i));else sub(x).forEach(i=>abiertos.add(i))}sel=id;dibujar();
  if(manual){lienzo.scrollLeft=x._x*zoom-antes.x}});
