@@ -25,7 +25,7 @@ h1{font:700 clamp(26px,3.4vw,38px)/1.05 "Cormorant Garamond",serif;margin:0}
 .lienzo{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle at 1px 1px,#2a1822 1px,transparent 1.5px) 0 0/22px 22px,var(--bg);}
 .mapa{position:relative;transform-origin:0 0}
 .mapa svg{position:absolute;inset:0;overflow:visible}
-.mapa path{fill:none;stroke:var(--line);stroke-width:2}
+.mapa path{fill:none;stroke:var(--line);stroke-width:2;stroke-linejoin:round}
 .mapa path.ruta{stroke:var(--c);stroke-width:3}
 .nd{position:absolute;width:176px;min-height:62px;padding:8px 10px 8px 10px;border-radius:14px;background:var(--panel);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink);text-align:left;font:inherit;cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:6px;align-content:start}
 .nd:hover{border-color:var(--c)}
@@ -122,7 +122,7 @@ function dibujar(){medir(RAIZ);ubicar(RAIZ,24,0);const r=ruta(),todos=[];const r
  mapa.style.width=ancho+'px';mapa.style.height=alto+'px';mapa.style.transform=`scale(${zoom})`;mapa.style.marginRight=(ancho*zoom-ancho)+'px';mapa.style.marginBottom=(alto*zoom-alto)+'px';lienzo.style.height=Math.ceil(alto*zoom+12)+'px';
  svg.setAttribute('width',ancho);svg.setAttribute('height',alto);
  svg.innerHTML=todos.filter(x=>padre[x.id]&&hijos(byId[padre[x.id]]).includes(x)).map(x=>{const p=byId[padre[x.id]],x1=p._x+W/2,y1=p._y+H,x2=x._x+W/2,y2=x._y,m=(y1+y2)/2;
-  return `<path class="${r.has(x.id)?'ruta':''}" style="--c:${x.c}" d="M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}"/>`}).join('');
+  return `<path class="${r.has(x.id)?'ruta':''}" style="--c:${x.c}" d="M${x1},${y1} V${m} H${x2} V${y2}"/>`}).join('');
  mapa.querySelectorAll('.nd').forEach(e=>e.remove());
  mapa.insertAdjacentHTML('beforeend',todos.map(x=>{const k=(x.k||[]).length,o=abiertos.has(x.id);
   return `<button class="nd${x.id==='escribe'?' raiz':''}${r.has(x.id)?' ruta':''}${sel===x.id?' sel':''}" data-id="${x.id}" style="--c:${x.c};left:${x._x}px;top:${x._y}px"><span class="ic">${x.i}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${k?`<span class="mas">${o?'▴ cerrar':'▾ '+k+(k>1?' ramas':' rama')}</span>`:''}</button>`}).join(''));
