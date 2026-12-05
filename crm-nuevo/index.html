@@ -918,13 +918,13 @@ async function chatApi(accion, extra) {
 function horaChat(t) { const d = new Date(t); return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
 function telCorto(t) { const s = String(t || '').replace(/\D/g, ''); const n = s.startsWith('57') && s.length === 12 ? s.slice(2) : s; return n.length === 10 ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6) : String(t || ''); }
 function limpiaChat(t) { return String(t || '').replace(/\[Contexto interno[^\]]*\]\s*/g, '').replace(/\[FOTO:[^\]]*\]/g, '📷').replace('[La clienta envió una imagen]', '📷 Foto').trim(); }
-const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'marca: logo, brandbook e imagen, y por dónde vende'], ['🔧 Construir', 'optimizar sus canales + el asistente (en paralelo)'],
+const FASES = [['🔍 Auditar', 'conocer la marca'], ['🗺️ Planear', 'guía de marca (brandbook) y por dónde vende'], ['🔧 Construir', 'optimizar sus canales + el asistente (en paralelo)'],
   ['🧪 Probar', 'que el asistente funcione antes de meter plata'], ['📈 Optimizar', 'estrategia → primer video de pauta → crecer → contenido']];
 // Pasos del asistente: van EN PARALELO (se abren apenas termina Auditar), aunque estén dentro de Construir y Probar.
 const PAR = new Set(['Asistente', 'Embudo', 'Prueba obligatoria del asistente', 'Revisión de seguridad']);
 const PROC = [
   ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0],
-  ['Logo e imagen de la marca', ['Logo'], 1], ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1],
+  ['Guía de marca (1 a 2 páginas)', ['Brandbook'], 1], ['Por dónde vende (canales)', [], 1],
   ['Ficha de Google', ['Ficha de Google'], 2], ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)', ['Bases'], 2], ['Catálogo y precios a la mano', [], 2],
   ['Asistente', ['Asistente y pruebas'], 2], ['Embudo', ['Embudo'], 2],
   ['Prueba obligatoria del asistente', [], 3], ['Revisión de seguridad', [], 3],
