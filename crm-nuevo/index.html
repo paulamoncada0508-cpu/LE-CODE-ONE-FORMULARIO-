@@ -160,6 +160,32 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .gcx-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}.gcx-f label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--suave)}
 .gcx-f input{border:1px solid var(--linea);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;color:inherit;background:transparent}
 .gcx-para{color:var(--suave)}.gcx-b ol{margin:6px 0 6px 18px;padding:0}.gcx-b li{margin:3px 0}.gcx-nt{font-style:normal;color:var(--suave);font-size:12px}
+
+/* 5-dic: tablero de métricas de cada marca */
+.mt-est{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px!important}
+.mt-est>span{font-weight:700;font-size:13.5px}.mt-est .pe-bar{margin:0}
+.mt-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-top:12px;align-items:start}
+.mt-col{padding:16px!important}
+.mt-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mt-cab b{font-size:15px;color:#E7A3BC}.mt-cab small{color:var(--suave);font-size:12px}
+.mt-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:12px;align-items:center;margin-bottom:12px}
+.mt-hero>div:first-child span,.mt-kp span{display:block;font-size:12px;color:var(--suave)}
+.mt-hero>div:first-child b{display:block;font:800 34px/1.05 'Inter Tight',Inter,sans-serif;background:linear-gradient(90deg,#F4EAEE,#E0628F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mt-kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt-kp>div{background:var(--sup2);border-radius:10px;padding:8px 10px}
+.mt-kp b{display:block;font:800 18px/1.2 'Inter Tight',Inter,sans-serif;white-space:nowrap}
+.mt-kp .ig-c{margin-top:1px}
+.mt-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mt-ch{margin-top:6px}.mt-ch h5{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--suave)}
+.mt-svg{width:100%;height:auto;display:block;overflow:visible}
+.mt-svg rect:hover{fill-opacity:1}
+.mt-emb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}
+.mt-emb i{display:block;height:12px;border-radius:6px;background:var(--sup2)}
+.mt-emb b{display:block;height:12px;border-radius:6px;background:#E0628F}
+.mt-emb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.mt-nota{margin:8px 0 0;font-size:12px;color:var(--suave)}
+.mt-tab{margin-top:8px;font-size:13px}.mt-tab summary{cursor:pointer;color:var(--suave)}
+@media (max-width:520px){.mt-hero,.mt-2{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -970,18 +996,56 @@ function redesHTML(c) {
   return `<div class="tabs sub" role="tablist">${tiles || '<p class="det-elige">Todavía no tiene canales activos.</p>'}</div>${cuerpo}`;
 }
 const MT = { neg: '', d: null, cargando: false }, META_NEG = ['Le Belle Lashes'];
+function mtBarras(L, val, fmt, tit) {
+  const n = L.length; if (!n) return '';
+  const V = L.map(r => val(r) || 0), mx = Math.max(...V, 1), W = 320, H = 118, B0 = H - 16, bw = W / n;
+  const h = v => Math.max(2, v / mx * (B0 - 18));
+  const bars = L.map((r, i) => `<rect x="${(i * bw + 1).toFixed(1)}" y="${(B0 - h(V[i])).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h(V[i]).toFixed(1)}" rx="3" fill="#E0628F" fill-opacity="${i === n - 1 ? 1 : .5}"><title>${esc(r.desde)} a ${esc(r.hasta)}: ${fmt(val(r))}</title></rect>`).join('');
+  return `<div class="mt-ch"><h5>${tit}</h5><svg viewBox="0 0 ${W} ${H}" class="mt-svg" role="img" aria-label="${tit}">${bars}
+    <line x1="0" x2="${W}" y1="${B0}" y2="${B0}" stroke="currentColor" stroke-opacity=".18"/>
+    <text x="${W}" y="${(B0 - h(V[n - 1]) - 5).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">${fmt(val(L[n - 1]))}</text>
+    <text x="0" y="${H - 2}" font-size="10" fill="currentColor" opacity=".55">${esc(L[0].desde.slice(5))}</text><text x="${W}" y="${H - 2}" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">${esc(L[n - 1].hasta.slice(5))}</text></svg></div>`;
+}
+const MT = { neg: '', d: null, cargando: false }, META_NEG = ['Le Belle Lashes'];
 function metaHTML(c) {
-  if (!META_NEG.includes(c.negocio)) return '<div class="card" style="color:var(--suave);margin-top:12px">📊 Sus números de Meta salen cuando conectemos su cuenta de anuncios.</div>';
+  if (!META_NEG.includes(c.negocio)) return '<div class="card mt-col" style="color:var(--suave)">📊 Sus números de Meta salen cuando conectemos su cuenta de anuncios.</div>';
   if (MT.neg !== c.negocio) { MT.neg = c.negocio; MT.d = null; }
   if (!MT.d) { if (!MT.cargando) { MT.cargando = true; chatApi('ig_datos', { negocio: c.negocio + ' · Meta' }).then(j => { MT.cargando = false; MT.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { MT.cargando = false; MT.d = { datos: {} }; pintar(); }); }
-    return '<div class="card" style="color:var(--suave);margin-top:12px">Cargando Meta…</div>'; }
+    return '<div class="card mt-col" style="color:var(--suave)">Cargando Meta…</div>'; }
   const x = MT.d.datos || {}, u = x.ult30 || {}, pl = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('es-CO');
   const cuando = MT.d.extraido ? new Date(MT.d.extraido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-  const tabla = (L, t) => L && L.length ? `<div class="card" style="margin-top:12px"><h4 class="ig-h">${t}</h4><div style="overflow-x:auto"><table class="ig-t"><tr><th>Desde</th><th>Hasta</th><th>Gasto</th><th>Conversaciones</th><th>Costo por conversación</th><th>Citas</th><th>Costo por cita</th></tr>${L.slice().reverse().map(r => `<tr><td>${esc(r.desde)}</td><td>${esc(r.hasta)}</td><td>${pl(r.gasto)}</td><td>${r.conversaciones}</td><td>${pl(r.costo_conv)}</td><td>${r.citas}</td><td>${pl(r.costo_cita)}</td></tr>`).join('')}</table></div></div>` : '';
-  return `<div class="card" style="margin-top:14px"><h4 class="ig-h" style="margin:0">📊 Meta · su pauta</h4><small style="color:var(--suave)">Actualizado ${esc(cuando)} · cada día a las 6 am · «citas» = todas las que agendó el asistente en esas fechas</small></div>
-    ${x.error ? `<div class="card ig-err">⚠️ ${esc(x.error)}</div>` : ''}
-    <div class="ig-g">${[['Gasto · últimos 30 días', pl(u.gasto)], ['Conversaciones', u.conversaciones ?? '—'], ['Costo por conversación', pl(u.costo_conv)], ['Citas', u.citas ?? '—'], ['Costo por cita', pl(u.costo_cita)]].map(q => `<div class="card ig-k"><span>${q[0]}</span><b>${q[1]}</b></div>`).join('')}</div>
-    ${tabla(x.semanas, 'Por semana · últimos 90 días')}${tabla(x.meses, 'Por mes')}`;
+  const S = (x.semanas || []).slice(-12), M = (x.meses || []).slice(-12);
+  const tabla = (L, t) => L.length ? `<p style="margin:8px 0 4px;font-weight:600">${t}</p><div style="overflow-x:auto"><table class="ig-t"><tr><th>Desde</th><th>Hasta</th><th>Gasto</th><th>Conversaciones</th><th>Costo por conv.</th><th>Citas</th><th>Costo por cita</th></tr>${L.slice().reverse().map(r => `<tr><td>${esc(r.desde)}</td><td>${esc(r.hasta)}</td><td>${pl(r.gasto)}</td><td>${r.conversaciones}</td><td>${pl(r.costo_conv)}</td><td>${r.citas}</td><td>${pl(r.costo_cita)}</td></tr>`).join('')}</table></div>` : '';
+  return `<div class="card mt-col"><div class="mt-cab"><b>📊 Meta · su pauta</b><small>últimos 30 días · ${esc(cuando)}</small></div>
+    ${x.error ? `<div class="ig-err" style="font-size:13px">⚠️ ${esc(x.error)}</div>` : ''}
+    <div class="mt-hero"><div><span>Costo por cita</span><b>${pl(u.costo_cita)}</b></div>
+      <div class="mt-kp">${[['Gasto', pl(u.gasto)], ['Conversaciones', u.conversaciones ?? '—'], ['Costo por conversación', pl(u.costo_conv)], ['Citas', u.citas ?? '—']].map(q => `<div><span>${q[0]}</span><b>${q[1]}</b></div>`).join('')}</div></div>
+    <div class="mt-2">${mtBarras(S, r => r.conversaciones, v => igNum(v), 'Conversaciones por semana')}${mtBarras(S, r => r.costo_cita, pl, 'Costo por cita por semana')}</div>
+    ${mtBarras(M, r => r.gasto, pl, 'Gasto por mes')}
+    <p class="mt-nota">«Citas» = todas las que agendó el asistente en esas fechas. Pasa el mouse por una barra para ver el número.</p>
+    <details class="mt-tab"><summary>Ver en tabla</summary>${tabla(S, 'Por semana')}${tabla(M, 'Por mes')}</details></div>`;
+}
+function igMarcaHTML(c) {
+  if (IG.neg !== c.negocio) { IG.neg = c.negocio; IG.d = null; }
+  if (!IG.d) { if (!IG.cargando) { IG.cargando = true; chatApi('ig_datos', { negocio: c.negocio }).then(j => { IG.cargando = false; IG.d = (j.ok && j.ig) || { datos: {} }; pintar(); }).catch(() => { IG.cargando = false; IG.d = { datos: {} }; pintar(); }); }
+    return '<div class="card mt-col" style="color:var(--suave)">Cargando Instagram…</div>'; }
+  const x = IG.d.datos || {}, v = x[IG.ventana] || {}, a = x[IG.ventana + '_antes'] || {};
+  const pc = k => (a[k] && v[k] != null) ? Math.round(100 * (v[k] - a[k]) / a[k]) : null;
+  const ch = k => { const p = pc(k); return p == null ? '' : `<small class="ig-c ${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '↑' : '↓'} ${Math.abs(p)}%</small>`; };
+  const F = (x.serie || {}).seguidores || [], ganados = F.reduce((t, q) => t + (q.valor || 0), 0), alc = v.reach || 0;
+  const emb = [['Las vieron', v.reach], ['Entraron al perfil', v.profile_views], ['Interactuaron', v.accounts_engaged]];
+  const cuando = IG.d.extraido ? new Date(IG.d.extraido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  return `<div class="card mt-col"><div class="mt-cab"><b>📸 Instagram ${esc(x.cuenta || '')}</b>
+      <div class="ig-v" role="group" aria-label="Periodo"><button type="button" data-igv="v7" aria-pressed="${IG.ventana === 'v7'}">7 días</button><button type="button" data-igv="v30" aria-pressed="${IG.ventana === 'v30'}">30 días</button></div></div>
+    ${x.error ? `<div class="ig-err" style="font-size:13px">⚠️ ${esc(x.error)}</div>` : ''}
+    <div class="mt-hero"><div><span>Seguidores</span><b>${igNum(x.seguidores)}</b>${F.length ? `<small class="ig-c ${ganados >= 0 ? 'up' : 'down'}">${ganados >= 0 ? '+' : ''}${igNum(ganados)} en 30 días</small>` : ''}</div>
+      <div class="mt-kp">${[['Visualizaciones', 'views'], ['Interacciones', 'total_interactions'], ['Guardados', 'saves'], ['Compartidos', 'shares']].map(q => `<div><span>${q[0]}</span><b>${igNum(v[q[1]])}</b>${ch(q[1])}</div>`).join('')}</div></div>
+    <div class="mt-ch"><h5>De las que la vieron, cuántas avanzan</h5>${emb.map(e => { const w = alc ? Math.max(2, Math.round(100 * (e[1] || 0) / alc)) : 0; return `<div class="mt-emb"><span>${e[0]}</span><i><b style="width:${w}%"></b></i><em>${igNum(e[1])}</em></div>`; }).join('')}</div>
+    <p class="mt-nota">${x.publicaciones != null ? igNum(x.publicaciones) + ' publicaciones visibles · ' : ''}actualizado ${esc(cuando)} · <button type="button" class="btn s mini" id="igYa">↻ Actualizar</button></p></div>`;
+}
+function metricasMarcaHTML(c) {
+  return `<div class="card mt-est"><span>📸 Instagram</span>${estadoPasoHTML(c, 'Métricas de Instagram')}<span>📊 Meta</span>${estadoPasoHTML(c, 'Métricas de Meta')}</div>
+    <div class="mt-dash">${IG_NEG.includes(c.negocio) ? igMarcaHTML(c) : '<div class="card mt-col" style="color:var(--suave)">📸 Sus métricas de Instagram salen apenas conectemos su Instagram.</div>'}${metaHTML(c)}</div>`;
 }
 const AV_FILAS = ['Citas o pedidos por semana', 'De las que escriben, cuántas compran', 'Costo por clienta'];
 function avancesHTML(c) {
@@ -1255,7 +1319,7 @@ function pintarDetalle() {
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'crec' ? '<p class="det-elige">Toca 📊 Reportes y avances o 🚀 Escalar 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
       <button type="button" class="btn p" id="guardarCom">Guardar</button></div>
-      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f\d+$/.test(vistaDet) ? faseHTML(c, +vistaDet.slice(1)) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? `<div class="card"><b>📷 Instagram</b>${estadoPasoHTML(c, 'Métricas de Instagram')}<b>📊 Meta (si ya pautó)</b>${estadoPasoHTML(c, 'Métricas de Meta')}</div>${IG_NEG.includes(c.negocio) ? igHTML(c) : ''}${metaHTML(c)}` : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) + guiaConexHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
+      <div style="font-size:13px;margin-top:8px;color:${(c.acuerdo || {}).aceptado_en ? '#7FD1A7' : 'var(--suave)'}">${(c.acuerdo || {}).aceptado_en ? '✓ Aceptado el ' + new Date(c.acuerdo.aceptado_en).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : 'Todavía no lo ha aceptado'}</div></div>`) : vistaDet === 'conex' ? conexCrmHTML(c) : vistaDet === 'arreglos' ? arreglosHTML(c) : /^f\d+$/.test(vistaDet) ? faseHTML(c, +vistaDet.slice(1)) : vistaDet === 'ig' && c.negocio !== IG_PERSONAL ? metricasMarcaHTML(c) : vistaDet === 'diag' && c.negocio !== IG_PERSONAL ? `<div class="card" style="margin-bottom:8px">${estadoPasoHTML(c, 'Diagnóstico')}</div>` + diagCrmHTML(c) + guiaConexHTML(c) : vistaDet === 'proceso' ? procesoHTML(c) : vistaDet === 'inv' ? invHTML(c) : vistaDet === 'falta' ? faltaHTML(c) : vistaDet === 'cont' ? `<div style="margin-top:4px">${planillaHTML(c)}${ciHTML(c)}</div>` : vistaDet === 'ig' ? igHTML(c) : vistaDet === 'chats' ? chatsHTML(c) : vistaDet === 'ventas' && !PROPIAS.includes(c.negocio) ? ventasHTML(c) : vistaDet === 'plan' ? planHTML(c) : vistaDet === 'reunion' ? reunionHTML(c) : vistaDet === 'diag' ? diagCrmHTML(c) : `<div class="det">
     ${(() => { const S = secsDe(c), lab = {}; S.forEach(s => s[2].forEach(q => { lab[s[0] + '.' + q[0]] = q[1]; }));
       const v = (sk, qk) => String(mostrar((f[sk] || {})[qk]) || ''), ENFILA = ['negocio.ventas_mes', 'negocio.ventas_n', 'negocio.precio_prom', 'metas.meta_ventas', 'quienes.anios'];
       const items = secs => S.filter(s => secs.includes(s[0])).flatMap(s => s[2].map(q => [s[0] + '.' + q[0], q[1], v(s[0], q[0])])).filter(x => x[2] && !ENFILA.includes(x[0]));
