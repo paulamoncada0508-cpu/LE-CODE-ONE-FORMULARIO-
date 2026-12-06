@@ -1083,7 +1083,8 @@ function puntoPartidaHTML(c) {
   return `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}<h3 style="margin:10px 0 4px">📌 Punto de partida</h3>
     <p class="mt-nota" style="margin:0 0 10px">La foto de cómo estaba al empezar con nosotras. Contra esto se comparan las métricas de cada canal (↑↓) y la columna «Inicio» de Reportes.</p>
     ${I ? `<p style="margin:0 0 8px"><b>Foto del ${esc(I.fecha || '')}</b></p><div class="mt-kp mt-kp4">${INI_K.map(k => mtKpi(k[1], fmt(k[0], I[k[0]]))).join('')}</div>` : '<p class="mt-nota">Todavía no hay foto guardada.</p>'}
-    <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>`;
+    <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>
+    <div class="mt-dash">${redesActivas(c).map(k => k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : `<div class="card mt-col" style="color:var(--suave)">${k === 'fb' ? '📘 Facebook: sus métricas salen cuando la página esté en el portafolio y conectada.' : '📍 Google: sus métricas (vistas, llamadas, reseñas) salen cuando la ficha esté verificada.'}</div>`).join('')}${metaHTML(c)}</div>`;
 }
 function mtBarras(L, val, fmt, tit, ancho) {
   const n = L.length; if (!n) return '';
