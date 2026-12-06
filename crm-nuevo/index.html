@@ -1163,7 +1163,7 @@ function avancesHTML(c) {
 function candado(pasos, listo) {
   const primero = pasos.findIndex(p => !PAR.has(p.n) && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
   const primeroPar = pasos.findIndex(p => PAR.has(p.n) && !listo(p));
-  const lock = (p, i) => !listo(p) && (canalDe(p.n) ? (q => !!q && !listo(q))(pasos.slice(0, i).filter(x => canalDe(x.n) === canalDe(p.n)).pop()) : PAR.has(p.n) ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
+  const lock = (p, i) => !listo(p) && (canalDe(p.n) ? (q => !!q && !listo(q))(pasos.slice(0, i).filter(x => canalDe(x.n) === canalDe(p.n) && !/ · Métricas$/.test(x.n)).pop()) : PAR.has(p.n) ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
   return { primero, primeroPar, lock };
 }
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
