@@ -1117,13 +1117,23 @@ function fotoHoy(c) {
   return { fecha: new Date().toISOString().slice(0, 10), seguidores: (d.datos || {}).seguidores ?? null, alcance: v.reach ?? null, visitas: v.profile_views ?? null, toques: (X.datos || {}).toques ?? null,
     escribieron: w.escribieron ?? null, agendaron: w.agendaron ?? null, pct_wa: w.pct ?? null, gasto: m.gasto ?? null, costo_conv: m.costo_conv ?? null, costo_cita: m.costo_cita ?? null, pct_pauta: m.pct_agenda ?? null };
 }
-function fotoInicioHTML(c) {
-  const I = (c.conexiones || {}).inicio, f = fotoHoy(c), fmt = (k, v) => v == null ? '—' : /pct/.test(k) ? v + '%' : /gasto|costo/.test(k) ? mtPl(v) : igNum(v);
-  const G = [['ig', 'Instagram · últimos 30 días', [['seguidores', 'Seguidores'], ['alcance', 'La vieron'], ['visitas', 'Entraron al perfil'], ['toques', 'Le escribieron']]],
+const PP_G = [['ig', 'Instagram · últimos 30 días', [['seguidores', 'Seguidores'], ['alcance', 'La vieron'], ['visitas', 'Entraron al perfil'], ['toques', 'Le escribieron']]],
     ['wa', 'WhatsApp · últimos 30 días', [['escribieron', 'Escribieron (nuevas)'], ['agendaron', 'Agendaron'], ['pct_wa', '% que agenda']]],
     ['meta', 'Meta (pauta) · últimos 30 días', [['gasto', 'Gasto'], ['costo_conv', 'Costo por conversación'], ['costo_cita', 'Costo por cita'], ['pct_pauta', '% que agenda']]],
-    ['gg', 'Google', [['google_vistas', 'Vistas'], ['google_llamadas', 'Llamadas'], ['google_resenas', 'Reseñas']]]];
-  const grupo = g => `<div class="pp-g"><div class="pp-h">${LOGO[g[0]].replace('<svg ', '<svg width="18" height="18" ')}<b>${g[1]}</b></div><div class="pp-n">${g[2].map(k => `<div><span>${k[1]}</span><b>${fmt(k[0], I[k[0]])}</b></div>`).join('')}</div></div>`;
+    ['gg', 'Google', [['google_vistas', 'Vistas'], ['google_llamadas', 'Llamadas'], ['google_resenas', 'Reseñas']]],
+    ['fb', 'Facebook', [['fb_seguidores', 'Seguidores'], ['fb_alcance', 'La vieron']]]];
+const ppFmt = (k, v) => v == null ? '—' : /pct/.test(k) ? v + '%' : /gasto|costo/.test(k) ? mtPl(v) : igNum(v);
+function ppGrupo(I, g) { return `<div class="pp-g"><div class="pp-h">${LOGO[g[0]].replace('<svg ', '<svg width="18" height="18" ')}<b>${g[1]}</b></div><div class="pp-n">${g[2].map(k => `<div><span>${k[1]}</span><b>${ppFmt(k[0], I[k[0]])}</b></div>`).join('')}</div></div>`; }
+function inicioCanalHTML(c, k) {
+  const I = (c.conexiones || {}).inicio, g = PP_G.find(x => x[0] === k);
+  if (!I) return '<div class="card mt-col" style="color:var(--suave)">Todavía no hay foto del punto de partida. Guárdala en 📌.</div>';
+  const vacio = g[2].every(x => I[x[0]] == null);
+  return `<div class="card mt-col"><div class="mt-cab"><b>📌 Así empezó · foto del ${esc(I.fecha || '')}</b></div>${vacio ? `<p class="mt-nota" style="margin:0 0 8px">Al empezar este canal no estaba activo o no tenía datos: arranca en 0.</p>` : ''}<div class="pp">${ppGrupo(I, g)}</div>
+    <p class="mt-nota">Los números de hoy están en ${k === 'meta' ? '📣 Tu pauta' : '📱 Tus redes → ' + RED_NOM[k] + ' → 1. Métricas'}, comparados contra esta foto.</p></div>`;
+}
+function fotoInicioHTML(c) {
+  const I = (c.conexiones || {}).inicio, f = fotoHoy(c), G = PP_G.filter(g => g[0] !== 'fb' || redesActivas(c).includes('fb'));
+  const grupo = g => ppGrupo(I, g);
   return `<div class="card mt-col">${estadoPasoHTML(c, 'Métricas de Instagram')}
     <div class="mt-cab" style="margin-top:8px"><b>📌 Punto de partida${I ? ' · foto del ' + esc(I.fecha || '') : ''}</b></div>
     <p class="mt-nota" style="margin:0 0 10px">Así estaba la marca al empezar con nosotras. Todo lo demás se compara contra esto (↑↓).</p>
@@ -1142,10 +1152,7 @@ function puntoPartidaHTML(c) {
   const zero = t => `<div class="card mt-col" style="color:var(--suave)">${t}</div>`;
   const der = !it ? '<p class="det-elige">Toca un logo 💛</p>'
     : it[0] === 'ini' ? fotoInicioHTML(c)
-    : it[0] === 'ig' ? igCanalHTML(c) : it[0] === 'wa' ? waCanalHTML(c)
-    : it[0] === 'fb' ? zero('📘 Facebook: sus métricas salen cuando la página esté en el portafolio y conectada.') + notaMetHTML(c, 'fb')
-    : it[0] === 'gg' ? zero('📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada.') + notaMetHTML(c, 'gg')
-    : metaHTML(c);
+    : inicioCanalHTML(c, it[0]);
   return `<div class="mt-fi"><div class="mt-logos" role="tablist">${L.map((x, q) => `<button type="button" data-psel="${kk}|${q}" aria-selected="${q === sel}" title="${x[2]}" aria-label="${x[2]}">${x[1]}</button>`).join('')}</div><div class="mt-der">${der}</div></div>`;
 }
 function mtBarras(L, val, fmt, tit, ancho) {
