@@ -237,6 +237,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 
 .cal-ver{margin-top:6px;border:1px solid var(--linea);background:var(--sup2);color:inherit;border-radius:8px;font:600 11px Inter,sans-serif;padding:3px 7px;cursor:pointer}
 .cal-ver:hover{border-color:#E0628F}
+
+/* 5-dic: planilla en dos cuadros (publicación + 3 historias) */
+.cal-d.dos{display:flex;flex-direction:column;gap:8px;grid-template-rows:none}
+.dos-l{margin:0;font-size:11.5px;line-height:1.35;color:var(--suave)}
+.dos-c{background:var(--sup2);border-radius:10px;padding:8px 9px;min-width:0}
+.dos-c.his{flex:1}
+.dos-h{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.dos-h span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
+.dos-t{font-style:normal;font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 7px;background:rgba(224,98,143,.18);color:#E7A3BC}
+.dos-t.t-Carrusel{background:rgba(160,140,230,.18);color:#C3B6F2}.dos-t.t-Post{background:rgba(230,190,110,.18);color:#E8CB8E}
+.dos-hl{margin:0;padding-left:16px;display:grid;gap:5px;font-size:12px;line-height:1.35}.dos-hl b{display:block;font-size:11px;color:#E7A3BC}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -906,6 +917,24 @@ function faltaHTML(c) {
     <div class="card" style="overflow-x:auto"><table class="fa-t"><tr><th>Paso</th><th>Estado</th><th>Qué hay o qué falta</th></tr>${E.map(e => `<tr><td><b>${esc(e[0])}</b></td><td><span class="fa-c ${(T[e[1]] || T.falta)[0]}">${(T[e[1]] || T.falta)[1]}</span></td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
 }
 const PLSEL = {};
+const PUB_IC = { Reel: '🎬', Carrusel: '🖼️', Post: '📸' };
+function diaDosHTML(c, d, k, dn, num, caja) {
+  const P = d.pub || {}, H = d.hist || [];
+  return `<div class="cal-d dos${P.tipo === 'Reel' ? ' con-reel' : ''}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>
+    ${d.lugar ? `<p class="dos-l">📍 ${esc(d.lugar)}</p>` : ''}
+    <div class="dos-c pub"><div class="dos-h"><span>📲 Publicación</span>${P.tipo ? `<i class="dos-t t-${esc(P.tipo)}">${PUB_IC[P.tipo] || ''} ${esc(P.tipo)}</i>` : ''}</div>
+      ${P.titulo ? `<label class="cal-c">${caja('reel', k, num)}<b class="cal-r">${esc(P.titulo)}</b></label><button type="button" class="cal-ver" data-pldia="${esc(k)}">${PLSEL[c.id] === k ? '✕ Cerrar' : '🔎 Ver cómo'}</button>` : '<em>—</em>'}</div>
+    <div class="dos-c his"><div class="dos-h"><span>⭕ Historias · ${H.length}</span></div>
+      ${H.length ? `<label class="cal-c">${caja('historias', k, num)}<ol class="dos-hl">${H.map(h => `<li><b>${esc(h[0])}</b>${esc(h[1])}</li>`).join('')}</ol></label>` : '<em>—</em>'}</div></div>`;
+}
+function pubDetHTML(d) {
+  const P = d.pub || {};
+  return `<div class="card pl-dia"><h5>${esc(d.dia)} · ${PUB_IC[P.tipo] || ''} ${esc(P.tipo || '')} · ${esc(P.titulo || '')}</h5><div class="pl-v">
+    <div><span>📍 Dónde</span><p>${esc(d.lugar || '—')}</p></div>
+    <div><span>${P.tipo === 'Reel' ? '🎥 Tomas, en orden' : P.tipo === 'Carrusel' ? '🖼️ Láminas, en orden' : '📸 La foto'}</span><ol>${(P.como || []).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+    <div><span>✍️ Texto</span><p>${esc(P.texto || 'Sin texto')}</p></div>
+    <div><span>${P.tipo === 'Reel' ? '⏱️ Duración y sonido' : '📝 Nota'}</span><p>${esc(P.duracion || '—')}</p></div></div></div>`;
+}
 function planillaHTML(c) {
   const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
   if (!p) return '';
@@ -916,8 +945,9 @@ function planillaHTML(c) {
     const caja = (qué, dia, num) => { const f = fechaDe(num), clave = (c.negocio === IG_PERSONAL ? 'cont|' : 'cont:' + c.negocio + '|') + qué + '|' + dia, ok = MP.d && mpHecho(f, clave), puede = f === mpYmd(hoyC); return `<input type="checkbox" class="cal-x" data-chulo="${esc(clave)}" data-f="${f}" ${ok ? 'checked' : ''} ${puede ? '' : 'disabled'} aria-label="Marcar ${esc(qué)} del ${esc(dia)}">`; };
     const corto = r => String(r || '').split(' · ').slice(0, 2).join(' · ');
     return `<div style="margin-top:14px"><h4 class="ig-h">🗓️ Calendario de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
-    <div class="cal">${DS.map(k => { const d = por[k], [dn, num] = k.split(' '); return `<div class="cal-d${d && d.reel ? ' con-reel' : ''}${d ? '' : ' vacio'}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div><div class="cal-s"><span>Reel</span>${d && d.reel ? `<label class="cal-c">${caja('reel', k, num)}<b class="cal-r">🎬 ${esc(corto(d.reel))}</b></label><button type="button" class="cal-ver" data-pldia="${esc(k)}">${PLSEL[c.id] === k ? '✕ Cerrar' : '🔎 Ver tomas'}</button>` : '<em>—</em>'}</div><div class="cal-s"><span>Dónde</span>${d ? `<p>${esc(d.lugar)}</p>` : '<em>—</em>'}</div><div class="cal-s"><span>Historias</span>${d ? `<label class="cal-c">${caja('historias', k, num)}<p>${esc(d.historias)}</p></label>` : '<em>—</em>'}</div></div>`; }).join('')}</div>
-    ${PLSEL[c.id] ? '' : '<p class="mt-nota" style="margin-top:10px">Toca «🔎 Ver tomas» en un día para ver cómo es ese video.</p>'}<div class="pl-dias" style="margin-top:10px">${p.dias.filter(d => d.reel && d.dia === PLSEL[c.id]).map(d => { const seg = String(d.reel).split(' · '), tit = seg.slice(0, 2).join(' · '), tom = (seg.find(x => /^tomas:/i.test(x)) || '').replace(/^tomas:\s*/i, ''), fra = seg.find(x => /frase|nombres|sin frase/i.test(x)) || '', dur = seg[seg.length - 1]; return `<div class="card pl-dia"><h5>${esc(d.dia)} · ${esc(tit)}</h5><div class="pl-v"><div><span>📍 Dónde</span><p>${esc(d.lugar)}</p></div><div><span>🎥 Tomas, en orden</span><ol>${tom.split(/,\s*/).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div><div><span>✍️ Texto en pantalla</span><p>${esc(fra || 'Sin texto')}</p></div><div><span>⏱️ Duración y sonido</span><p>${esc(dur)}</p></div></div></div>`; }).join('')}</div></div>`; }
+    <div class="cal">${DS.map(k => { const d = por[k], [dn, num] = k.split(' '); if (d && (d.pub || d.hist)) return diaDosHTML(c, d, k, dn, num, caja);
+    return `<div class="cal-d${d && d.reel ? ' con-reel' : ''}${d ? '' : ' vacio'}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div><div class="cal-s"><span>Reel</span>${d && d.reel ? `<label class="cal-c">${caja('reel', k, num)}<b class="cal-r">🎬 ${esc(corto(d.reel))}</b></label><button type="button" class="cal-ver" data-pldia="${esc(k)}">${PLSEL[c.id] === k ? '✕ Cerrar' : '🔎 Ver tomas'}</button>` : '<em>—</em>'}</div><div class="cal-s"><span>Dónde</span>${d ? `<p>${esc(d.lugar)}</p>` : '<em>—</em>'}</div><div class="cal-s"><span>Historias</span>${d ? `<label class="cal-c">${caja('historias', k, num)}<p>${esc(d.historias)}</p></label>` : '<em>—</em>'}</div></div>`; }).join('')}</div>
+    ${PLSEL[c.id] ? '' : '<p class="mt-nota" style="margin-top:10px">Toca «🔎 Ver cómo» en un día para ver cómo se hace esa publicación.</p>'}<div class="pl-dias" style="margin-top:10px">${p.dias.filter(d => d.pub && d.dia === PLSEL[c.id]).map(pubDetHTML).join('')}${p.dias.filter(d => !d.pub && d.reel && d.dia === PLSEL[c.id]).map(d => { const seg = String(d.reel).split(' · '), tit = seg.slice(0, 2).join(' · '), tom = (seg.find(x => /^tomas:/i.test(x)) || '').replace(/^tomas:\s*/i, ''), fra = seg.find(x => /frase|nombres|sin frase/i.test(x)) || '', dur = seg[seg.length - 1]; return `<div class="card pl-dia"><h5>${esc(d.dia)} · ${esc(tit)}</h5><div class="pl-v"><div><span>📍 Dónde</span><p>${esc(d.lugar)}</p></div><div><span>🎥 Tomas, en orden</span><ol>${tom.split(/,\s*/).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div><div><span>✍️ Texto en pantalla</span><p>${esc(fra || 'Sin texto')}</p></div><div><span>⏱️ Duración y sonido</span><p>${esc(dur)}</p></div></div></div>`; }).join('')}</div></div>`; }
   return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Planilla de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
     <div style="overflow-x:auto"><table class="pl-t"><tr><th>Cuándo y dónde</th><th>Pilar</th><th>Hook</th><th>Tomas</th><th>Duración y formato</th></tr>
     ${(p.reels || []).map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="pl-hook">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</table></div>
