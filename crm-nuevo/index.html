@@ -204,6 +204,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .mt-logos button svg{width:34px;height:34px}
 .mt-logos button[aria-selected=true]{border-color:#E0628F;box-shadow:0 0 0 2px rgba(224,98,143,.35);background:rgba(224,98,143,.12)}
 .mt-der .mt-col{margin:0}
+
+/* 5-dic: métricas más pequeñas y ordenadas */
+.pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pp-g{background:var(--sup2);border-radius:12px;padding:10px 12px}
+.pp-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}.pp-h b{font-size:12.5px;color:var(--suave);font-weight:600}
+.pp-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.pp-n span{display:block;font-size:11px;color:var(--suave)}.pp-n b{display:block;font:700 15px/1.2 'Inter Tight',Inter,sans-serif}
+.mt-col{padding:14px!important}.mt-cab{margin-bottom:8px}.mt-cab b{font-size:14px}
+.mt-kp4{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))!important;gap:6px!important}
+.mt-kp>div{padding:6px 9px}.mt-kp span{font-size:11px}.mt-kp b{font-size:15px}
+.mt-hero{gap:10px;margin-bottom:8px}.mt-hero>div:first-child b{font-size:26px}
+.mt-emb{grid-template-columns:8em minmax(0,1fr) 3.2em;font-size:12px;margin-bottom:4px}
+.mt-emb i,.mt-emb b{height:8px;border-radius:4px}
+.mt-ch h5{font-size:11.5px}
+.mt-svg{width:100%;height:92px}
+.mt-2{gap:10px}
+.mt-sig{font-size:12.5px;padding:8px 10px}
+.mt-nt textarea{min-height:44px;font-size:13px}
+.mt-top{padding:6px 9px;font-size:12px}
+.mt-logos button{width:52px;height:52px;border-radius:14px}.mt-logos button svg{width:28px;height:28px}
+.mt-fi{grid-template-columns:60px minmax(0,1fr)}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1089,9 +1110,15 @@ function fotoHoy(c) {
 }
 function fotoInicioHTML(c) {
   const I = (c.conexiones || {}).inicio, f = fotoHoy(c), fmt = (k, v) => v == null ? '—' : /pct/.test(k) ? v + '%' : /gasto|costo/.test(k) ? mtPl(v) : igNum(v);
-  return `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}<h3 style="margin:10px 0 4px">📌 Punto de partida</h3>
-    <p class="mt-nota" style="margin:0 0 10px">La foto de cómo estaba al empezar con nosotras. Contra esto se comparan las métricas de cada canal (↑↓) y la columna «Inicio» de Reportes.</p>
-    ${I ? `<p style="margin:0 0 8px"><b>Foto del ${esc(I.fecha || '')}</b></p><div class="mt-kp mt-kp4">${INI_K.map(k => mtKpi(k[1], fmt(k[0], I[k[0]]))).join('')}</div>` : '<p class="mt-nota">Todavía no hay foto guardada.</p>'}
+  const G = [['ig', 'Instagram · últimos 30 días', [['seguidores', 'Seguidores'], ['alcance', 'La vieron'], ['visitas', 'Entraron al perfil'], ['toques', 'Le escribieron']]],
+    ['wa', 'WhatsApp · últimos 30 días', [['escribieron', 'Escribieron (nuevas)'], ['agendaron', 'Agendaron'], ['pct_wa', '% que agenda']]],
+    ['meta', 'Meta (pauta) · últimos 30 días', [['gasto', 'Gasto'], ['costo_conv', 'Costo por conversación'], ['costo_cita', 'Costo por cita'], ['pct_pauta', '% que agenda']]],
+    ['gg', 'Google', [['google_vistas', 'Vistas'], ['google_llamadas', 'Llamadas'], ['google_resenas', 'Reseñas']]]];
+  const grupo = g => `<div class="pp-g"><div class="pp-h">${LOGO[g[0]].replace('<svg ', '<svg width="18" height="18" ')}<b>${g[1]}</b></div><div class="pp-n">${g[2].map(k => `<div><span>${k[1]}</span><b>${fmt(k[0], I[k[0]])}</b></div>`).join('')}</div></div>`;
+  return `<div class="card mt-col">${estadoPasoHTML(c, 'Métricas de Instagram')}
+    <div class="mt-cab" style="margin-top:8px"><b>📌 Punto de partida${I ? ' · foto del ' + esc(I.fecha || '') : ''}</b></div>
+    <p class="mt-nota" style="margin:0 0 10px">Así estaba la marca al empezar con nosotras. Todo lo demás se compara contra esto (↑↓).</p>
+    ${I ? `<div class="pp">${G.map(grupo).join('')}</div>` : '<p class="mt-nota">Todavía no hay foto guardada.</p>'}
     <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>`;
 }
 const LOGO = {
