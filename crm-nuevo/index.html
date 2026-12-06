@@ -197,6 +197,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .mt-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-top em{font-style:normal;color:var(--suave);white-space:nowrap}
 
 .mt-dash3{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))!important}
+
+.mt-fi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
+.mt-logos{display:flex;flex-direction:column;gap:8px;position:sticky;top:80px}
+.mt-logos button{width:64px;height:64px;border-radius:16px;border:1px solid var(--linea);background:var(--sup2);display:grid;place-items:center;cursor:pointer;padding:0}
+.mt-logos button svg{width:34px;height:34px}
+.mt-logos button[aria-selected=true]{border-color:#E0628F;box-shadow:0 0 0 2px rgba(224,98,143,.35);background:rgba(224,98,143,.12)}
+.mt-der .mt-col{margin:0}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1080,14 +1087,30 @@ function fotoHoy(c) {
   return { fecha: new Date().toISOString().slice(0, 10), seguidores: (d.datos || {}).seguidores ?? null, alcance: v.reach ?? null, visitas: v.profile_views ?? null, toques: (X.datos || {}).toques ?? null,
     escribieron: w.escribieron ?? null, agendaron: w.agendaron ?? null, pct_wa: w.pct ?? null, gasto: m.gasto ?? null, costo_conv: m.costo_conv ?? null, costo_cita: m.costo_cita ?? null, pct_pauta: m.pct_agenda ?? null };
 }
-function puntoPartidaHTML(c) {
+function fotoInicioHTML(c) {
   const I = (c.conexiones || {}).inicio, f = fotoHoy(c), fmt = (k, v) => v == null ? '—' : /pct/.test(k) ? v + '%' : /gasto|costo/.test(k) ? mtPl(v) : igNum(v);
   return `<div class="card">${estadoPasoHTML(c, 'Métricas de Instagram')}<h3 style="margin:10px 0 4px">📌 Punto de partida</h3>
     <p class="mt-nota" style="margin:0 0 10px">La foto de cómo estaba al empezar con nosotras. Contra esto se comparan las métricas de cada canal (↑↓) y la columna «Inicio» de Reportes.</p>
     ${I ? `<p style="margin:0 0 8px"><b>Foto del ${esc(I.fecha || '')}</b></p><div class="mt-kp mt-kp4">${INI_K.map(k => mtKpi(k[1], fmt(k[0], I[k[0]]))).join('')}</div>` : '<p class="mt-nota">Todavía no hay foto guardada.</p>'}
-    <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>
-    ${(f => f.length ? `<p class="mt-nota" style="margin:12px 0 0">${f.map(k => k === 'fb' ? '📘 Facebook: sus métricas salen cuando la página esté en el portafolio y conectada.' : '📍 Google: sus métricas (vistas, llamadas, reseñas) salen cuando la ficha esté verificada.').join(' · ')}</p>` : '')(redesActivas(c).filter(k => k === 'fb' || k === 'gg'))}
-    <div class="mt-dash mt-dash3">${redesActivas(c).filter(k => k === 'ig' || k === 'wa').map(k => k === 'ig' ? igCanalHTML(c) : waCanalHTML(c)).join('')}${metaHTML(c)}</div>`;
+    <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>`;
+}
+const LOGO = {
+  ig: '<svg viewBox="0 0 24 24"><defs><linearGradient id="lgI" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".65" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#lgI)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1" fill="#fff"/></svg>',
+  wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="#25D366"/><path d="M8.7 7.3c.3-.6.8-.6 1.1 0l.8 1.8c.1.3 0 .6-.2.8l-.6.7a5.6 5.6 0 0 0 2.6 2.6l.7-.6c.2-.2.5-.3.8-.2l1.8.8c.6.3.6.8 0 1.1-.9.6-2 .9-3 .5a7.6 7.6 0 0 1-4.6-4.6c-.4-1-.1-2.1.6-2.9z" fill="#fff"/></svg>',
+  fb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1877F2"/><path d="M13.3 21.9V14h2.4l.4-2.8h-2.8V9.5c0-.8.3-1.4 1.4-1.4h1.5V5.6c-.3 0-1.2-.1-2.2-.1-2.1 0-3.6 1.3-3.6 3.7v2H8.1V14h2.3v7.7z" fill="#fff"/></svg>',
+  gg: '<svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z" fill="#EA4335"/></svg>',
+  meta: '<svg viewBox="0 0 24 24"><path d="M2.8 15.3c0-4.1 2.1-7.6 4.6-7.6 1.6 0 2.9 1.2 4.6 4 1.7-2.8 3-4 4.6-4 2.5 0 4.6 3.5 4.6 7.6 0 1.7-.8 2.7-2 2.7-1.4 0-2.5-1.3-4.4-4.6L12 9.8l-2.8 3.6c-1.9 3.3-3 4.6-4.4 4.6-1.2 0-2-1-2-2.7z" fill="none" stroke="#0081FB" stroke-width="2.1" stroke-linejoin="round"/></svg>' };
+function puntoPartidaHTML(c) {
+  const act = CANALES.filter(k => redesActivas(c).includes(k)), L = [['ini', '<span style="font-size:24px">📌</span>', 'Punto de partida'], ...act.map(k => [k, LOGO[k], RED_NOM[k]]), ['meta', LOGO.meta, 'Meta (pauta)']];
+  const kk = c.id + '|met', sel = PSEL[kk] ?? 0, it = L[sel];
+  const zero = t => `<div class="card mt-col" style="color:var(--suave)">${t}</div>`;
+  const der = !it ? '<p class="det-elige">Toca un logo 💛</p>'
+    : it[0] === 'ini' ? fotoInicioHTML(c)
+    : it[0] === 'ig' ? igCanalHTML(c) : it[0] === 'wa' ? waCanalHTML(c)
+    : it[0] === 'fb' ? zero('📘 Facebook: sus métricas salen cuando la página esté en el portafolio y conectada.') + notaMetHTML(c, 'fb')
+    : it[0] === 'gg' ? zero('📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada.') + notaMetHTML(c, 'gg')
+    : metaHTML(c);
+  return `<div class="mt-fi"><div class="mt-logos" role="tablist">${L.map((x, q) => `<button type="button" data-psel="${kk}|${q}" aria-selected="${q === sel}" title="${x[2]}" aria-label="${x[2]}">${x[1]}</button>`).join('')}</div><div class="mt-der">${der}</div></div>`;
 }
 function mtBarras(L, val, fmt, tit, ancho) {
   const n = L.length; if (!n) return '';
