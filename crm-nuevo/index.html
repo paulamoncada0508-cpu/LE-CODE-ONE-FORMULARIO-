@@ -270,6 +270,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .dos-hl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;font-size:12px;line-height:1.35}.dos-hl i{color:var(--suave);font-style:normal}
 .fi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}.fi h5{margin:0 0 10px;font:700 17px 'Inter Tight',Inter,sans-serif;color:#E0628F}
 .fi .dd-l li b{color:#E7A3BC}
+
+/* 6-dic: 2 botones grandes por día */
+.dos-b.grande{padding:10px 9px;min-height:58px}.dos-b.grande button b{font-size:14.5px}.dos-b.grande button span{font-size:11px;line-height:1.3}
+.dos-b.off{opacity:.4}.dos-b.off button{cursor:default}.dos-b.off:hover{border-color:var(--linea)}.dos-x{width:18px}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -946,23 +950,32 @@ function normPl(p) {
     const hs = String(d.historias || '').replace(/^\d+\s*:\s*/, ''), hist = hs ? hs.split(' · ').map(x => ({ tipo: '⭕', que: x })) : [];
     const hace = [];
     if (d.reel) { const seg = String(d.reel).split(' · '), tom = (seg.find(x => /^tomas:/i.test(x)) || '').replace(/^tomas:\s*/i, ''), fra = seg.find(x => /frase|nombres|sin frase/i.test(x)) || '';
-      const tit = seg[1] || seg[0]; fichas.push({ tipo: 'Reel', titulo: tit, graba: d.lugar, publica: d.dia, hook: '', tomas: tom.split(/,\s*/).filter(Boolean).join(' → '), edicion: seg[seg.length - 1], texto: fra.replace(/^frase( opcional)?\s*/i, '') });
+      const tit = seg[1] || seg[0]; fichas.push({ tipo: 'Reel', titulo: tit, graba: d.lugar, publica: d.dia, dia_publica: d.dia, hook: '', tomas: tom.split(/,\s*/).filter(Boolean).join(' → '), edicion: seg[seg.length - 1], texto: fra.replace(/^frase( opcional)?\s*/i, '') });
       hace.push(['📤', 'Publicas: Reel «' + tit + '»']); }
     return { dia: d.dia, lugar: d.lugar, hace, hist };
   });
   return Object.assign({}, p, { dias, fichas });
 }
-function diaDosHTML(c, d, k, dn, num, caja) {
-  const H = d.hist || [], A = d.hace || [];
-  return `<div class="cal-d dos${A.length ? ' con-reel' : ''}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>
-    ${d.lugar ? `<p class="dos-l">${esc(d.lugar)}</p>` : ''}
-    ${A.length ? `<label class="cal-c dos-a">${caja('reel', k, num)}<span>${A.map(a => `<b>${a[0]} ${esc(a[1])}</b>`).join('')}</span></label>` : ''}
-    ${H.length ? `<div class="dos-c his"><label class="cal-c">${caja('historias', k, num)}<span class="dos-hh">⭕ Historias</span></label><ul class="dos-hl">${H.map(h => `<li>${esc(h.tipo || '')} ${esc(h.que || '')}${h.momento ? ` · <i>${esc(h.momento)}</i>` : ''}</li>`).join('')}</ul></div>` : ''}</div>`;
+function fichasDia(p, dia) { return (p.fichas || []).filter(f => f.dia_graba === dia || f.dia_publica === dia); }
+function diaDosHTML(c, d, k, dn, num, caja, p) {
+  const H = d.hist || [], F = fichasDia(p, k), sel = PLSEL[c.id] || '', hayPost = F.length || (d.hace || []).length;
+  const sub = F.length ? F.map(f => (f.dia_graba === k ? '🎥 Grabas ' : '📤 Publicas ') + (PUB_IC[f.tipo] || '') + ' ' + f.tipo).filter((x, n, a) => a.indexOf(x) === n).join(' · ') : (d.hace || []).map(a => a[1]).join(' · ');
+  const bot = (q, tit, sb, clave, on) => `<div class="dos-b grande${sel === k + '|' + q ? ' on' : ''}${on ? '' : ' off'}">${on ? caja(clave, k, num) : '<span class="dos-x"></span>'}<button type="button" ${on ? `data-pldia="${esc(k + '|' + q)}"` : 'disabled'}><b>${tit}</b><span>${esc(sb)}</span></button></div>`;
+  return `<div class="cal-d dos${hayPost ? ' con-reel' : ''}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>
+    ${bot('pub', '🎬 Post', hayPost ? sub : 'Sin post', 'reel', hayPost)}
+    ${bot('his', '⭕ Historias', H.length ? H.length + ' del día' : 'Sin historias', 'historias', H.length)}</div>`;
 }
-function fichasHTML(p) {
+function detDiaHTML(p, sel) {
+  if (!sel || sel.indexOf('|') < 0) return '<p class="mt-nota" style="margin-top:10px">Toca «🎬 Post» o «⭕ Historias» en un día y aquí sale lo de ese día.</p>';
+  const [dia, q] = sel.split('|'), d = (p.dias || []).find(x => x.dia === dia); if (!d) return '';
+  if (q === 'pub') { const F = fichasDia(p, dia);
+    return `<div class="dd-dia"><h4 class="ig-h" style="margin-top:14px">🎬 ${esc(dia)} · ${F.length ? F.map(f => (f.dia_graba === dia ? 'grabas' : 'publicas') + ' ' + f.tipo.toLowerCase() + ' «' + f.titulo + '»').map(esc).join(' y ') : (d.hace || []).map(a => esc(a[1])).join(' · ')}</h4>${d.lugar ? `<p class="mt-nota" style="margin:0 0 8px">📍 ${esc(d.lugar)}</p>` : ''}${fichasHTML({ fichas: F }, true)}</div>`; }
+  return `<div class="card dd" style="margin-top:14px"><h5>⭕ ${esc(dia)} · Historias del día</h5>${d.lugar ? `<p class="mt-nota" style="margin:0 0 8px">📍 ${esc(d.lugar)}</p>` : ''}<ul class="dd-l">${(d.hist || []).map(h => `<li><i>${esc(h.tipo || '⭕')}</i><span>${esc(h.que || '')}${h.momento ? ` · <b>${esc(h.momento)}</b>` : ''}${h.texto ? ` · «${esc(h.texto)}»` : ''}</span></li>`).join('')}</ul></div>`;
+}
+function fichasHTML(p, solo) {
   const F = p.fichas || []; if (!F.length) return '';
   const L = (ic, v) => v ? `<li><i>${ic}</i><span>${v}</span></li>` : '';
-  return `<h4 class="ig-h" style="margin-top:16px">🗂️ Fichas de la semana</h4><div class="fi-g">${F.map(f => `<div class="card fi"><h5>${PUB_IC[f.tipo] || ''} ${esc(f.tipo)} «${esc(f.titulo || '')}»</h5><ul class="dd-l">
+  return `${solo ? '' : '<h4 class="ig-h" style="margin-top:16px">🗂️ Fichas de la semana</h4>'}<div class="fi-g">${F.map(f => `<div class="card fi"><h5>${PUB_IC[f.tipo] || ''} ${esc(f.tipo)} «${esc(f.titulo || '')}»</h5><ul class="dd-l">
     ${L('📅', [f.graba ? 'Grabas ' + esc(f.graba) : '', f.publica ? 'Publicas ' + esc(f.publica) : ''].filter(Boolean).join(' · '))}
     ${L('🪝', f.hook ? 'Hook: «' + esc(f.hook) + '»' : '')}
     ${L('🎥', f.tomas ? 'Tomas: ' + esc(f.tomas) : '')}
@@ -982,8 +995,8 @@ function planillaHTML(c) {
     const hoyC = mpHoy(), fechaDe = n => { let f = new Date(Date.UTC(hoyC.getUTCFullYear(), hoyC.getUTCMonth(), +n)); if (+n > hoyC.getUTCDate() + 10) f = new Date(Date.UTC(hoyC.getUTCFullYear(), hoyC.getUTCMonth() - 1, +n)); return mpYmd(f); };
     const caja = (qué, dia, num) => { const f = fechaDe(num), clave = (c.negocio === IG_PERSONAL ? 'cont|' : 'cont:' + c.negocio + '|') + qué + '|' + dia, ok = MP.d && mpHecho(f, clave), puede = f === mpYmd(hoyC); return `<input type="checkbox" class="cal-x" data-chulo="${esc(clave)}" data-f="${f}" ${ok ? 'checked' : ''} ${puede ? '' : 'disabled'} aria-label="Marcar ${esc(qué)} del ${esc(dia)}">`; };
     return `<div style="margin-top:14px"><h4 class="ig-h">🗓️ Calendario de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
-    <div class="cal">${DS.map(k => { const d = por[k], [dn, num] = k.split(' '); return d ? diaDosHTML(c, d, k, dn, num, caja) : `<div class="cal-d vacio"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div></div>`; }).join('')}</div>
-    ${fichasHTML(p)}</div>`; }
+    <div class="cal">${DS.map(k => { const d = por[k], [dn, num] = k.split(' '); return d ? diaDosHTML(c, d, k, dn, num, caja, p) : `<div class="cal-d vacio"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div></div>`; }).join('')}</div>
+    ${detDiaHTML(p, PLSEL[c.id])}</div>`; }
   const p = p0;
   return `<div class="card" style="margin-top:12px"><h4 class="ig-h">🎬 Planilla de contenido · ${esc(p.semana || '')}</h4><p class="ig-p" style="margin:0 0 10px">${esc(p.regla || '')}</p>
     <div style="overflow-x:auto"><table class="pl-t"><tr><th>Cuándo y dónde</th><th>Pilar</th><th>Hook</th><th>Tomas</th><th>Duración y formato</th></tr>
