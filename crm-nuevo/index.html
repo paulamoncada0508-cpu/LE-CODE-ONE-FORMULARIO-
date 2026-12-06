@@ -905,7 +905,7 @@ function faltaHTML(c) {
 function planillaHTML(c) {
   const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
   if (!p) return '';
-  if (p.dias) { const DS = ['Lun 30', 'Mar 1', 'Mié 2', 'Jue 3', 'Vie 4', 'Sáb 5', 'Dom 6'];
+  if (p.dias) { const DS = p.dias.length === 7 ? p.dias.map(d => d.dia) : ['Lun 30', 'Mar 1', 'Mié 2', 'Jue 3', 'Vie 4', 'Sáb 5', 'Dom 6']; // 5-dic: los días salen de la planilla
     const por = {}; p.dias.forEach(d => { por[d.dia] = d; });
     if (!MP.d) mpCargar();
     const hoyC = mpHoy(), fechaDe = n => { let f = new Date(Date.UTC(hoyC.getUTCFullYear(), hoyC.getUTCMonth(), +n)); if (+n > hoyC.getUTCDate() + 10) f = new Date(Date.UTC(hoyC.getUTCFullYear(), hoyC.getUTCMonth() - 1, +n)); return mpYmd(f); };
