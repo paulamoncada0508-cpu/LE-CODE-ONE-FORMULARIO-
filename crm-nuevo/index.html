@@ -1042,7 +1042,7 @@ function waCanalHTML(c) {
 function pasoRedHTML(c, k, n) {
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
   if (/^Guía de marca/.test(n)) return nota('Solo si le falta: colores, letras, tono y fotos.') + guiaHTML(c);
-  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Las métricas de Google (vistas, llamadas, reseñas) salen cuando la ficha esté verificada.') + notaMetHTML(c, k);
+  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada y se comparan contra este cero.') + notaMetHTML(c, k);
   if (REDES[n]) return redHTML(c, n);
   if (/Asistente activo/.test(n)) return nota('Responde en 1 minuto, agenda solo y le avisa a Paula.') + asisHTML(c, sin);
   if (/Contenido de la semana/.test(n)) return ((c.ficha || {}).completo_30nov || {}).planilla_semana ? planillaHTML(c) : sin('La planilla de contenido de la semana se arma en este paso.');
