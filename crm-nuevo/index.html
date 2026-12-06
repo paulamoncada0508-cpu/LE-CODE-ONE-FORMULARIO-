@@ -1147,6 +1147,7 @@ const LOGO = {
   gg: '<svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z" fill="#EA4335"/></svg>',
   meta: '<svg viewBox="0 0 24 24"><path d="M2.8 15.3c0-4.1 2.1-7.6 4.6-7.6 1.6 0 2.9 1.2 4.6 4 1.7-2.8 3-4 4.6-4 2.5 0 4.6 3.5 4.6 7.6 0 1.7-.8 2.7-2 2.7-1.4 0-2.5-1.3-4.4-4.6L12 9.8l-2.8 3.6c-1.9 3.3-3 4.6-4.4 4.6-1.2 0-2-1-2-2.7z" fill="none" stroke="#0081FB" stroke-width="2.1" stroke-linejoin="round"/></svg>' };
 function puntoPartidaHTML(c) {
+  return fotoInicioHTML(c); // 5-dic (Paula): solo el panel 📌, sin la lista de logos
   const act = CANALES.filter(k => redesActivas(c).includes(k)), L = [['ini', '<span style="font-size:24px">📌</span>', 'Punto de partida'], ...act.map(k => [k, LOGO[k], RED_NOM[k]]), ['meta', LOGO.meta, 'Meta (pauta)']];
   const kk = c.id + '|met', sel = PSEL[kk] ?? 0, it = L[sel];
   const zero = t => `<div class="card mt-col" style="color:var(--suave)">${t}</div>`;
