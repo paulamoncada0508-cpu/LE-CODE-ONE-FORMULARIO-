@@ -1099,7 +1099,7 @@ function redesHTML(c) {
   const corto = n => n.includes(' · ') ? n.split(' · ')[1] : n.replace(/ \(.*\)$/, '');
   const todos = pasos.map((p, i) => [p, i]).filter(([p]) => p.fz === 1), guia = todos.find(([p]) => /^Guía de marca/.test(p.n));
   const grupos = act.map(k => [k, todos.filter(([p]) => canalDe(p.n) === k)]); if (guia && !listo(guia[0])) grupos.push(['guia', [guia]]);
-  const tiles = grupos.map(([k, L], j) => { const n = L.filter(x => listo(x[0])).length, lk = L.every(x => LK(x[0], x[1])), ic = k === 'guia' ? '🎨' : RED_IC[k], nom = k === 'guia' ? 'Guía de marca' : RED_NOM[k];
+  const tiles = grupos.map(([k, L], j) => { const n = L.filter(x => listo(x[0])).length, lk = L.every(x => LK(x[0], x[1])), ic = k === 'guia' ? '🎨' : LOGO[k].replace('<svg ', '<svg width="30" height="30" '), nom = k === 'guia' ? 'Guía de marca' : RED_NOM[k];
     return `<button type="button" class="tab${n === L.length ? ' t-ok' : ''}${lk ? ' t-lock' : ''}" data-psel="${kc}|${j}" aria-selected="${j === selC}"${lk ? ' disabled' : ''}><span class="tab-ic">${lk ? '🔒' : ic}</span><b>${nom}</b>${lk ? '' : `<small>${n === L.length ? '✓ Listo' : `◐ ${n} de ${L.length}`}</small>`}</button>`; }).join('');
   let cuerpo = '<p class="det-elige">Toca un canal para ver su caminito 💛</p>';
   const g = grupos[selC];
@@ -1107,7 +1107,7 @@ function redesHTML(c) {
     const izq = L.map(([x, i], j) => { const lk = LK(x, i); return `<button type="button" data-psel="${ks}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><i>${lk ? '🔒' : (PASO_IC[corto(x.n)] || '•')}</i><span>${j + 1}. ${esc(corto(x.n))}</span>${lk ? '<span></span>' : st(x)}</button>`; }).join('');
     const der = !p ? '<p class="det-elige">Toca un paso 💛</p>' : LK(p[0], p[1]) ? `<h3>🔒 ${esc(corto(p[0].n))}</h3>`
       : `<h3>${PASO_IC[corto(p[0].n)] || '•'} ${esc(corto(p[0].n))}</h3>${estadoPasoHTML(c, p[0].n)}<div style="margin-top:10px">${pasoRedHTML(c, k, p[0].n)}</div>`;
-    cuerpo = `<div class="fi-dos"><div class="fi-tit"><div class="fi-top" style="display:flex;justify-content:space-between;padding:10px 12px"><b>${k === 'guia' ? '🎨 Guía de marca' : RED_IC[k] + ' ' + RED_NOM[k]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></div>${izq}</div><div class="fi-der">${der}</div></div>`; }
+    cuerpo = `<div class="fi-dos"><div class="fi-tit"><div class="fi-top" style="display:flex;justify-content:space-between;padding:10px 12px"><b style="display:flex;align-items:center;gap:6px">${k === 'guia' ? '🎨 Guía de marca' : LOGO[k].replace('<svg ', '<svg width="18" height="18" ') + ' ' + RED_NOM[k]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></div>${izq}</div><div class="fi-der">${der}</div></div>`; }
   return `<div class="tabs sub" role="tablist">${tiles || '<p class="det-elige">Todavía no tiene canales activos.</p>'}</div>${cuerpo}`;
 }
 const INI_K = [['seguidores', '📸 Seguidores'], ['alcance', '📸 La vieron (30 días)'], ['visitas', '📸 Entraron al perfil'], ['toques', '📸 Le escribieron desde el perfil'], ['escribieron', '💬 Escribieron (nuevas)'], ['agendaron', '💬 Agendaron'], ['pct_wa', '💬 % que agenda'], ['gasto', '📣 Gasto en pauta'], ['costo_conv', '📣 Costo por conversación'], ['costo_cita', '📣 Costo por cita de pauta'], ['pct_pauta', '📣 % de la pauta que agenda']];
