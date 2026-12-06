@@ -962,7 +962,7 @@ function diaDosHTML(c, d, k, dn, num, caja, p) {
   const sub = F.length ? F.map(f => (f.dia_graba === k ? '🎥 Grabas ' : '📤 Publicas ') + (PUB_IC[f.tipo] || '') + ' ' + f.tipo).filter((x, n, a) => a.indexOf(x) === n).join(' · ') : (d.hace || []).map(a => a[1]).join(' · ');
   const bot = (q, tit, sb, clave, on) => `<div class="dos-b grande${sel === k + '|' + q ? ' on' : ''}${on ? '' : ' off'}">${on ? caja(clave, k, num) : '<span class="dos-x"></span>'}<button type="button" ${on ? `data-pldia="${esc(k + '|' + q)}"` : 'disabled'}><b>${tit}</b><span>${esc(sb)}</span></button></div>`;
   return `<div class="cal-d dos${hayPost ? ' con-reel' : ''}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>
-    ${bot('pub', '🎬 Post', hayPost ? sub : 'Sin post', 'reel', hayPost)}
+    ${hayPost ? bot('pub', '🎬 Post', sub, 'reel', true) : ''}
     ${bot('his', '⭕ Historias', H.length ? H.length + ' del día' : 'Sin historias', 'historias', H.length)}</div>`;
 }
 function detDiaHTML(p, sel) {
