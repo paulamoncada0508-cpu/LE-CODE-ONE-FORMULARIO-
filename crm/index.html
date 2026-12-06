@@ -1150,12 +1150,12 @@ function puntoPartidaHTML(c) {
 }
 function mtBarras(L, val, fmt, tit, ancho) {
   const n = L.length; if (!n) return '';
-  const V = L.map(r => val(r) || 0), mx = Math.max(...V, 1), W = ancho || 320, H = 118, B0 = H - 16, bw = W / n;
+  const V = L.map(r => val(r) || 0), mx = Math.max(...V, 1), W = ancho || 440, H = 128, B0 = H - 16, bw = W / n;
   const h = v => Math.max(2, v / mx * (B0 - 18));
   const bars = L.map((r, i) => `<rect x="${(i * bw + bw * .15).toFixed(1)}" y="${(B0 - h(V[i])).toFixed(1)}" width="${Math.max(bw * .7, 1).toFixed(1)}" height="${h(V[i]).toFixed(1)}" rx="3" fill="#E0628F" fill-opacity="${i === n - 1 ? 1 : .5}"><title>${esc(r.desde)} a ${esc(r.hasta)}: ${fmt(val(r))}</title></rect>`).join('');
   return `<div class="mt-ch"><h5>${tit}</h5><svg viewBox="0 0 ${W} ${H}" class="mt-svg" role="img" aria-label="${tit}">${bars}
     <line x1="0" x2="${W}" y1="${B0}" y2="${B0}" stroke="currentColor" stroke-opacity=".18"/>
-    <text x="${W}" y="${(B0 - h(V[n - 1]) - 5).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">${fmt(val(L[n - 1]))}</text>
+    <text x="${W}" y="${(B0 - h(V[n - 1]) - 5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="currentColor">${fmt(val(L[n - 1]))}</text>
     <text x="0" y="${H - 2}" font-size="10" fill="currentColor" opacity=".55">${esc(L[0].desde.slice(5))}</text><text x="${W}" y="${H - 2}" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">${esc(L[n - 1].hasta.slice(5))}</text></svg></div>`;
 }
 const MT = { neg: '', d: null, cargando: false }, META_NEG = ['Le Belle Lashes'];
@@ -1178,7 +1178,7 @@ function metaHTML(c) {
       <div class="mt-kp">${[['Gasto', pl(u.gasto)], ['Costo por conversación', pl(u.costo_conv)], ['Llegaron de la pauta', u.llegaron_pauta ?? '—'], ['Agendaron', u.citas_pauta ?? '—'], ['% que agenda', u.pct_agenda == null ? '—' : u.pct_agenda + '%'], ['Conversaciones (Meta)', u.conversaciones ?? '—']].map(q => mtKpi(q[0], q[1])).join('')}</div></div>
     ${mejor ? `<div class="mt-top" style="cursor:default"><b>🏆</b><span>Mejor anuncio: «${esc(mejor.nombre)}»</span><em>${mejor.citas ? `${mejor.citas} cita${mejor.citas > 1 ? 's' : ''} · ${pl(mejor.costo_cita)} c/u` : `${mejor.conversaciones} conversaciones · ${pl(mejor.costo_conv)} c/u`}</em></div>` : ''}
     <div class="mt-2">${mtBarras(S, r => r.conversaciones, q => igNum(q), 'Conversaciones por semana')}${mtBarras(S, r => r.costo_cita, pl, 'Costo por cita de pauta por semana')}</div>
-    ${mtBarras(M, r => r.gasto, pl, 'Gasto por mes', 700)}
+    ${mtBarras(M, r => r.gasto, pl, 'Gasto por mes', 960)}
     <p class="mt-nota">«Agendaron» = las que llegaron del anuncio y sacaron cita en los 14 días siguientes. Pasa el mouse por una barra para ver el número.</p>
     <details class="mt-tab"><summary>Ver en tabla</summary>${tabla(S, 'Por semana')}${tabla(M, 'Por mes')}</details>
     ${signif(L)}${notaMetHTML(c, 'meta')}</div>`;
