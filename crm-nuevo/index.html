@@ -195,6 +195,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .mt-nt textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--linea);background:var(--sup2);color:inherit;padding:8px 10px;font:inherit;resize:vertical}
 .mt-top{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--sup2);margin:6px 0;color:inherit;text-decoration:none;font-size:13px}
 .mt-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-top em{font-style:normal;color:var(--suave);white-space:nowrap}
+
+.mt-dash3{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))!important}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1084,7 +1086,8 @@ function puntoPartidaHTML(c) {
     <p class="mt-nota" style="margin:0 0 10px">La foto de cómo estaba al empezar con nosotras. Contra esto se comparan las métricas de cada canal (↑↓) y la columna «Inicio» de Reportes.</p>
     ${I ? `<p style="margin:0 0 8px"><b>Foto del ${esc(I.fecha || '')}</b></p><div class="mt-kp mt-kp4">${INI_K.map(k => mtKpi(k[1], fmt(k[0], I[k[0]]))).join('')}</div>` : '<p class="mt-nota">Todavía no hay foto guardada.</p>'}
     <button type="button" class="btn ${I ? 's' : 'p'} mini" data-inicio ${f ? '' : 'disabled'} style="width:auto!important;margin-top:10px">${f ? (I ? '↻ Reemplazar con los números de hoy' : '📸 Guardar los números de hoy como punto de partida') : 'Cargando números…'}</button></div>
-    <div class="mt-dash">${redesActivas(c).map(k => k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : `<div class="card mt-col" style="color:var(--suave)">${k === 'fb' ? '📘 Facebook: sus métricas salen cuando la página esté en el portafolio y conectada.' : '📍 Google: sus métricas (vistas, llamadas, reseñas) salen cuando la ficha esté verificada.'}</div>`).join('')}${metaHTML(c)}</div>`;
+    ${(f => f.length ? `<p class="mt-nota" style="margin:12px 0 0">${f.map(k => k === 'fb' ? '📘 Facebook: sus métricas salen cuando la página esté en el portafolio y conectada.' : '📍 Google: sus métricas (vistas, llamadas, reseñas) salen cuando la ficha esté verificada.').join(' · ')}</p>` : '')(redesActivas(c).filter(k => k === 'fb' || k === 'gg'))}
+    <div class="mt-dash mt-dash3">${redesActivas(c).filter(k => k === 'ig' || k === 'wa').map(k => k === 'ig' ? igCanalHTML(c) : waCanalHTML(c)).join('')}${metaHTML(c)}</div>`;
 }
 function mtBarras(L, val, fmt, tit, ancho) {
   const n = L.length; if (!n) return '';
