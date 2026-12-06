@@ -259,6 +259,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .dd-c{background:var(--sup2);border-radius:12px;padding:10px 12px}.dd-c>span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin-bottom:6px}
 .dd-c p{margin:0 0 5px;font-size:13.5px;line-height:1.5}.dd-c ol{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;line-height:1.45}.dd-c i{color:var(--suave);font-style:normal;font-size:12px}
 .dd-hook{color:#E7A3BC;font-weight:700}.dd-cap{white-space:pre-line}
+
+/* 5-dic: planilla breve */
+.dd-l{list-style:none;margin:0;padding:0;display:grid;gap:7px}.dd-l li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:6px;font-size:14px;line-height:1.45}
+.dd-l li i{font-style:normal}.dd-l li b{color:#E7A3BC;font-weight:600}.dos-b button span{white-space:normal}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -928,30 +932,27 @@ function faltaHTML(c) {
     <div class="card" style="overflow-x:auto"><table class="fa-t"><tr><th>Paso</th><th>Estado</th><th>Qué hay o qué falta</th></tr>${E.map(e => `<tr><td><b>${esc(e[0])}</b></td><td><span class="fa-c ${(T[e[1]] || T.falta)[0]}">${(T[e[1]] || T.falta)[1]}</span></td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
 }
 const PLSEL = {};
-const PUB_IC = { Reel: '🎬', Carrusel: '🖼️', Post: '📸' };
+const PUB_IC = { Reel: '🎬', Carrusel: '🖼️', Imagen: '📸', Post: '📸' }, PROD_IC = { Grabar: '🎥', Editar: '✂️' };
 function diaDosHTML(c, d, k, dn, num, caja) {
-  const P = d.pub || {}, H = d.hist || [], sel = PLSEL[c.id] || '';
-  const bot = (q, ic, tit, sub, clave) => `<div class="dos-b${sel === k + '|' + q ? ' on' : ''}">${caja(clave, k, num)}<button type="button" data-pldia="${esc(k + '|' + q)}"><b>${ic} ${tit}</b><span>${sub}</span></button></div>`;
-  return `<div class="cal-d dos${P.tipo === 'Reel' ? ' con-reel' : ''}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>
-    ${P.tipo ? bot('pub', '📲', 'Post', `${PUB_IC[P.tipo] || ''} ${esc(P.tipo)}`, 'reel') : ''}
-    ${H.length ? bot('his', '⭕', 'Historias', H.length + ' del día', 'historias') : ''}</div>`;
+  const P = d.pub, Q = d.prod, H = d.hist || [], sel = PLSEL[c.id] || '';
+  const bot = (q, tit, sub, clave) => `<div class="dos-b${sel === k + '|' + q ? ' on' : ''}">${caja(clave, k, num)}<button type="button" data-pldia="${esc(k + '|' + q)}"><b>${tit}</b><span>${sub}</span></button></div>`;
+  return `<div class="cal-d dos${P ? ' con-reel' : ''}"><div class="cal-n"><span>${esc(dn)}</span><b>${esc(num)}</b></div>
+    ${d.lugar ? `<p class="dos-l">${esc(d.lugar)}</p>` : ''}
+    ${Q ? bot('prod', `${PROD_IC[Q.tipo] || ''} ${esc(Q.tipo)}`, esc(Q.titulo || ''), 'prod') : ''}
+    ${P ? bot('pub', `${PUB_IC[P.tipo] || ''} ${esc(P.tipo)}`, esc(P.titulo || ''), 'reel') : ''}
+    ${H.length ? bot('his', '⭕ Historias', H.length + ' del día', 'historias') : ''}</div>`;
 }
 function detDosHTML(p, sel) {
   if (!sel || sel.indexOf('|') < 0) return '';
   const [dia, q] = sel.split('|'), d = (p.dias || []).find(x => x.dia === dia); if (!d) return '';
-  const cel = (t, v) => v ? `<div class="dd-c"><span>${t}</span>${v}</div>` : '';
-  if (q === 'pub') { const P = d.pub || {};
-    return `<div class="card dd"><h5>${esc(d.dia)} · ${PUB_IC[P.tipo] || ''} ${esc(P.tipo || '')} · ${esc(P.titulo || '')}</h5><div class="dd-g">
-      ${cel('📍 Dónde y cuándo grabarlo', `<p>${esc(P.donde || d.lugar || '')}</p>`)}
-      ${cel('📅 Cuándo se sube', `<p>${esc(P.sube || '')}</p>`)}
-      ${cel('🪝 Hook (lo primero que se ve)', `<p class="dd-hook">${esc(P.hook || '')}</p>`)}
-      ${cel(P.tipo === 'Reel' ? '🎥 Tomas, en orden' : P.tipo === 'Carrusel' ? '🖼️ Láminas, en orden' : '📸 La foto', `<ol>${(P.tomas || []).map(t => `<li>${esc(t[0])}${t[1] ? ` <i>${esc(t[1])}</i>` : ''}</li>`).join('')}</ol>`)}
-      ${cel(P.tipo === 'Reel' ? '🗣️ Guion · texto en pantalla' : '🗣️ Texto de cada lámina', `<ol>${(P.guion || []).map(t => `<li>${esc(t)}</li>`).join('')}</ol>`)}
-      ${cel('✨ Transiciones', `<p>${esc(P.transiciones || '')}</p>`)}
-      ${cel('🎵 Música y duración', `<p>${esc(P.musica || '')}</p>`)}
-      ${cel('✍️ Caption (copiar y pegar)', `<p class="dd-cap">${esc(P.caption || '')}</p>`)}</div></div>`; }
-  return `<div class="card dd"><h5>${esc(d.dia)} · ⭕ Historias del día</h5><div class="dd-h">${(d.hist || []).map((h, n) => `<div class="dd-c"><span>${n + 1} · ${esc(h.tipo || '')}</span>
-    <p><b>📍 Dónde:</b> ${esc(h.donde || '')}</p><p><b>🎥 Cómo grabarla:</b> ${esc(h.toma || '')}</p><p><b>✍️ Texto o sticker:</b> ${esc(h.texto || '')}</p>${h.extra ? `<p><b>✨ Transición:</b> ${esc(h.extra)}</p>` : ''}</div>`).join('')}</div></div>`;
+  const L = (ic, v) => v ? `<li><i>${ic}</i><span>${esc(v)}</span></li>` : '';
+  if (q === 'pub' && d.pub) { const P = d.pub;
+    return `<div class="card dd"><h5>${esc(d.dia)} · ${PUB_IC[P.tipo] || ''} ${esc(P.tipo)} · ${esc(P.titulo || '')}</h5><ul class="dd-l">
+      ${L('📅', 'Sube: ' + (P.sube || ''))}${L('🕐', P.graba ? 'Grabas: ' + P.graba : '')}${L('🪝', P.hook)}${L(P.tipo === 'Carrusel' ? '🖼️' : P.tipo === 'Reel' ? '🎥' : '📸', (P.sec || []).join(' → '))}${L('✨', P.trans)}${L('✍️', P.caption ? '«' + P.caption + '»' : '')}</ul></div>`; }
+  if (q === 'prod' && d.prod) { const Q = d.prod;
+    return `<div class="card dd"><h5>${esc(d.dia)} · ${PROD_IC[Q.tipo] || ''} ${esc(Q.tipo)} · ${esc(Q.titulo || '')}</h5><ul class="dd-l">
+      ${L('🕐', Q.momento)}${L('🎯', Q.para ? 'Para: ' + Q.para : '')}${(Q.lineas || []).map(x => L(x[0], x[1])).join('')}</ul></div>`; }
+  return `<div class="card dd"><h5>${esc(d.dia)} · ⭕ Historias del día</h5><ul class="dd-l">${(d.hist || []).map(h => `<li><i>${esc(h.tipo || '')}</i><span>${esc(h.que || '')}${h.momento ? ` · <b>🕐 ${esc(h.momento)}</b>` : ''}${h.texto ? ` · «${esc(h.texto)}»` : ''}</span></li>`).join('')}</ul></div>`;
 }
 function planillaHTML(c) {
   const p = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
