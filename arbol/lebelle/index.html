@@ -75,10 +75,24 @@ h1{font:700 clamp(26px,3.4vw,38px)/1.05 "Cormorant Garamond",serif;margin:0}
 {
 const R='var(--rosa)',P='var(--pauta)',A='var(--auto)';
 const b=t=>({b:t}),c=t=>({c:t}),n=t=>({n:t}),btn=(l,go)=>({btn:l,go});
-const DIA=(id)=>({id:id,i:'📆',c:A,t:'6 · El día de la cita',s:'Recordatorio sin botones',sc:[n('7:00 am · recordatorio'),b('Bella, hoy es tu cita a las 9:00 am 🌸')],k:[
+const DIA=(id)=>({id:id,i:'📆',c:A,t:'6 · El día de la cita',s:'Recordatorio sin botones',sc:[n('7:00 am (sábados 6:00 am) · recordatorio'),b('Hola bella! Te recordamos que hoy tenemos tu cita de Set 3D a las 9:00 am. Llegamos puntuales a tu ubicacion 🌸 Respondenos SI para confirmar.'),n('Si responde «sí», queda confirmada')],k:[
   {id:id+'-v',i:'🚗',c:A,t:'"Voy en camino"',s:'Le escribes a CODE y le llega a ella',sc:[n('Paula → CODE: voy en camino a Sofía'),b('Sofía, tu extensionista ya está en camino 🚗💕 Llega en unos 20 minutos 🌸'),n('A Paula: Listo, Pau 💕 Ya le avisé a Sofía que su extensionista va en camino 🚗')],k:[
    {id:id+'-c',i:'🎂',c:A,t:'7 · Después: cumpleaños',s:'8 am · clientas fieles (3+ citas en 6 meses)',sc:[{img:['set-3d']},b('¡Feliz cumpleaños, Sofía! 🎂🌸\nHoy celebramos tu vida y todo lo bonito que eres.\nQue Dios te llene de luz, de salud y de amor en este nuevo año, y que cada día te regale motivos para sonreír y mirarte con cariño.\nGracias por dejarnos ser parte de tu camino 💕\nCon todo nuestro cariño, Le Belle ✨'),n('A Paula: 🎂 Hoy cumple Sofía · llévale su detallito 🎁\nEl día 1 de cada mes le llega la lista del mes')]}]}]});
-const AGENDADA=(id,promo)=>({id:id,i:'✅',c:promo?P:R,t:'5 · ¡Agendada!',s:promo?'Set 3D promo · $90.000':'Calendar + Waze + aviso a Paula',sc:[b(promo?'¡Agendada! ✨\nSet 3D promo · sábado 5 a las 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $80.000 + $10.000 domicilio = $90.000, se paga al terminar\nTe recuerdo el día de tu cita 🌸':'¡Agendada! ✨\nSet 3D · sábado 5 a las 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $115.000 + $10.000 domicilio, se paga al terminar\nTe recuerdo el día de tu cita 🌸'),n('✓ Agendada solo porque ELLA llenó todo y mandó su ubicación'),n('A Paula: 📅 LE BELLE · Cita nueva · Sofía · Set 3D · Sáb 5 · 9 am · Laureles')],k:[DIA(id+'-dia')]});
+const AGENDADA=(id,promo)=>({id:id,i:'✅',c:promo?P:R,t:'5 · ¡Agendada!',s:promo?'Set 3D promo · $90.000':'Calendar + Waze + aviso a Paula',sc:[b(promo?'¡Agendada! ✨\nSet 3D promo · sábado 5 a las 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $80.000 + $10.000 domicilio = $90.000, se paga al terminar\nTe recuerdo el día de tu cita 🌸':'¡Agendada! ✨\nSet 3D · sábado 5 a las 9 am\n📍 Laureles · Torre 2, apto 501\n💳 $115.000 + $10.000 domicilio, se paga al terminar\nTe recuerdo el día de tu cita 🌸'),n('✓ Agendada solo porque ELLA llenó todo y mandó su ubicación'),n('A Paula: 📅 LE BELLE · Cita nueva · Sofía · Set 3D · Sáb 5 · 9 am · Laureles')],k:[{id:id+'-conf',i:'✔️',c:A,t:'Confirmación del sábado',s:'Sáb 1 pm · citas de la semana siguiente',sc:[n('Sábado 1:00 pm'),b('Hola Sofía! 🌸 Te escribimos de Le Belle Lashes para confirmar tu cita:
+
+✨ Set 3D
+📅 martes 8
+⏰ 9:00 am
+
+¿Nos confirmas, bella?'),btn('Confirmar',id+'-conf'),btn('Reprogramar','cambia'),c('Confirmar'),b('¡Listo, bella! 💕 Tu cita quedó confirmada ✨
+Set 3D · martes 8 · 9:00 am
+Te esperamos 🌸'),n('Queda verde en el Calendar. Si escribe «1», «sí» o «listo», también confirma')],k:[{id:id+'-dom',i:'⏰',c:A,t:'Si no respondió: domingo',s:'Dom 11 am · último aviso',sc:[n('Domingo 11:00 am · no confirmó el sábado'),b('Hola Sofía! ¿Cómo estás? 🌸 Recuerda confirmarnos tu cita:
+
+✨ Set 3D
+📅 martes 8
+⏰ 9:00 am
+
+Si no nos confirmas, podríamos liberar tu espacio.'),btn('Confirmar',id+'-dom'),btn('Reprogramar','cambia')],k:[DIA(id+'-dia')]}]}]});
 const RAIZ={id:'escribe',i:'💬',c:R,t:'1 · La clienta escribe',s:'Cualquier mensaje a Le Belle',sc:[c('Hola, info por fa'),n('Antes de responder, el bot revisa quién es')],k:[
  {id:'filtro',i:'🤖',c:A,t:'2 · ¿Es otro bot?',s:'Freno anti-bot',sc:[n('Si escribe como bot (Tigo, bancos…) o manda muchos mensajes seguidos, se frena')],k:[
   {id:'bot',i:'🛑',c:A,t:'Sí: no responde',s:'Y te avisa una vez',sc:[c('Si nos escribes para consultas de Tigo, haz clic aquí 👉'),n('No le contesta\nA Paula: 🤖 Otro bot le está escribiendo a Le Belle')]},
