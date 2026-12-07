@@ -1218,7 +1218,7 @@ function pasoRedHTML(c, k, n) {
     'Facebook · Unirla a Instagram': 'Unir la página con Instagram para que lo que se publica en Instagram salga solo en Facebook.',
     'Google · Verificar la ficha': 'La ficha ya está creada; falta verificarla con el video que pide Google.',
     'Google · Reseñas automáticas': 'Después de cada cita, el asistente le manda a la clienta el link para dejar su reseña en Google.' };
-  return nota(T[n] || 'Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.') + (/Medir y mejorar/.test(n) ? notaMetHTML(c, k + '_mejora') : '');
+  return nota(T[n] || 'Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.') + (/Medir y mejorar/.test(n) ? notaMetHTML(c, k + '_mejora') + (/^Instagram/.test(n) && c.negocio !== IG_PERSONAL ? `<div style="margin-top:12px">${tableroHTML(c)}</div>` : '') : '');
 }
 function redesHTML(c) {
   const { pasos, listo, lock: LK } = pasosDe(c), act = CANALES.filter(k => redesActivas(c).includes(k)), kc = c.id + '|red', selC = PSEL[kc] ?? -1;
@@ -1608,7 +1608,6 @@ function pintarDetalle() {
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Formulario lleno al ${avanceFicha(c)}% · última vez que entró:  ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'lo envió el ' + fecha(c.enviada_en) : 'todavía no lo ha enviado'}</div></div>`}
     
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
-    ${c.negocio === IG_PERSONAL ? '' : tableroHTML(c)}
     ${tilesMarcaHTML(c)}
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'crec' ? '<p class="det-elige">Toca 📊 Reportes y avances o 🚀 Escalar 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
