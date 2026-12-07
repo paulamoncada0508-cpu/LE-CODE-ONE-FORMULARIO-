@@ -1367,10 +1367,10 @@ const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], esp
 const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria y seguridad'], ['Se prende para todas'],
   ['Cliente ideal', 'Oferta de valor', 'Instagram · Optimizar el perfil', 'Contenido constante'], ['Se lanza la pauta'], ['Reseñas', 'Recompra y cumpleaños']];
 function pasoPlanAuto(c) {
-  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 2 };
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 1 };
   const est = n => { const ali = (PROC.find(p => p[0] === n) || [n, []])[1], de = E.filter(e => ali.includes(e[0]));
     return manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta'); };
-  let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica', 'espera'].includes(est(n)))) k++;
+  let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica'].includes(est(n)))) k++;
   return k;
 }
 const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones'], ['ig', '📈', 'Métricas', 'Métricas de Instagram']];
@@ -1378,13 +1378,13 @@ const ETAPAS_A = FASES.slice(1).map((f, k) => ['f' + (k + 1), f[0].split(' ')[0]
 const ARREGLOS = [['google', 'Ficha de Google básica'], ['bio', 'Link a WhatsApp en la bio'], ['precios', 'Precios y horarios al día (destacado «Precios»)']];
 const SUBV = {};
 function pasosDe(c) {
-  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 2 };
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 1 };
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     if (!manDe(man, n) && canalDe(n) && !redesActivas(c).includes(canalDe(n))) est = 'no_aplica';
     return { n, fz, est }; });
-  const listo = p => ['hecho', 'no_aplica', 'espera'].includes(p.est);
+  const listo = p => ['hecho', 'no_aplica'].includes(p.est);
   const cd = candado(pasos, listo, c);
   return { pasos, listo, primero: cd.primero, lock: cd.lock };
 }
@@ -1531,12 +1531,12 @@ function faseHTML(c, fz) {
   return `<div class="tabs sub" role="tablist">${tiles}${extra}</div>${cuerpo}`;
 }
 function procesoHTML(c, soloFase) {
-  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 2 };
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 1 };
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     return { n, fz, est, nota: de.map(e => e[2]).filter(Boolean).join(' · ') }; });
-  const listo = p => ['hecho', 'no_aplica', 'espera'].includes(p.est), { primero, lock: LK } = candado(pasos, listo, c);
+  const listo = p => ['hecho', 'no_aplica'].includes(p.est), { primero, lock: LK } = candado(pasos, listo, c);
   const nL = pasos.filter(listo).length, pct = Math.round(100 * nL / pasos.length);
   const faseH = f => { const L = pasos.filter(x => x.fz === f); return `<li class="pr-fase"><b>${FASES[f][0]}</b><span>${FASES[f][1]} · ${L.filter(listo).length} de ${L.length}</span></li>`; };
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="lbl">Todo lo que ${esc(c.negocio)} debe tener listo, en orden</div><b style="color:#E7A3BC">${nL} de ${pasos.length} · ${pct}%</b></div>
