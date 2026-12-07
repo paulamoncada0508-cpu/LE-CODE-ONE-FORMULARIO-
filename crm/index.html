@@ -1451,8 +1451,8 @@ const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
 function asisHTML(c, sin) {
   const k = c.id + '|asis', v = SUBV[k] || '';
   const t = (id, ic, tit, sub) => `<button type="button" class="tab" data-asis="${id}" aria-selected="${v === id}"><span class="tab-ic">${ic}</span><b>${tit}</b><small>${sub}</small></button>`;
-  return `<div class="tabs sub" role="tablist">${t('flujo', '🌳', 'Flujo del asistente', 'el sistema, en mapa')}${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
-    + (v === 'flujo' ? (ARBOL[c.negocio] ? arbolHTML(c) : sin('El mapa de su asistente se arma en este paso.')) : v === 'chats' ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')) : '');
+  return `<div class="tabs sub" role="tablist">${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
+    + (v === 'chats' ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')) : '');
 }
 function arbolHTML(c) {
   return `<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>🌳 Flujo del asistente</b><a class="btn s mini" href="${ARBOL[c.negocio]}" target="_blank" rel="noopener">Abrir grande ↗</a></div>
