@@ -1130,7 +1130,7 @@ const ROJAS = ['🔍 Auditar', '🗺️ Planear', '🔧 Construir', '🧪 Probar
 const PAR = new Set();
 const PROC = [
   ['Ficha de la marca', ['Conocer la marca'], 0], ['Diagnóstico', [], 0], ['Acuerdo', ['Acuerdo'], 0], ['Conexiones', ['Conexiones'], 0], ['Métricas de Instagram', [], 0],
-  ['Instagram · Métricas', [], 1], ['Instagram · Optimizar el perfil', ['Bases'], 1], ['Instagram · Conectarlo al asistente', [], 1], ['Instagram · Contenido de la semana', [], 1], ['Instagram · Medir y mejorar', [], 1],
+  ['Instagram · Métricas', [], 1], ['Instagram · Optimizar el perfil', ['Bases'], 1], ['Instagram · Conectarlo al asistente', [], 1], ['Instagram · Contenido de la semana', [], 1],
   ['WhatsApp · Métricas', [], 1], ['WhatsApp · Perfil completo', [], 1], ['WhatsApp · Asistente activo', [], 1], ['WhatsApp · Mensajes automáticos', [], 1], ['WhatsApp · Botones y formulario', [], 1],
   ['Facebook · Métricas', [], 1], ['Facebook · Recuperar la página', [], 1], ['Facebook · Optimizar el perfil', [], 1], ['Facebook · Unirla a Instagram', [], 1],
   ['Google · Métricas', [], 1], ['Google · Verificar la ficha', [], 1], ['Google · Perfil completo', ['Ficha de Google'], 1], ['Google · Reseñas automáticas', [], 1],
@@ -1206,7 +1206,7 @@ function waCanalHTML(c) {
 function pasoRedHTML(c, k, n) {
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
   if (/^Guía de marca/.test(n)) return nota('Solo si le falta: colores, letras, tono y fotos.') + guiaHTML(c);
-  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada y se comparan contra este cero.') + notaMetHTML(c, k);
+  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) + (c.negocio !== IG_PERSONAL ? `<div style="margin-top:12px">${inicioCanalHTML(c, 'ig')}</div><div class="card" style="margin-top:12px"><b>🔧 Lo que cambiamos este mes</b><p class="mt-nota" style="margin:4px 0 0">Cada mes se cambia UNA sola cosa (bio, destacadas o tipo de video).</p>${notaMetHTML(c, 'ig_mejora')}</div><div style="margin-top:12px">${tableroHTML(c)}</div>` : '') : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada y se comparan contra este cero.') + notaMetHTML(c, k);
   if (REDES[n]) return redHTML(c, n);
   if (/Asistente activo/.test(n)) return nota('Responde en 1 minuto, agenda solo y le avisa a Paula.') + asisHTML(c, sin);
   if (/Contenido de la semana/.test(n)) return ((c.ficha || {}).completo_30nov || {}).planilla_semana ? planillaHTML(c) : sin('La planilla de contenido de la semana se arma en este paso.');
@@ -1218,7 +1218,7 @@ function pasoRedHTML(c, k, n) {
     'Facebook · Unirla a Instagram': 'Unir la página con Instagram para que lo que se publica en Instagram salga solo en Facebook.',
     'Google · Verificar la ficha': 'La ficha ya está creada; falta verificarla con el video que pide Google.',
     'Google · Reseñas automáticas': 'Después de cada cita, el asistente le manda a la clienta el link para dejar su reseña en Google.' };
-  return nota(T[n] || 'Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.') + (/Medir y mejorar/.test(n) ? notaMetHTML(c, k + '_mejora') + (/^Instagram/.test(n) && c.negocio !== IG_PERSONAL ? `<div style="margin-top:12px">${tableroHTML(c)}</div>` : '') : '');
+  return nota(T[n] || 'Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.') + (/Medir y mejorar/.test(n) ? notaMetHTML(c, k + '_mejora') : '');
 }
 function redesHTML(c) {
   const { pasos, listo, lock: LK } = pasosDe(c), act = CANALES.filter(k => redesActivas(c).includes(k)), kc = c.id + '|red', selC = PSEL[kc] ?? -1;
