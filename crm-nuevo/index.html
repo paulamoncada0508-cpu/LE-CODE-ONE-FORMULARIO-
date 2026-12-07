@@ -292,6 +292,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .tb-h>div{display:grid;grid-template-columns:70px 1fr auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:13.5px;align-items:start}.tb-h>div:last-child{border-bottom:0}
 .tb-h .f{color:var(--suave)}.tb-h .ok{color:#5fc49a;white-space:nowrap}.tb-h .pe{color:#f2b45a;white-space:nowrap}.tb-h b{font-weight:600;color:#E7A3BC}
 @media(max-width:560px){.tb-h>div{grid-template-columns:1fr auto}.tb-h .f{grid-column:1/-1}}
+
+/* 6-dic: prueba y se prende + línea de anoche */
+.pr-l{display:grid;gap:8px}.pr-l label{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:14.5px;cursor:pointer}.pr-l input{width:18px;height:18px;accent-color:#E0628F;margin-top:2px}
+.anoche{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.anoche:hover{border-color:#E0628F}.anoche span{color:#E7A3BC;font-weight:600}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1005,10 +1010,14 @@ function fichasHTML(p, solo) {
     ${L('📱', f.nota ? esc(f.nota) : '')}</ul></div>`).join('')}</div>`;
 }
 const TAB = {}, REPSEL = {};
+function tabCarga(c) {
+  if (TAB[c.id]) return; const M = (c.conexiones || {}).metas; TAB[c.id] = { d: null };
+  llamar('portal-crm-accion', { accion: 'tablero', id: c.id, desde: M ? M.desde : null, hasta: M ? M.hasta : null }).then(r => { TAB[c.id].d = (r && r.tablero) || { reportes: [] }; pintar(); }).catch(() => { TAB[c.id].d = { reportes: [] }; pintar(); });
+}
 function tableroHTML(c) {
   const M = (c.conexiones || {}).metas, hoyS = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
   const desde = M ? M.desde : null, hasta = M ? M.hasta : null;
-  if (!TAB[c.id]) { TAB[c.id] = { d: null }; llamar('portal-crm-accion', { accion: 'tablero', id: c.id, desde, hasta }).then(r => { TAB[c.id].d = (r && r.tablero) || { reportes: [] }; pintar(); }).catch(() => { TAB[c.id].d = { reportes: [] }; pintar(); }); }
+  tabCarga(c);
   const T = TAB[c.id].d, num = n => Number(n).toLocaleString('es-CO');
   const dia = x => new Date(x + 'T12:00:00Z').getTime(), total = M ? Math.round((dia(hasta) - dia(desde)) / 864e5) + 1 : 1;
   const pasados = M ? Math.min(total, Math.max(1, Math.round((dia(hoyS) - dia(desde)) / 864e5) + 1)) : 1, quedan = Math.max(0, total - pasados), t = pasados / total;
@@ -1135,13 +1144,13 @@ const PROC = [
   ['Facebook · Métricas', [], 1], ['Facebook · Recuperar la página', [], 1], ['Facebook · Optimizar el perfil', [], 1], ['Facebook · Unirla a Instagram', [], 1],
   ['Google · Métricas', [], 1], ['Google · Verificar la ficha', [], 1], ['Google · Perfil completo', ['Ficha de Google'], 1], ['Google · Reseñas automáticas', [], 1],
   ['Guía de marca (si le falta)', ['Brandbook'], 1],
-  ['Asistente', ['Asistente y pruebas'], 2], ['Prueba obligatoria y seguridad', [], 2], ['Se prende para todas', [], 2], ['Mapa del asistente', [], 2],
+  ['Asistente', ['Asistente y pruebas'], 2], ['Prueba y se prende', [], 2], ['Mapa del asistente', [], 2],
   ['Cliente ideal', ['Cliente ideal'], 3], ['Oferta de valor', ['Oferta', 'Decisiones'], 3], ['Dolor y solución', [], 3], ['Plan de la pauta', [], 3], ['Video de la pauta', [], 3], ['Se lanza la pauta', ['Pauta'], 3], ['Se mide la pauta', [], 3],
   ['Reportes y avances', [], 4],
   ['Reseñas', ['Reseñas automáticas'], 5], ['Recompra y cumpleaños', ['Recompra (retoques)', 'Recompra'], 5], ['TikTok', [], 5], ['Página web', ['Página web'], 5], ['Marketplace', ['Marketplace'], 5], ['Contenido constante', ['Planilla de contenido'], 5]];
 // Nombres viejos → nuevos, para no perder lo que ya estaba marcado (5-dic)
 const MAN_OLD = { 'Instagram · Optimizar el perfil': ['Perfil de Instagram'], 'WhatsApp · Perfil completo': ['Perfil de WhatsApp'], 'Facebook · Optimizar el perfil': ['Página de Facebook'], 'Perfil de Instagram': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Perfil de WhatsApp': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Página de Facebook': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'],
-  'Guía de marca (si le falta)': ['Guía de marca (1 a 2 páginas)'], 'Prueba obligatoria y seguridad': ['Prueba obligatoria del asistente'], 'Plan de la pauta': ['Plan de la primera pauta'], 'Video de la pauta': ['Primer video de pauta'],
+  'Guía de marca (si le falta)': ['Guía de marca (1 a 2 páginas)'],  'Plan de la pauta': ['Plan de la primera pauta'], 'Video de la pauta': ['Primer video de pauta'],
   'Se lanza la pauta': ['Primera campaña (pauta)'], 'Reportes y avances': ['Resumen de los viernes', 'Informe mensual (cada mes)'], 'Recompra y cumpleaños': ['Recompra'], 'Contenido constante': ['Planilla de contenido'], 'Marketplace': ['Nuevos canales: Marketplace, TikTok, web'] };
 const manDe = (man, n) => man[n] || (MAN_OLD[n] || []).map(o => man[o]).find(Boolean);
 const REDES = {
@@ -1364,7 +1373,7 @@ function candado(pasos, listo, c) {
 }
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], espera: ['md', '⏸ En espera'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
 // Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
-const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria y seguridad'], ['Se prende para todas'],
+const PLAN_DE_PROC = [['Asistente', 'Prueba y se prende'], ['Prueba y se prende'],
   ['Cliente ideal', 'Oferta de valor', 'Instagram · Optimizar el perfil', 'Contenido constante'], ['Se lanza la pauta'], ['Reseñas', 'Recompra y cumpleaños']];
 function pasoPlanAuto(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 1 };
@@ -1445,13 +1454,27 @@ function canalesHTML(c) {
   return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
     <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
 }
-const ICO_PASO = [[/Perfil de Instagram/, '📷'], [/Perfil de WhatsApp/, '💬'], [/Facebook/, '📘'], [/Mapa del asistente/, '🌳'], [/Se prende/, '✅'], [/Dolor/, '💔'], [/Plan de la pauta/, '📣'], [/Video de la pauta/, '🎬'], [/Se lanza/, '🚀'], [/Se mide/, '📏'], [/Reportes y avances/, '📊'], [/TikTok/, '🎵'], [/Página web/, '🌐'], [/Marketplace/, '🛒'], [/Contenido constante/, '🎬'], [/Métricas de Meta/, '📊'],[/^Oferta/, '💸'], [/^Cliente ideal/, '🎯'],[/Métricas de Meta/, '📊'], [/Plan de la primera pauta/, '📣'],[/Prueba real/, '📱'], [/Resumen de los viernes/, '🗓️'], [/Primer video/, '🎬'],[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
+const ICO_PASO = [[/Perfil de Instagram/, '📷'], [/Perfil de WhatsApp/, '💬'], [/Facebook/, '📘'], [/Mapa del asistente/, '🌳'], [/Prueba y se prende/, '🧪'], [/Se prende/, '✅'], [/Dolor/, '💔'], [/Plan de la pauta/, '📣'], [/Video de la pauta/, '🎬'], [/Se lanza/, '🚀'], [/Se mide/, '📏'], [/Reportes y avances/, '📊'], [/TikTok/, '🎵'], [/Página web/, '🌐'], [/Marketplace/, '🛒'], [/Contenido constante/, '🎬'], [/Métricas de Meta/, '📊'],[/^Oferta/, '💸'], [/^Cliente ideal/, '🎯'],[/Métricas de Meta/, '📊'], [/Plan de la primera pauta/, '📣'],[/Prueba real/, '📱'], [/Resumen de los viernes/, '🗓️'], [/Primer video/, '🎬'],[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
+const PRENDE_BASE = [['Prueba obligatoria del bot', false], ['Sí de Paula a las plantillas', false], ['Sí de Paula a las respuestas nuevas', false], ['Prueba final de Paula al 100%', false]];
+function prendeHTML(c) {
+  const L = (c.conexiones || {}).prende || PRENDE_BASE, n = L.filter(x => x[1]).length;
+  return `<div class="card"><p class="mt-nota" style="margin:0 0 10px">🧪 Nada sale a todas sus clientas sin esto. Cuando todo esté ✓, se prende para todas.</p>
+    <div class="pr-l">${L.map((x, k) => `<label><input type="checkbox" data-prende="${k}" ${x[1] ? 'checked' : ''}><span>${esc(x[0])}</span></label>`).join('')}</div>
+    <p class="mt-nota" style="margin:10px 0 0">${n === L.length ? '✅ Listo: se prende para todas' : `${n} de ${L.length} listos`}</p></div>`;
+}
+function anocheHTML(c) {
+  tabCarga(c); const T = TAB[c.id].d; if (!T) return '';
+  const r = (T.reportes || []).find(x => x.tipo === 'd'); if (!r) return '';
+  const f = new Date(String(r.fecha).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const p = [r.clientas != null ? `${r.clientas} clienta${r.clientas === 1 ? '' : 's'}` : '', r.errores != null ? `${r.errores} error${r.errores === 1 ? '' : 'es'}` : '', r.estado === 'hecho' ? '✅ arreglado' : '⏳ pendiente'].filter(Boolean).join(' · ');
+  return `<button type="button" class="anoche" data-anoche>🌙 Anoche (${f}): ${p} <span>Ver reportes →</span></button>`;
+}
 function asisHTML(c, sin) {
   const k = c.id + '|asis', v = SUBV[k] || '';
   const t = (id, ic, tit, sub) => `<button type="button" class="tab" data-asis="${id}" aria-selected="${v === id}"><span class="tab-ic">${ic}</span><b>${tit}</b><small>${sub}</small></button>`;
-  return `<div class="tabs sub" role="tablist">${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
+  return anocheHTML(c) + `<div class="tabs sub" role="tablist">${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
     + (v === 'chats' ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')) : '');
 }
 function arbolHTML(c) {
@@ -1489,8 +1512,7 @@ function etapaHTML(c, fz) {
   const cont = n => REDES[n] ? redHTML(c, n)
     : /Guía de marca/.test(n) ? nota('Solo si le falta: colores, letras, tono y fotos.') + guiaHTML(c)
     : /^Asistente/.test(n) ? nota('Se arma con su información, sus precios y su forma de hablar.') + asisHTML(c, sin)
-    : /Prueba obligatoria/.test(n) ? nota('🧪 Prueba obligatoria con todas las preguntas, Paula le escribe como clienta y revisión de seguridad. Nada sale a las clientas sin esto.')
-    : /Se prende/.test(n) ? nota('Cuando pasa las pruebas, se prende para todas sus clientas.')
+    : /Prueba y se prende/.test(n) ? prendeHTML(c)
     : /Mapa del asistente/.test(n) ? (ARBOL[c.negocio] ? arbolHTML(c) : sin('El mapa de su asistente se dibuja en este paso.'))
     : /Cliente ideal/.test(n) ? nota('Corto y concreto: quién es, qué le duele y dónde está.') + (ciHTML(c, 'metas') || nota('Todavía no está escrito.'))
     : /Oferta/.test(n) ? nota('Precio medio: que la quieran las clientas con plata y las acomodadas. Una promo que las dos vean y digan «sin duda lo quiero».')
@@ -1670,6 +1692,9 @@ function pintarDetalle() {
   document.querySelectorAll('[data-avm]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.avances = Object.assign({}, cx.avances || {}, { mejora: x.value }); guardaCx(cx); });
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { REPSEL[c.id] = REPSEL[c.id] === b.dataset.rep ? '' : b.dataset.rep; pintar(); });
   document.querySelectorAll('[data-pldia]').forEach(b => b.onclick = () => { PLSEL[c.id] = PLSEL[c.id] === b.dataset.pldia ? '' : b.dataset.pldia; pintar(); });
+  document.querySelectorAll('[data-prende]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); const L = (cx.prende || PRENDE_BASE).map(y => [y[0], y[1]]); L[+x.dataset.prende][1] = x.checked; cx.prende = L;
+    const n = L.filter(y => y[1]).length; cx.proceso = Object.assign({}, cx.proceso || {}, { 'Prueba y se prende': n === L.length ? 'hecho' : n ? 'parcial' : 'falta' }); c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, n === L.length ? '✅ Listo: se prende para todas' : 'Guardado ✓'); });
+  document.querySelectorAll('[data-anoche]').forEach(b => b.onclick = () => { vistaDet = 'f4'; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   document.querySelectorAll('[data-notamet]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.notas_met = Object.assign({}, cx.notas_met || {}, { [x.dataset.notamet]: x.value }); guardaCx(cx, 'Nota guardada ✓'); });
   document.querySelectorAll('[data-inicio]').forEach(x => x.onclick = () => { const f = fotoHoy(c); if (!f) return; const cx = Object.assign({}, c.conexiones || {}); cx.inicio = f; guardaCx(cx, 'Punto de partida guardado ✓', true); });
   document.querySelectorAll('[data-arr]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.arreglos = Object.assign({}, cx.arreglos || {}, { [x.dataset.arr]: x.checked }); if (ARREGLOS.every(a => cx.arreglos[a[0]])) { cx.proceso = Object.assign({}, cx.proceso || {}); const pa = PROC.find(p => p[0].startsWith('Arreglos rápidos')); if (pa) cx.proceso[pa[0]] = 'hecho'; } c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
