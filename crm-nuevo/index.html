@@ -297,6 +297,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .pr-l{display:grid;gap:8px}.pr-l label{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:14.5px;cursor:pointer}.pr-l input{width:18px;height:18px;accent-color:#E0628F;margin-top:2px}
 .anoche{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
 .anoche:hover{border-color:#E0628F}.anoche span{color:#E7A3BC;font-weight:600}
+
+.tb-x{margin:4px 0 0!important;font-size:12.5px!important;color:var(--suave)}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1021,14 +1023,14 @@ function tableroHTML(c) {
   const T = TAB[c.id].d, num = n => Number(n).toLocaleString('es-CO');
   const dia = x => new Date(x + 'T12:00:00Z').getTime(), total = M ? Math.round((dia(hasta) - dia(desde)) / 864e5) + 1 : 1;
   const pasados = M ? Math.min(total, Math.max(1, Math.round((dia(hoyS) - dia(desde)) / 864e5) + 1)) : 1, quedan = Math.max(0, total - pasados), t = pasados / total;
-  const meta = (tit, hoy, ini, mt, uni, crece) => {
+  const meta = (tit, hoy, ini, mt, uni, crece, extra) => {
     if (hoy == null) return `<div class="tb-m"><div class="tb-top">${tit}</div><div class="tb-big">…</div><p>Cargando…</p></div>`;
     const fr = crece ? (mt > ini ? (hoy - ini) / (mt - ini) : 1) : hoy / mt, falta = Math.max(0, mt - hoy);
     const [cl, tx] = fr >= 1 ? ['ok', '🟢 ¡Meta cumplida!'] : fr >= t * 0.9 ? ['ok', '🟢 Vas bien'] : fr >= t * 0.6 ? ['va', '🟡 Vas lento'] : ['no', '🔴 No llegas'];
     return `<div class="tb-m"><div class="tb-top">${tit}<span class="tb-s ${cl}">${tx}</span></div><div class="tb-big">${num(hoy)} <small>de ${num(mt)} ${uni}</small></div>
-      <div class="tb-bar"><i style="width:${Math.max(2, Math.min(100, Math.round(fr * 100)))}%"></i></div><p>${falta ? `Faltan ${num(falta)} ${uni}` : 'Meta cumplida'} · quedan ${quedan} días</p></div>`; };
+      <div class="tb-bar"><i style="width:${Math.max(2, Math.min(100, Math.round(fr * 100)))}%"></i></div><p>${falta ? `Faltan ${num(falta)} ${uni}` : 'Meta cumplida'} · quedan ${quedan} días</p>${extra ? `<p class="tb-x">${extra}</p>` : ''}</div>`; };
   const ig = carga(c.negocio), seg = ig && ig.datos ? ig.datos.seguidores ?? null : null;
-  const metas = M ? `<div class="tb-ms">${meta('🎯 Ventas', T ? T.citas : null, M.ventas.ini, M.ventas.meta, 'citas', false)}${meta('🎯 Marca', seg, M.marca.ini, M.marca.meta, 'seguidores', true)}</div>
+  const metas = M ? `<div class="tb-ms">${meta('🎯 Ventas', T ? (T.hechas ?? null) : null, M.ventas.ini, M.ventas.meta, 'citas hechas', false, T && T.citas != null ? `📅 ${num(T.citas)} agendadas` : '')}${meta('🎯 Marca', seg, M.marca.ini, M.marca.meta, 'seguidores', true)}</div>
     <p class="tb-n">Mes ${esc(M.mes || 1)} · del ${new Date(desde + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' })} al ${new Date(hasta + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' })} · empezó con ${num(M.ventas.ini)} citas y ${num(M.marca.ini)} seguidores</p>` : '<p class="tb-n">Todavía no tiene metas del mes.</p>';
   const R = (T && T.reportes) || [], TIP = [['d', '🌙 Diario', 'Bot'], ['s', '📅 Semanal', 'Pauta'], ['m', '📊 Mensual', 'Marca']], sel = REPSEL[c.id] || '';
   const fch = x => new Date(String(x).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
