@@ -318,8 +318,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .pt{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:190px}.pt.ok{border-color:#2c5a45}.pt.ed{border-color:#E0628F}
 .pt-c{display:flex;justify-content:space-between;align-items:center}.pt-c i{font-style:normal;font-size:22px}.pt b{font-size:15px}
 .pt-s{font-size:11.5px;border-radius:99px;padding:2px 8px;white-space:nowrap}.pt-s.ok{background:#173226;color:#5fc49a}.pt-s.md{background:#3a2b12;color:#f2b45a}.pt-s.no{background:#3a1616;color:#ef7b7b}
-.pt p{margin:0;font-size:13px;line-height:1.4;color:var(--suave);flex:1}.pf-no{color:#f2b45a}
-.pt textarea{width:100%;box-sizing:border-box;background:var(--fondo,#140d10);color:var(--texto);border:1px solid var(--linea);border-radius:9px;padding:8px;font:inherit;font-size:13px;flex:1}
+.pt p{margin:0;font-size:13px;line-height:1.45;color:var(--texto);flex:1;white-space:pre-line;overflow-wrap:anywhere}.pf-no{color:#f2b45a}
+.pt textarea{min-height:130px;width:100%;box-sizing:border-box;background:var(--fondo,#140d10);color:var(--texto);border:1px solid var(--linea);border-radius:9px;padding:8px;font:inherit;font-size:13px;flex:1}
 .pt-b{display:flex;gap:6px}.pt-b button:last-child{all:unset;cursor:pointer;font-size:13px;color:var(--suave);padding:4px 8px}
 .pt-p{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;border-top:1px solid var(--linea);padding-top:6px}.pt-p label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.pt-p input{accent-color:#E0628F;width:16px;height:16px}
 .pt-p button{all:unset;cursor:pointer;padding:2px 6px;border-radius:7px}.pt-p button:hover,.pt-p button:focus-visible{background:var(--linea)}.pt-p small{color:var(--suave);font-size:11px}
@@ -1554,7 +1554,12 @@ function pautaHTML(c) {
   const res = () => { if (!META_NEG.includes(c.negocio)) return ''; const M0 = carga(c.negocio + ' · Meta'); if (!M0) return 'Cargando…';
     const x = M0.datos || {}, u = x.ult30 || {}, A = x.anuncios || []; if (u.gasto == null) return '';
     const mejor = A.filter(a => a.citas >= 2).sort((p, q) => p.costo_cita - q.costo_cita)[0] || A.filter(a => a.conversaciones >= 3).sort((p, q) => p.costo_conv - q.costo_conv)[0];
-    return `Últimos 30 días: gastó ${pl(u.gasto)} · escribieron ${u.llegaron_pauta ?? u.conversaciones} · agendaron ${u.citas_pauta ?? '—'} · costo por cita ${pl(u.costo_cita)}${mejor ? ` · 🏆 «${esc(mejor.nombre)}»` : ''}`; };
+    return `📆 Últimos 30 días
+💸 Gastó ${pl(u.gasto)}
+💬 Escribieron ${u.llegaron_pauta ?? u.conversaciones}
+📅 Agendaron ${u.citas_pauta ?? '—'}
+🎯 Costo por cita ${pl(u.costo_cita)}${mejor ? `
+🏆 «${esc(mejor.nombre)}»` : ''}`; };
   const n = PAUTA_F.filter(f => (q => q && listo(q))(pasos.find(p => p.n === f[2]))).length;
   const card = ([ic, tit, paso]) => { const p = pasos.find(q => q.n === paso) || { est: 'falta' }, ok = listo(p), t = T[p.est] || T.falta, vivo = paso === 'Se mide la pauta';
     const tx = vivo ? res() || esc(F[paso] || '') : esc(F[paso] || ''), ed = sel === paso && !vivo;
