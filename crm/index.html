@@ -1146,12 +1146,12 @@ const PROC = [
   ['Facebook · Métricas', [], 1], ['Facebook · Recuperar la página', [], 1], ['Facebook · Optimizar el perfil', [], 1], ['Facebook · Unirla a Instagram', [], 1],
   ['Google · Métricas', [], 1], ['Google · Verificar la ficha', [], 1], ['Google · Perfil completo', ['Ficha de Google'], 1], ['Google · Reseñas automáticas', [], 1],
   ['Guía de marca (si le falta)', ['Brandbook'], 1],
-  ['Asistente', ['Asistente y pruebas'], 2], ['Prueba y se prende', [], 2], ['Mapa del asistente', [], 2],
+  ['Conversaciones', ['Asistente y pruebas'], 2], ['Pruebas', [], 2], ['Mapa del asistente', [], 2],
   ['Cliente ideal', ['Cliente ideal'], 3], ['Oferta de valor', ['Oferta', 'Decisiones'], 3], ['Dolor y solución', [], 3], ['Plan de la pauta', [], 3], ['Video de la pauta', [], 3], ['Se lanza la pauta', ['Pauta'], 3], ['Se mide la pauta', [], 3],
   ['Reportes y avances', [], 4],
   ['Reseñas', ['Reseñas automáticas'], 5], ['Recompra y cumpleaños', ['Recompra (retoques)', 'Recompra'], 5], ['TikTok', [], 5], ['Página web', ['Página web'], 5], ['Marketplace', ['Marketplace'], 5], ['Contenido constante', ['Planilla de contenido'], 5]];
 // Nombres viejos → nuevos, para no perder lo que ya estaba marcado (5-dic)
-const MAN_OLD = { 'Instagram · Optimizar el perfil': ['Perfil de Instagram'], 'WhatsApp · Perfil completo': ['Perfil de WhatsApp'], 'Facebook · Optimizar el perfil': ['Página de Facebook'], 'Perfil de Instagram': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Perfil de WhatsApp': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Página de Facebook': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'],
+const MAN_OLD = { 'Conversaciones': ['Asistente'], 'Pruebas': ['Prueba y se prende'], 'Instagram · Optimizar el perfil': ['Perfil de Instagram'], 'WhatsApp · Perfil completo': ['Perfil de WhatsApp'], 'Facebook · Optimizar el perfil': ['Página de Facebook'], 'Perfil de Instagram': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Perfil de WhatsApp': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'], 'Página de Facebook': ['Perfiles de cada canal optimizados (Instagram, WhatsApp, Facebook)'],
   'Guía de marca (si le falta)': ['Guía de marca (1 a 2 páginas)'],  'Plan de la pauta': ['Plan de la primera pauta'], 'Video de la pauta': ['Primer video de pauta'],
   'Se lanza la pauta': ['Primera campaña (pauta)'], 'Reportes y avances': ['Resumen de los viernes', 'Informe mensual (cada mes)'], 'Recompra y cumpleaños': ['Recompra'], 'Contenido constante': ['Planilla de contenido'], 'Marketplace': ['Nuevos canales: Marketplace, TikTok, web'] };
 const manDe = (man, n) => man[n] || (MAN_OLD[n] || []).map(o => man[o]).find(Boolean);
@@ -1375,7 +1375,7 @@ function candado(pasos, listo, c) {
 }
 const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], espera: ['md', '⏸ En espera'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
 // Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
-const PLAN_DE_PROC = [['Asistente', 'Prueba y se prende'], ['Prueba y se prende'],
+const PLAN_DE_PROC = [['Conversaciones', 'Pruebas'], ['Pruebas'],
   ['Cliente ideal', 'Oferta de valor', 'Instagram · Optimizar el perfil', 'Contenido constante'], ['Se lanza la pauta'], ['Reseñas', 'Recompra y cumpleaños']];
 function pasoPlanAuto(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 1 };
@@ -1456,7 +1456,7 @@ function canalesHTML(c) {
   return `<div class="card"><div class="fi-tab"><table><tr><th>Canal</th><th>Para qué</th><th>Hoy</th></tr>${(v.canales || []).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="${cls(x[2])}">${esc(x[2])}</td></tr>`).join('')}</table></div>
     <p style="margin:8px 0 0;font-size:13.5px"><b>El camino de la clienta:</b> ${esc(v.camino || '')}</p></div>`;
 }
-const ICO_PASO = [[/Perfil de Instagram/, '📷'], [/Perfil de WhatsApp/, '💬'], [/Facebook/, '📘'], [/Mapa del asistente/, '🌳'], [/Prueba y se prende/, '🧪'], [/Se prende/, '✅'], [/Dolor/, '💔'], [/Plan de la pauta/, '📣'], [/Video de la pauta/, '🎬'], [/Se lanza/, '🚀'], [/Se mide/, '📏'], [/Reportes y avances/, '📊'], [/TikTok/, '🎵'], [/Página web/, '🌐'], [/Marketplace/, '🛒'], [/Contenido constante/, '🎬'], [/Métricas de Meta/, '📊'],[/^Oferta/, '💸'], [/^Cliente ideal/, '🎯'],[/Métricas de Meta/, '📊'], [/Plan de la primera pauta/, '📣'],[/Prueba real/, '📱'], [/Resumen de los viernes/, '🗓️'], [/Primer video/, '🎬'],[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
+const ICO_PASO = [[/Perfil de Instagram/, '📷'], [/Perfil de WhatsApp/, '💬'], [/Facebook/, '📘'], [/Mapa del asistente/, '🌳'], [/^Pruebas$/, '🧪'], [/^Conversaciones$/, '💬'], [/Se prende/, '✅'], [/Dolor/, '💔'], [/Plan de la pauta/, '📣'], [/Video de la pauta/, '🎬'], [/Se lanza/, '🚀'], [/Se mide/, '📏'], [/Reportes y avances/, '📊'], [/TikTok/, '🎵'], [/Página web/, '🌐'], [/Marketplace/, '🛒'], [/Contenido constante/, '🎬'], [/Métricas de Meta/, '📊'],[/^Oferta/, '💸'], [/^Cliente ideal/, '🎯'],[/Métricas de Meta/, '📊'], [/Plan de la primera pauta/, '📣'],[/Prueba real/, '📱'], [/Resumen de los viernes/, '🗓️'], [/Primer video/, '🎬'],[/^Logo/, '🖼️'], [/Propuesta/, '💔'], [/video de pauta/, '🎥'], [/^Grabación/, '🎬'], [/^Edición/, '✂️'], [/^Publicación/, '📲'], [/Guía de marca/, '🎨'], [/Por dónde vende/, '🛍️'], [/Google/, '📍'], [/Perfiles/, '🔗'], [/Catálogo/, '📦'], [/^Asistente/, '💬'], [/Embudo/, '📈'], [/Prueba/, '🧪'], [/seguridad/, '🔒'],
   [/Métricas/, '📊'], [/Cliente ideal/, '🎯'], [/Oferta/, '💸'], [/campaña/, '📣'], [/contenido/, '🎬'], [/Reseñas/, '⭐'], [/Recompra/, '💛'], [/canales/, '🌐'], [/Informe/, '🗒️']];
 const ARBOL = { 'Le Belle Lashes': '../arbol/lebelle/index.html' };
 const PRENDE_BASE = [['Prueba obligatoria del bot', false], ['Sí de Paula a las plantillas', false], ['Sí de Paula a las respuestas nuevas', false], ['Prueba final de Paula al 100%', false]];
@@ -1476,8 +1476,7 @@ function anocheHTML(c) {
 function asisHTML(c, sin) {
   const k = c.id + '|asis', v = SUBV[k] || '';
   const t = (id, ic, tit, sub) => `<button type="button" class="tab" data-asis="${id}" aria-selected="${v === id}"><span class="tab-ic">${ic}</span><b>${tit}</b><small>${sub}</small></button>`;
-  return anocheHTML(c) + `<div class="tabs sub" role="tablist">${t('chats', '💬', 'Conversaciones', 'lo que le escriben')}</div>`
-    + (v === 'chats' ? (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.')) : '');
+  return anocheHTML(c) + (CHAT_NEG.includes(c.negocio) ? chatsHTML(c) : sin('Sus conversaciones salen aquí cuando su asistente esté conectado.'));
 }
 function arbolHTML(c) {
   return `<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>🌳 Flujo del asistente</b><a class="btn s mini" href="${ARBOL[c.negocio]}" target="_blank" rel="noopener">Abrir grande ↗</a></div>
@@ -1513,8 +1512,8 @@ function etapaHTML(c, fz) {
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, ''), ico = n => (ICO_PASO.find(x => x[0].test(n)) || [0, '•'])[1];
   const cont = n => REDES[n] ? redHTML(c, n)
     : /Guía de marca/.test(n) ? nota('Solo si le falta: colores, letras, tono y fotos.') + guiaHTML(c)
-    : /^Asistente/.test(n) ? nota('Se arma con su información, sus precios y su forma de hablar.') + asisHTML(c, sin)
-    : /Prueba y se prende/.test(n) ? prendeHTML(c)
+    : /^Conversaciones$/.test(n) ? asisHTML(c, sin)
+    : /^Pruebas$/.test(n) ? prendeHTML(c)
     : /Mapa del asistente/.test(n) ? (ARBOL[c.negocio] ? arbolHTML(c) : sin('El mapa de su asistente se dibuja en este paso.'))
     : /Cliente ideal/.test(n) ? nota('Corto y concreto: quién es, qué le duele y dónde está.') + (ciHTML(c, 'metas') || nota('Todavía no está escrito.'))
     : /Oferta/.test(n) ? nota('Precio medio: que la quieran las clientas con plata y las acomodadas. Una promo que las dos vean y digan «sin duda lo quiero».')
@@ -1548,7 +1547,7 @@ function faseHTML(c, fz) {
     const sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
     cuerpo = est + (/Guía de marca/.test(n) ? guiaHTML(c) : /Por dónde vende/.test(n) ? canalesHTML(c) : /Catálogo/.test(n) ? invHTML(c)
       : /^Logo/.test(n) ? logoHTML(c)
-      : /^Asistente/.test(n) ? asisHTML(c, sin)
+      : /^Conversaciones$/.test(n) ? asisHTML(c, sin)
       : /Métricas/.test(n) ? (IG_NEG.includes(c.negocio) ? igHTML(c) : sin('Sus métricas salen apenas conectemos su Instagram.'))
       : /contenido/.test(n) ? (((c.ficha || {}).completo_30nov || {}).planilla_semana ? `<div>${planillaHTML(c)}${ciHTML(c)}</div>` : sin('La planilla se arma en este paso.'))
       : sin('Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.')); } }
@@ -1695,7 +1694,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { REPSEL[c.id] = REPSEL[c.id] === b.dataset.rep ? '' : b.dataset.rep; pintar(); });
   document.querySelectorAll('[data-pldia]').forEach(b => b.onclick = () => { PLSEL[c.id] = PLSEL[c.id] === b.dataset.pldia ? '' : b.dataset.pldia; pintar(); });
   document.querySelectorAll('[data-prende]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); const L = (cx.prende || PRENDE_BASE).map(y => [y[0], y[1]]); L[+x.dataset.prende][1] = x.checked; cx.prende = L;
-    const n = L.filter(y => y[1]).length; cx.proceso = Object.assign({}, cx.proceso || {}, { 'Prueba y se prende': n === L.length ? 'hecho' : n ? 'parcial' : 'falta' }); c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, n === L.length ? '✅ Listo: se prende para todas' : 'Guardado ✓'); });
+    const n = L.filter(y => y[1]).length; cx.proceso = Object.assign({}, cx.proceso || {}, { 'Pruebas': n === L.length ? 'hecho' : n ? 'parcial' : 'falta' }); c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, n === L.length ? '✅ Listo: se prende para todas' : 'Guardado ✓'); });
   document.querySelectorAll('[data-anoche]').forEach(b => b.onclick = () => { vistaDet = 'f4'; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   document.querySelectorAll('[data-notamet]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.notas_met = Object.assign({}, cx.notas_met || {}, { [x.dataset.notamet]: x.value }); guardaCx(cx, 'Nota guardada ✓'); });
   document.querySelectorAll('[data-inicio]').forEach(x => x.onclick = () => { const f = fotoHoy(c); if (!f) return; const cx = Object.assign({}, c.conexiones || {}); cx.inicio = f; guardaCx(cx, 'Punto de partida guardado ✓', true); });
