@@ -301,6 +301,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .tb-x{margin:4px 0 0!important;font-size:12.5px!important;color:var(--suave)}
 
 .an-c{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}.an-l{font-size:13.5px;color:var(--texto)}.an-w{color:#f2b45a;font-weight:600}.an-m{color:#E7A3BC}
+
+.fi-solo{cursor:default!important;background:none!important;border-color:transparent!important;opacity:.85}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1510,7 +1512,7 @@ function planearHTML(c) {
 function etapaHTML(c, fz) {
   if (fz === 1) return redesHTML(c);
   const { pasos, listo, lock: LK } = pasosDe(c), k = c.id + '|' + fz, L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz);
-  const extra = fz === 4 && !PROPIAS.includes(c.negocio), sel = PSEL[k] ?? (fz === 4 ? 0 : -1);
+  const extra = fz === 4 && !PROPIAS.includes(c.negocio), sel = fz === 2 && (PSEL[k] ?? -1) === -1 ? 0 : PSEL[k] ?? (fz === 4 ? 0 : -1); // 6-dic: Tu asistente abre directo en Conversaciones
   const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], espera: ['fi-no', '⏸ En espera'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, ''), ico = n => (ICO_PASO.find(x => x[0].test(n)) || [0, '•'])[1];
@@ -1534,7 +1536,7 @@ function etapaHTML(c, fz) {
     : !p ? `<h3>${FASES[fz][0]}</h3>${nota(FASES[fz][1].charAt(0).toUpperCase() + FASES[fz][1].slice(1) + '.')}<ul>${L.map(([x]) => `<li><b>${esc(corto(x.n))}</b></li>`).join('')}</ul>${fz === 3 ? metaHTML(c) : ''}${fz === 5 ? (f => f.length ? nota('📲 Canales por abrir: ' + f.map(q => RED_IC[q] + ' ' + RED_NOM[q]).join(' · ') + '.') : '')(Object.keys(RED_K).filter(q => !redesActivas(c).includes(q))) : ''}`
     : LK(p[0], p[1]) ? `<h3>🔒 ${esc(corto(p[0].n))}</h3>`
     : `<h3>${ico(p[0].n)} ${esc(corto(p[0].n))}</h3>${estadoPasoHTML(c, p[0].n)}<div style="margin-top:10px">${cont(p[0].n)}</div>`;
-  return `<div class="fi-dos"><div class="fi-tit"><button type="button" data-psel="${k}|-1" aria-selected="${sel === -1}" class="fi-top"><b>${FASES[fz][0]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></button>${L.map(([x, i], j) => { const lk = LK(x, i), t = T[x.est] || T.falta; return `<button type="button" data-psel="${k}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><i>${lk ? '🔒' : ico(x.n)}</i><span>${esc(corto(x.n))}</span><span class="${t[0]}">${lk ? '' : t[1]}</span></button>`; }).join('')}${extra ? `<button type="button" data-psel="${k}|-2" aria-selected="${sel === -2}"><i>💰</i><span>Ventas y cobros</span><span class="fi-no">comisión</span></button>` : ''}</div>
+  return `<div class="fi-dos"><div class="fi-tit">${fz === 2 ? `<div class="fi-top fi-solo"><b>${FASES[fz][0]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></div>` : `<button type="button" data-psel="${k}|-1" aria-selected="${sel === -1}" class="fi-top"><b>${FASES[fz][0]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></button>`}${L.map(([x, i], j) => { const lk = LK(x, i), t = T[x.est] || T.falta; return `<button type="button" data-psel="${k}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><i>${lk ? '🔒' : ico(x.n)}</i><span>${esc(corto(x.n))}</span><span class="${t[0]}">${lk ? '' : t[1]}</span></button>`; }).join('')}${extra ? `<button type="button" data-psel="${k}|-2" aria-selected="${sel === -2}"><i>💰</i><span>Ventas y cobros</span><span class="fi-no">comisión</span></button>` : ''}</div>
     <div class="fi-der">${der}</div></div>`;
 }
 function faseHTML(c, fz) {
