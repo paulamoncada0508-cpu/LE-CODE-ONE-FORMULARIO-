@@ -955,7 +955,7 @@ function igNum(n) { return n == null ? '—' : Number(n).toLocaleString('es-CO')
 // 1-dic (Norte): «✅ Qué falta» de cada marca (ficha.completo_30nov.estado)
 function faltaHTML(c) {
   const E = (((c.ficha || {}).completo_30nov || {}).estado) || [];
-  const T = { hecho: ['ok', '✓ Listo'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'], pausada: ['md', 'Pausado'], no_aplica: ['ok', 'No aplica'] };
+  const T = { hecho: ['ok', '✓ Listo'], parcial: ['md', 'A medias'], falta: ['no', 'Falta'], pausada: ['md', 'Pausado'], no_aplica: ['ok', 'No aplica'], espera: ['md', '⏸ En espera'] };
   const n = k => E.filter(e => k.includes(e[1])).length;
   return `<div class="fa-g"><div class="card fa-k"><b style="color:#7FD1A7">${n(['hecho', 'no_aplica'])}</b><span>listos</span></div><div class="card fa-k"><b style="color:#F0C27A">${n(['parcial', 'pausada'])}</b><span>a medias o pausados</span></div><div class="card fa-k"><b style="color:#F09A9A">${n(['falta'])}</b><span>por hacer</span></div></div>
     <div class="card" style="overflow-x:auto"><table class="fa-t"><tr><th>Paso</th><th>Estado</th><th>Qué hay o qué falta</th></tr>${E.map(e => `<tr><td><b>${esc(e[0])}</b></td><td><span class="fa-c ${(T[e[1]] || T.falta)[0]}">${(T[e[1]] || T.falta)[1]}</span></td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
@@ -1206,7 +1206,7 @@ function waCanalHTML(c) {
 function pasoRedHTML(c, k, n) {
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
   if (/^Guía de marca/.test(n)) return nota('Solo si le falta: colores, letras, tono y fotos.') + guiaHTML(c);
-  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) + (c.negocio !== IG_PERSONAL ? `<div style="margin-top:12px">${inicioCanalHTML(c, 'ig')}</div><div class="card" style="margin-top:12px"><b>🔧 Lo que cambiamos este mes</b><p class="mt-nota" style="margin:4px 0 0">Cada mes se cambia UNA sola cosa (bio, destacadas o tipo de video).</p>${notaMetHTML(c, 'ig_mejora')}</div><div style="margin-top:12px">${tableroHTML(c)}</div>` : '') : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada y se comparan contra este cero.') + notaMetHTML(c, k);
+  if (/ · Métricas$/.test(n)) return k === 'ig' ? igCanalHTML(c) : k === 'wa' ? waCanalHTML(c) : sin(k === 'fb' ? '📘 Las métricas de Facebook salen cuando la página esté en el portafolio y conectada.' : '📍 Punto de partida de Google: <b>0 vistas · 0 llamadas · 0 reseñas</b>. Empieza en cero; los números nuevos salen cuando la ficha esté verificada y se comparan contra este cero.') + notaMetHTML(c, k);
   if (REDES[n]) return redHTML(c, n);
   if (/Asistente activo/.test(n)) return nota('Responde en 1 minuto, agenda solo y le avisa a Paula.') + asisHTML(c, sin);
   if (/Contenido de la semana/.test(n)) return ((c.ficha || {}).completo_30nov || {}).planilla_semana ? planillaHTML(c) : sin('La planilla de contenido de la semana se arma en este paso.');
@@ -1341,6 +1341,7 @@ function metricasMarcaHTML(c) {
     <div class="mt-dash">${IG_NEG.includes(c.negocio) ? igMarcaHTML(c) : '<div class="card mt-col" style="color:var(--suave)">📸 Sus métricas de Instagram salen apenas conectemos su Instagram.</div>'}${metaHTML(c)}</div>`;
 }
 const AV_FILAS = ['Citas o pedidos por semana', 'De las que escriben, cuántas compran', 'Costo por clienta'];
+function crecerMetasHTML(c) { return `<div style="margin-top:12px">${inicioCanalHTML(c, 'ig')}</div><div class="card" style="margin-top:12px"><b>🔧 Lo que cambiamos este mes</b><p class="mt-nota" style="margin:4px 0 0">Cada mes se cambia UNA sola cosa (bio, destacadas o tipo de video).</p>${notaMetHTML(c, 'ig_mejora')}</div><div style="margin-top:12px">${tableroHTML(c)}</div>`; }
 function avancesHTML(c) {
   const A = (c.conexiones || {}).avances || {}, F = A.filas || AV_FILAS.map(n => [n, '', '', '']);
   const num = x => { const t = String(x || '').replace(/[^0-9,]/g, '').replace(',', '.'); return t ? +t : NaN; };
@@ -1354,21 +1355,22 @@ function avancesHTML(c) {
     <label style="display:block"><b>🔧 Este mes mejoramos:</b> <input data-avm value="${esc(A.mejora || '')}" placeholder="una sola cosa" autocomplete="off" style="width:100%;margin-top:4px"></label></div>`;
 }
 // Candado: la línea principal va en orden; el Asistente (paralelo) se abre al terminar Auditar y va en orden dentro de sí.
-function candado(pasos, listo) {
+function candado(pasos, listo, c) {
   const primero = pasos.findIndex(p => !PAR.has(p.n) && !listo(p)), auditOk = pasos.filter(p => p.fz === 0).every(listo);
   const primeroPar = pasos.findIndex(p => PAR.has(p.n) && !listo(p));
   const lock = (p, i) => !listo(p) && (canalDe(p.n) ? (q => !!q && !listo(q))(pasos.slice(0, i).filter(x => canalDe(x.n) === canalDe(p.n) && !/ · Métricas$/.test(x.n)).pop()) : PAR.has(p.n) ? (!auditOk || (primeroPar >= 0 && i > primeroPar)) : (primero >= 0 && i > primero));
-  return { primero, primeroPar, lock };
+  const libre = c && (c.conexiones || {}).metas;
+  return { primero, primeroPar, lock: (p, i) => libre && p.n === 'Reportes y avances' ? false : lock(p, i) };
 }
-const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
+const PROC_T = { hecho: ['ok', '✓ Listo'], no_aplica: ['ok', 'No aplica'], espera: ['md', '⏸ En espera'], parcial: ['md', 'A medias'], pausada: ['md', 'Pausado'], falta: ['no', 'Falta'] };
 // Paso del plan de la clienta (portal «Tu plan»), calculado desde el 🚀 Proceso (3-dic).
 const PLAN_DE_PROC = [['Asistente', 'Prueba obligatoria y seguridad'], ['Se prende para todas'],
   ['Cliente ideal', 'Oferta de valor', 'Instagram · Optimizar el perfil', 'Contenido constante'], ['Se lanza la pauta'], ['Reseñas', 'Recompra y cumpleaños']];
 function pasoPlanAuto(c) {
-  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 2 };
   const est = n => { const ali = (PROC.find(p => p[0] === n) || [n, []])[1], de = E.filter(e => ali.includes(e[0]));
     return manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta'); };
-  let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica'].includes(est(n)))) k++;
+  let k = 0; while (k < PLAN_DE_PROC.length && PLAN_DE_PROC[k].every(n => ['hecho', 'no_aplica', 'espera'].includes(est(n)))) k++;
   return k;
 }
 const ETAPA1 = [['respuestas', '📋', 'Ficha', 'Ficha de la marca'], ['diag', '📊', 'Diagnóstico', 'Diagnóstico'], ['acuerdo', '🤝', 'Acuerdo', 'Acuerdo'], ['conex', '🔗', 'Conexiones', 'Conexiones'], ['ig', '📈', 'Métricas', 'Métricas de Instagram']];
@@ -1376,14 +1378,14 @@ const ETAPAS_A = FASES.slice(1).map((f, k) => ['f' + (k + 1), f[0].split(' ')[0]
 const ARREGLOS = [['google', 'Ficha de Google básica'], ['bio', 'Link a WhatsApp en la bio'], ['precios', 'Precios y horarios al día (destacado «Precios»)']];
 const SUBV = {};
 function pasosDe(c) {
-  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], man = (c.conexiones || {}).proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 2 };
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     if (!manDe(man, n) && canalDe(n) && !redesActivas(c).includes(canalDe(n))) est = 'no_aplica';
     return { n, fz, est }; });
-  const listo = p => ['hecho', 'no_aplica'].includes(p.est);
-  const cd = candado(pasos, listo);
+  const listo = p => ['hecho', 'no_aplica', 'espera'].includes(p.est);
+  const cd = candado(pasos, listo, c);
   return { pasos, listo, primero: cd.primero, lock: cd.lock };
 }
 const ETAPA5_N = ['Tu marca', 'Tus redes', 'Tu asistente', 'Tu pauta', 'Crecer'];
@@ -1391,7 +1393,7 @@ function etapa5(c) { const { pasos, listo } = pasosDe(c), N = [[0], [1], [2], [3
 function tilesMarcaHTML(c) {
   const tile = (v, ic, t, sub, extra, lk, sel) => `<button type="button" class="tab${extra || ''}" role="tab" data-v="${v}"${ETAPA1.some(e => e[0] === v) ? ' data-padre="m1"' : /^f[45]$/.test(v) ? ' data-padre="crec"' : ''} aria-selected="${sel ?? vistaDet === v}"${lk ? ' disabled' : ''}><span class="tab-ic">${lk ? '🔒' : ic}</span><b>${t}</b>${lk ? '' : `<small>${sub}</small>`}</button>`;
   if (c.negocio === IG_PERSONAL) return `<div class="tabs" role="tablist">${tile('ig', '📊', 'Instagram y metas', 'métricas')}${tile('cont', '🗓️', 'Planeación', 'planilla de la semana')}</div>`;
-  const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
+  const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', espera: '⏸ En espera', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
   const r1 = ETAPA1.map(e => { const i = pasos.findIndex(x => x.n.startsWith(e[3])), p = pasos[i] || { est: 'falta' }, lock = LK(p, i); return tile(e[0], e[1], e[2], T[p.est] || 'Falta', (listo(p) ? ' t-ok' : '') + (lock ? ' t-lock' : '') + (i === primero ? ' t-act' : ''), lock); }).join('');
   const est = fzs => { const L = pasos.map((p, i) => [p, i]).filter(x => fzs.includes(x[0].fz)), n = L.filter(x => listo(x[0])).length; return { L, n, lk: L.every(x => LK(x[0], x[1])), pc: L.length ? Math.round(n / L.length * 100) : 0 }; };
   const ETS = [[0], [1], [2], [3], [4, 5]], N = ETS.findIndex(f => { const e = est(f); return e.n < e.L.length; });
@@ -1405,7 +1407,7 @@ function tilesMarcaHTML(c) {
 }
 function estadoPasoHTML(c, nombre) {
   const { pasos } = pasosDe(c), p = pasos.find(x => x.n.startsWith(nombre)); if (!p) return '';
-  const O = [['falta', 'Falta', 'no'], ['parcial', 'A medias', 'md'], ['hecho', 'Listo', 'ok'], ['no_aplica', 'No aplica', 'ok']];
+  const O = [['falta', 'Falta', 'no'], ['parcial', 'A medias', 'md'], ['hecho', 'Listo', 'ok'], ['no_aplica', 'No aplica', 'ok'], ['espera', '⏸ En espera', 'md']];
   return `<div class="pe-bar"><span>Estado de este paso:</span>${O.map(o => `<button type="button" class="pr-e ${o[0] === p.est ? o[2] + ' on' : ''}" data-proc="${esc(p.n)}" data-sig="${o[0]}">${o[1]}</button>`).join('')}</div>`;
 }
 function conexCrmHTML(c) {
@@ -1464,7 +1466,7 @@ function logoHTML(c) {
 const PSEL = {};
 function planearHTML(c) {
   const { pasos, listo } = pasosDe(c), L = pasos.filter(p => p.fz === 1), sel = PSEL[c.id] ?? -1, p = L[sel];
-  const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
+  const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], espera: ['fi-no', '⏸ En espera'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
   const IC = ['🎯', '💸', '🎨', '🛍️', '🗺️'], NOM = ['Cliente ideal y su dolor', 'Oferta', 'Guía de marca', 'Por dónde vende', 'Mapa de su sistema'];
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`;
   const der = !p ? `<h3>🗺️ Planear</h3>${nota('Aquí se decide y se dibuja todo en papel, antes de construir. Cada paso usa lo del anterior.')}<ul><li><b>Cliente ideal y su dolor:</b> corto y concreto.</li><li><b>Oferta:</b> a precio medio, que la quieran las clientas con plata y las acomodadas, con una promo que las dos vean y digan «sin duda lo quiero».</li><li><b>Guía de marca:</b> colores, letras, tono y fotos (si no tiene, se crea).</li><li><b>Por dónde vende:</b> sus canales.</li><li><b>Mapa de su sistema:</b> cómo llega la clienta, cómo la atiende el asistente, cómo agenda o compra y cómo vuelve.</li></ul>`
@@ -1481,7 +1483,7 @@ function etapaHTML(c, fz) {
   if (fz === 1) return redesHTML(c);
   const { pasos, listo, lock: LK } = pasosDe(c), k = c.id + '|' + fz, L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz);
   const extra = fz === 4 && !PROPIAS.includes(c.negocio), sel = PSEL[k] ?? (fz === 4 ? 0 : -1);
-  const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
+  const T = { hecho: ['fi-ok', '✓'], no_aplica: ['fi-ok', '✓'], espera: ['fi-no', '⏸ En espera'], parcial: ['fi-no', 'A medias'], pausada: ['fi-no', 'Pausado'], falta: ['fi-no', 'Falta'] };
   const nota = t => `<p class="fi-v" style="margin:0 0 10px;color:var(--suave);font-size:13px">${t}</p>`, sin = t => `<div class="card" style="color:var(--suave)">${t}</div>`;
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, ''), ico = n => (ICO_PASO.find(x => x[0].test(n)) || [0, '•'])[1];
   const cont = n => REDES[n] ? redHTML(c, n)
@@ -1497,7 +1499,7 @@ function etapaHTML(c, fz) {
     : /Video de la pauta/.test(n) ? nota('🎬 Hooks · guion · tomas · transiciones, a partir del cliente ideal.')
     : /Se lanza/.test(n) ? nota('🚀 Campaña de prueba de 7 días con 2 o 3 videos; se queda la que trae más citas o pedidos.')
     : /Se mide/.test(n) ? nota('📏 Costo por conversación y costo por clienta. Si no da, se cambia una sola cosa y se vuelve a medir.') + metaHTML(c)
-    : /Reportes y avances/.test(n) ? avancesHTML(c)
+    : /Reportes y avances/.test(n) ? ((c.conexiones || {}).metas ? crecerMetasHTML(c) : avancesHTML(c))
     : /Contenido constante/.test(n) ? (((c.ficha || {}).completo_30nov || {}).planilla_semana ? `<div>${planillaHTML(c)}${ciHTML(c)}</div>` : sin('La planilla se arma en este paso.'))
     : nota('Este paso se trabaja aquí. Cuando quede listo, márcalo arriba.');
   const p = sel >= 0 ? L[sel] : null;
@@ -1510,7 +1512,7 @@ function etapaHTML(c, fz) {
 }
 function faseHTML(c, fz) {
   return etapaHTML(c, fz);
-  const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
+  const { pasos, listo, primero, lock: LK } = pasosDe(c), T = { hecho: '✓ Listo', no_aplica: '✓ No aplica', espera: '⏸ En espera', parcial: 'A medias', pausada: 'Pausado', falta: 'Falta' };
   const L = pasos.map((p, i) => [p, i]).filter(x => x[0].fz === fz), sv = SUBV[c.id + '|' + fz] || '';
   const corto = n => n.replace(/ \(.*\)$/, '').replace(/:.*$/, '');
   const tiles = L.map(([p, i]) => { const lock = LK(p, i), ic = (ICO_PASO.find(x => x[0].test(p.n)) || [0, '•'])[1];
@@ -1529,12 +1531,12 @@ function faseHTML(c, fz) {
   return `<div class="tabs sub" role="tablist">${tiles}${extra}</div>${cuerpo}`;
 }
 function procesoHTML(c, soloFase) {
-  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2 };
+  const E = (((c.ficha || {}).completo_30nov || {}).estado) || [], cx = c.conexiones || {}, man = cx.proceso || {}, R = { falta: 0, parcial: 1, pausada: 1, hecho: 2, no_aplica: 2, espera: 2 };
   const pasos = PROC.map(([n, ali, fz]) => { const de = E.filter(e => ali.includes(e[0]));
     let est = manDe(man, n) || (de.length ? de.map(e => e[1]).sort((a, b) => (R[a] ?? 0) - (R[b] ?? 0))[0] : 'falta');
     if (!man[n] && n === 'Acuerdo' && PROPIAS.includes(c.negocio)) est = 'no_aplica';
     return { n, fz, est, nota: de.map(e => e[2]).filter(Boolean).join(' · ') }; });
-  const listo = p => ['hecho', 'no_aplica'].includes(p.est), { primero, lock: LK } = candado(pasos, listo);
+  const listo = p => ['hecho', 'no_aplica', 'espera'].includes(p.est), { primero, lock: LK } = candado(pasos, listo, c);
   const nL = pasos.filter(listo).length, pct = Math.round(100 * nL / pasos.length);
   const faseH = f => { const L = pasos.filter(x => x.fz === f); return `<li class="pr-fase"><b>${FASES[f][0]}</b><span>${FASES[f][1]} · ${L.filter(listo).length} de ${L.length}</span></li>`; };
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="lbl">Todo lo que ${esc(c.negocio)} debe tener listo, en orden</div><b style="color:#E7A3BC">${nL} de ${pasos.length} · ${pct}%</b></div>
