@@ -311,6 +311,19 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .pf-f{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--linea);cursor:pointer}.pf-f:last-child{border-bottom:0}
 .pf-f input{width:18px;height:18px;accent-color:#E0628F;margin-top:2px}.pf-f i{font-style:normal}.pf-f span{display:grid;gap:2px}.pf-f em{font-style:normal;font-size:13.5px;color:var(--suave);line-height:1.4}
 .pf-f small{font-size:12px;color:#f2b45a;white-space:nowrap}.pf-f.ok small{color:#5fc49a}.pf-no{color:#f2b45a}
+
+/* 7-dic: Tu pauta = cuadrícula de tarjetas (ficha) */
+.pf-cab{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}.pf-cab b{font-size:17px}.pf-cab span{color:#E7A3BC;font-weight:600}
+.pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.pt{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:190px}.pt.ok{border-color:#2c5a45}.pt.ed{border-color:#E0628F}
+.pt-c{display:flex;justify-content:space-between;align-items:center}.pt-c i{font-style:normal;font-size:22px}.pt b{font-size:15px}
+.pt-s{font-size:11.5px;border-radius:99px;padding:2px 8px;white-space:nowrap}.pt-s.ok{background:#173226;color:#5fc49a}.pt-s.md{background:#3a2b12;color:#f2b45a}.pt-s.no{background:#3a1616;color:#ef7b7b}
+.pt p{margin:0;font-size:13px;line-height:1.4;color:var(--suave);flex:1}.pf-no{color:#f2b45a}
+.pt textarea{width:100%;box-sizing:border-box;background:var(--fondo,#140d10);color:var(--texto);border:1px solid var(--linea);border-radius:9px;padding:8px;font:inherit;font-size:13px;flex:1}
+.pt-b{display:flex;gap:6px}.pt-b button:last-child{all:unset;cursor:pointer;font-size:13px;color:var(--suave);padding:4px 8px}
+.pt-p{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;border-top:1px solid var(--linea);padding-top:6px}.pt-p label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.pt-p input{accent-color:#E0628F;width:16px;height:16px}
+.pt-p button{all:unset;cursor:pointer;padding:2px 6px;border-radius:7px}.pt-p button:hover,.pt-p button:focus-visible{background:var(--linea)}.pt-p small{color:var(--suave);font-size:11px}
+@media(max-width:560px){.pts{grid-template-columns:1fr 1fr}.pt{min-height:170px;padding:10px}}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1534,16 +1547,22 @@ function planearHTML(c) {
 // Textos en conexiones.pauta_ficha {paso: texto}; «📊 Resultados» sale en vivo de Meta.
 const PAUTA_F = [['🎯', 'Cliente ideal', 'Cliente ideal'], ['💸', 'Oferta', 'Oferta de valor'], ['💔', 'Dolor y solución', 'Dolor y solución'], ['🗓️', 'Plan', 'Plan de la pauta'],
   ['🎬', 'Video', 'Video de la pauta'], ['🚀', 'Lanzada', 'Se lanza la pauta'], ['📊', 'Resultados', 'Se mide la pauta']];
+const PFSEL = {};
 function pautaHTML(c) {
-  const { pasos, listo } = pasosDe(c), F = (c.conexiones || {}).pauta_ficha || {}, T = { parcial: 'A medias', pausada: '⏸ Pausada', espera: '⏸ En espera', falta: 'Falta' };
+  const { pasos, listo } = pasosDe(c), F = (c.conexiones || {}).pauta_ficha || {}, pl = mtPl, sel = PFSEL[c.id] || '';
+  const T = { hecho: ['ok', '✅ Listo'], no_aplica: ['ok', '✅'], parcial: ['md', 'A medias'], pausada: ['md', '⏸ Pausada'], espera: ['md', '⏸ En espera'], falta: ['no', 'Falta'] };
   const res = () => { if (!META_NEG.includes(c.negocio)) return ''; const M0 = carga(c.negocio + ' · Meta'); if (!M0) return 'Cargando…';
-    const x = M0.datos || {}, u = x.ult30 || {}, A = x.anuncios || [], pl = mtPl; if (u.gasto == null) return '';
-    const mejor = A.filter(a => a.citas > 0 && a.citas >= 2).sort((p, q) => p.costo_cita - q.costo_cita)[0] || A.filter(a => a.conversaciones >= 3).sort((p, q) => p.costo_conv - q.costo_conv)[0];
+    const x = M0.datos || {}, u = x.ult30 || {}, A = x.anuncios || []; if (u.gasto == null) return '';
+    const mejor = A.filter(a => a.citas >= 2).sort((p, q) => p.costo_cita - q.costo_cita)[0] || A.filter(a => a.conversaciones >= 3).sort((p, q) => p.costo_conv - q.costo_conv)[0];
     return `Últimos 30 días: gastó ${pl(u.gasto)} · escribieron ${u.llegaron_pauta ?? u.conversaciones} · agendaron ${u.citas_pauta ?? '—'} · costo por cita ${pl(u.costo_cita)}${mejor ? ` · 🏆 «${esc(mejor.nombre)}»` : ''}`; };
   const n = PAUTA_F.filter(f => (q => q && listo(q))(pasos.find(p => p.n === f[2]))).length;
-  return `<div class="card pf"><div class="pf-cab"><b>📣 Tu pauta</b><span>${n} de ${PAUTA_F.length} ✅</span></div>
-    ${PAUTA_F.map(([ic, tit, paso]) => { const p = pasos.find(q => q.n === paso) || { est: 'falta' }, ok = listo(p), tx = paso === 'Se mide la pauta' ? res() || esc(F[paso] || '') : esc(F[paso] || '');
-      return `<label class="pf-f${ok ? ' ok' : ''}"><input type="checkbox" data-pauta="${esc(paso)}" ${ok ? 'checked' : ''}><i>${ic}</i><span><b>${tit}</b><em>${tx || '<span class="pf-no">Falta</span>'}</em></span><small>${ok ? '✅' : T[p.est] || 'Falta'}</small></label>`; }).join('')}</div>`;
+  const card = ([ic, tit, paso]) => { const p = pasos.find(q => q.n === paso) || { est: 'falta' }, ok = listo(p), t = T[p.est] || T.falta, vivo = paso === 'Se mide la pauta';
+    const tx = vivo ? res() || esc(F[paso] || '') : esc(F[paso] || ''), ed = sel === paso && !vivo;
+    return `<div class="pt${ok ? ' ok' : ''}${ed ? ' ed' : ''}"><div class="pt-c"><i>${ic}</i><span class="pt-s ${t[0]}">${t[1]}</span></div><b>${tit}</b>
+      ${ed ? `<textarea data-pftx="${esc(paso)}" rows="5" aria-label="${esc(tit)}">${esc(F[paso] || '')}</textarea><div class="pt-b"><button type="button" class="btn" data-pfsave="${esc(paso)}">Guardar</button><button type="button" data-pfsel="">Cancelar</button></div>`
+        : `<p>${tx || '<span class="pf-no">Falta</span>'}</p>`}
+      <div class="pt-p"><label><input type="checkbox" data-pauta="${esc(paso)}" ${ok ? 'checked' : ''}> Listo</label>${vivo ? '<small>en vivo de Meta</small>' : ed ? '' : `<button type="button" data-pfsel="${esc(paso)}" aria-label="Editar ${esc(tit)}">✏️</button>`}</div></div>`; };
+  return `<div class="pf-cab"><b>📣 Tu pauta</b><span>${n} de ${PAUTA_F.length} ✅</span></div><div class="pts">${PAUTA_F.map(card).join('')}</div>`;
 }
 function etapaHTML(c, fz) {
   if (fz === 1) return redesHTML(c);
@@ -1738,6 +1757,8 @@ function pintarDetalle() {
   document.querySelectorAll('[data-avm]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.avances = Object.assign({}, cx.avances || {}, { mejora: x.value }); guardaCx(cx); });
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { REPSEL[c.id] = REPSEL[c.id] === b.dataset.rep ? '' : b.dataset.rep; pintar(); });
   document.querySelectorAll('[data-pldia]').forEach(b => b.onclick = () => { PLSEL[c.id] = PLSEL[c.id] === b.dataset.pldia ? '' : b.dataset.pldia; pintar(); });
+  document.querySelectorAll('[data-pfsel]').forEach(b => b.onclick = () => { PFSEL[c.id] = b.dataset.pfsel; pintar(); });
+  document.querySelectorAll('[data-pfsave]').forEach(b => b.onclick = async () => { const k = b.dataset.pfsave, ta = document.querySelector(`[data-pftx="${CSS.escape(k)}"]`); const cx = Object.assign({}, c.conexiones || {}); cx.pauta_ficha = Object.assign({}, cx.pauta_ficha || {}, { [k]: ta ? ta.value.trim() : '' }); c.conexiones = cx; PFSEL[c.id] = ''; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-pauta]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); cx.proceso = Object.assign({}, cx.proceso || {}, { [x.dataset.pauta]: x.checked ? 'hecho' : 'falta' }); c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, 'Guardado ✓'); });
   document.querySelectorAll('[data-prende]').forEach(x => x.onchange = async () => { const cx = Object.assign({}, c.conexiones || {}); const L = (cx.prende || PRENDE_BASE).map(y => [y[0], y[1]]); L[+x.dataset.prende][1] = x.checked; cx.prende = L;
     const n = L.filter(y => y[1]).length; cx.proceso = Object.assign({}, cx.proceso || {}, { 'Pruebas': n === L.length ? 'hecho' : n ? 'parcial' : 'falta' }); c.conexiones = cx; pintar(); await accion({ accion: 'conexiones', id: c.id, conexiones: cx }, n === L.length ? '✅ Listo: se prende para todas' : 'Guardado ✓'); });
