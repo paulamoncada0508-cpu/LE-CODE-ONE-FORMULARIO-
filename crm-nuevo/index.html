@@ -295,10 +295,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 
 /* 6-dic: prueba y se prende + línea de anoche */
 .pr-l{display:grid;gap:8px}.pr-l label{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:14.5px;cursor:pointer}.pr-l input{width:18px;height:18px;accent-color:#E0628F;margin-top:2px}
-.anoche{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.anoche{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:5px;width:100%;background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
 .anoche:hover{border-color:#E0628F}.anoche span{color:#E7A3BC;font-weight:600}
 
 .tb-x{margin:4px 0 0!important;font-size:12.5px!important;color:var(--suave)}
+
+.an-c{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}.an-l{font-size:13.5px;color:var(--texto)}.an-w{color:#f2b45a;font-weight:600}.an-m{color:#E7A3BC}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -1468,10 +1470,12 @@ function prendeHTML(c) {
 }
 function anocheHTML(c) {
   tabCarga(c); const T = TAB[c.id].d; if (!T) return '';
-  const r = (T.reportes || []).find(x => x.tipo === 'd'); if (!r) return '';
-  const f = new Date(String(r.fecha).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const p = [r.clientas != null ? `${r.clientas} clienta${r.clientas === 1 ? '' : 's'}` : '', r.errores != null ? `${r.errores} error${r.errores === 1 ? '' : 'es'}` : '', r.estado === 'hecho' ? '✅ arreglado' : '⏳ pendiente'].filter(Boolean).join(' · ');
-  return `<button type="button" class="anoche" data-anoche>🌙 Anoche (${f}): ${p} <span>Ver reportes →</span></button>`;
+  const r = (T.reportes || []).find(x => x.tipo === 'd'), A = T.anoche || {}; if (!r && !A.fecha) return '';
+  const fe = A.fecha || (r && r.fecha), f = new Date(String(fe).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const E = A.errores || [], nE = E.length || (r && r.errores) || 0, cl = r && String(r.fecha).slice(0, 10) === String(fe).slice(0, 10) ? r.clientas : null;
+  const cab = [cl != null ? `${cl} clienta${cl === 1 ? '' : 's'}` : '', `${nE} error${nE === 1 ? '' : 'es'}`].filter(Boolean).join(' · ');
+  const lin = E.slice(0, 3).map(e => `<div class="an-l">${e.previas ? '🔁' : '🆕'} ${esc(e.cat)}${e.previas ? ` · <b class="an-w">ya pasó ${e.previas} ${e.previas === 1 ? 'vez' : 'veces'} ⚠️</b>` : ''} · ${e.arreglado ? '✅ arreglado' : '⏳ pendiente'}</div>`).join('');
+  return `<button type="button" class="anoche" data-anoche><div class="an-c">🌙 Anoche (${f}): ${cab}<span>Ver reportes →</span></div>${lin}${E.length > 3 ? `<div class="an-l an-m">+${E.length - 3} más</div>` : ''}</button>`;
 }
 function asisHTML(c, sin) {
   const k = c.id + '|asis', v = SUBV[k] || '';
