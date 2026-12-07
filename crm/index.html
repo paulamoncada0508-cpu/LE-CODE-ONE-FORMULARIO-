@@ -274,6 +274,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 /* 6-dic: 2 botones grandes por día */
 .dos-b.grande{padding:10px 9px;min-height:58px}.dos-b.grande button b{font-size:14.5px}.dos-b.grande button span{font-size:11px;line-height:1.3}
 .dos-b.off{opacity:.4}.dos-b.off button{cursor:default}.dos-b.off:hover{border-color:var(--linea)}.dos-x{width:18px}
+
+/* 6-dic: metas y reportes arriba de cada marca */
+.tb{margin:6px 0 14px}.tb-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tb-m{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px 16px}
+.tb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.tb-s{font-size:12.5px;border-radius:99px;padding:3px 10px;white-space:nowrap}.tb-s.ok{background:#173226;color:#5fc49a}.tb-s.va{background:#3a2b12;color:#f2b45a}.tb-s.no{background:#3a1616;color:#ef7b7b}
+.tb-big{font:800 34px 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin-top:6px;line-height:1.1;font-variant-numeric:tabular-nums}.tb-big small{font-size:15px;font-weight:600;color:var(--suave)}
+.tb-bar{height:10px;background:#2a1c22;border-radius:9px;overflow:hidden;margin-top:10px}.tb-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c9577f,#E0628F)}
+.tb-m p{margin:8px 0 0;color:var(--suave);font-size:14px}.tb-n{margin:8px 0 0;color:var(--suave);font-size:12.5px}
+.tb-h3{font-size:16px;margin:18px 0 10px}.tb-rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tb-r{all:unset;box-sizing:border-box;cursor:pointer;background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.4}
+.tb-r:hover{border-color:#4a2e3c}.tb-r:focus-visible{outline:2px solid #E0628F}.tb-r.on{border-color:#E0628F}
+.tb-rt{display:flex;justify-content:space-between;gap:8px;font-weight:700}.tb-rt span{font-weight:400;font-size:12.5px;color:var(--suave)}
+.tb-c{background:#2a2112;border-radius:9px;padding:6px 10px}.tb-v{color:var(--suave)}
+.tb-h{margin-top:10px;background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:4px 14px}
+.tb-h>div{display:grid;grid-template-columns:70px 1fr auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:13.5px;align-items:start}.tb-h>div:last-child{border-bottom:0}
+.tb-h .f{color:var(--suave)}.tb-h .ok{color:#5fc49a;white-space:nowrap}.tb-h .pe{color:#f2b45a;white-space:nowrap}.tb-h b{font-weight:600;color:#E7A3BC}
+@media(max-width:560px){.tb-h>div{grid-template-columns:1fr auto}.tb-h .f{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="../oscuro.css?v=11281816">
 <link rel="stylesheet" href="../crm-nuevo.css?v=11281816">
@@ -986,6 +1004,31 @@ function fichasHTML(p, solo) {
     ${L('💬', f.caption ? 'Caption: «' + esc(f.caption) + '»' : '')}
     ${L('📱', f.nota ? esc(f.nota) : '')}</ul></div>`).join('')}</div>`;
 }
+const TAB = {}, REPSEL = {};
+function tableroHTML(c) {
+  const M = (c.conexiones || {}).metas, hoyS = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+  const desde = M ? M.desde : null, hasta = M ? M.hasta : null;
+  if (!TAB[c.id]) { TAB[c.id] = { d: null }; llamar('portal-crm-accion', { accion: 'tablero', id: c.id, desde, hasta }).then(r => { TAB[c.id].d = (r && r.tablero) || { reportes: [] }; pintar(); }).catch(() => { TAB[c.id].d = { reportes: [] }; pintar(); }); }
+  const T = TAB[c.id].d, num = n => Number(n).toLocaleString('es-CO');
+  const dia = x => new Date(x + 'T12:00:00Z').getTime(), total = M ? Math.round((dia(hasta) - dia(desde)) / 864e5) + 1 : 1;
+  const pasados = M ? Math.min(total, Math.max(1, Math.round((dia(hoyS) - dia(desde)) / 864e5) + 1)) : 1, quedan = Math.max(0, total - pasados), t = pasados / total;
+  const meta = (tit, hoy, ini, mt, uni, crece) => {
+    if (hoy == null) return `<div class="tb-m"><div class="tb-top">${tit}</div><div class="tb-big">…</div><p>Cargando…</p></div>`;
+    const fr = crece ? (mt > ini ? (hoy - ini) / (mt - ini) : 1) : hoy / mt, falta = Math.max(0, mt - hoy);
+    const [cl, tx] = fr >= 1 ? ['ok', '🟢 ¡Meta cumplida!'] : fr >= t * 0.9 ? ['ok', '🟢 Vas bien'] : fr >= t * 0.6 ? ['va', '🟡 Vas lento'] : ['no', '🔴 No llegas'];
+    return `<div class="tb-m"><div class="tb-top">${tit}<span class="tb-s ${cl}">${tx}</span></div><div class="tb-big">${num(hoy)} <small>de ${num(mt)} ${uni}</small></div>
+      <div class="tb-bar"><i style="width:${Math.max(2, Math.min(100, Math.round(fr * 100)))}%"></i></div><p>${falta ? `Faltan ${num(falta)} ${uni}` : 'Meta cumplida'} · quedan ${quedan} días</p></div>`; };
+  const ig = carga(c.negocio), seg = ig && ig.datos ? ig.datos.seguidores ?? null : null;
+  const metas = M ? `<div class="tb-ms">${meta('🎯 Ventas', T ? T.citas : null, M.ventas.ini, M.ventas.meta, 'citas', false)}${meta('🎯 Marca', seg, M.marca.ini, M.marca.meta, 'seguidores', true)}</div>
+    <p class="tb-n">Mes ${esc(M.mes || 1)} · del ${new Date(desde + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' })} al ${new Date(hasta + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' })} · empezó con ${num(M.ventas.ini)} citas y ${num(M.marca.ini)} seguidores</p>` : '<p class="tb-n">Todavía no tiene metas del mes.</p>';
+  const R = (T && T.reportes) || [], TIP = [['d', '🌙 Diario', 'Bot'], ['s', '📅 Semanal', 'Pauta'], ['m', '📊 Mensual', 'Marca']], sel = REPSEL[c.id] || '';
+  const fch = x => new Date(String(x).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const cuadro = ([k, tit, sub]) => { const u = R.find(r => r.tipo === k);
+    return `<button type="button" class="tb-r${sel === k ? ' on' : ''}" data-rep="${k}"><div class="tb-rt">${tit} · ${sub}<span>${u ? fch(u.fecha) : ''}</span></div>${u ? `<div>📝 ${esc(u.resumen)}</div>${u.recomendacion ? `<div class="tb-c">💡 ${esc(u.recomendacion)}</div>` : ''}` : '<div class="tb-v">Aún no hay reporte.</div>'}</button>`; };
+  const H = R.filter(r => r.tipo === sel);
+  const hist = sel ? `<div class="tb-h">${H.length ? H.map(r => `<div><span class="f">${fch(r.fecha)}</span><span>${esc(r.resumen)}${r.recomendacion ? ` <b>💡 ${esc(r.recomendacion)}</b>` : ''}</span><span class="${r.estado === 'hecho' ? 'ok' : 'pe'}">${r.estado === 'hecho' ? '✅ Hecho' : '⏳ Tu sí'}</span></div>`).join('') : '<p class="tb-v" style="margin:8px 0">Aún no hay reportes de este tipo.</p>'}</div>` : '';
+  return `<div class="tb">${metas}<h3 class="tb-h3">📊 Reportes</h3><div class="tb-rs">${TIP.map(cuadro).join('')}</div>${hist}<p class="tb-n">Nada cambia sin tu sí · se revisa los domingos</p></div>`;
+}
 function planillaHTML(c) {
   const p0 = (((c.ficha || {}).completo_30nov || {}).planilla_semana) || null;
   if (!p0) return '';
@@ -1565,6 +1608,7 @@ function pintarDetalle() {
       <div style="font-size:12px;color:var(--gris);margin-top:8px">Formulario lleno al ${avanceFicha(c)}% · última vez que entró:  ${fecha(c.ultima_visita)} · ${c.enviada_en ? 'lo envió el ' + fecha(c.enviada_en) : 'todavía no lo ha enviado'}</div></div>`}
     
     ${c.llamada_en ? `<div class="card" style="background:var(--verde-cl);border-color:#B9E0C8"><div class="lbl" style="color:var(--verde)">Reunión agendada</div><div class="serif" style="font-size:24px;color:var(--verde);margin-top:4px">📞 ${cita(c.llamada_en)}</div></div>` : ''}
+    ${c.negocio === IG_PERSONAL ? '' : tableroHTML(c)}
     ${tilesMarcaHTML(c)}
     ${vistaDet === '' ? '<p class="det-elige">Toca un cuadro para abrirlo 💛</p>' : vistaDet === 'm1' ? '<p class="det-elige">Toca un paso de la marca 💛</p>' : vistaDet === 'crec' ? '<p class="det-elige">Toca 📊 Reportes y avances o 🚀 Escalar 💛</p>' : vistaDet === 'acuerdo' ? (PROPIAS.includes(c.negocio) ? `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}${esc(c.negocio)} es tuya: no lleva acuerdo ni comisión.</div>` : `<div class="card">${estadoPasoHTML(c, 'Acuerdo')}</div>` + `<div class="card"><div class="lbl" style="margin-bottom:8px">🤝 Acuerdo de socias</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       <label class="campo" style="flex:1;min-width:240px;margin:0"><span>Comisión del acuerdo (ella la ve en el punto 2)</span><input type="text" id="comision" value="${esc((c.acuerdo || {}).comision || '')}" placeholder="Ej.: 15% de cada venta · $30.000 por loción"></label>
@@ -1623,6 +1667,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-perfhoy]').forEach(x => x.onchange = () => { const r = x.dataset.perfhoy, cx = Object.assign({}, c.conexiones || {}); cx.perfil = Object.assign({}, cx.perfil || {}); cx.perfil[r] = Object.assign({}, cx.perfil[r] || {}, { hoy: x.value }); guardaCx(cx); });
   document.querySelectorAll('[data-av]').forEach(x => x.onchange = () => { const [r, k] = x.dataset.av.split('|').map(Number), cx = Object.assign({}, c.conexiones || {}), A = Object.assign({}, cx.avances || {}); A.filas = (A.filas || AV_FILAS.map(n => [n, '', '', ''])).map(f => f.slice()); A.filas[r][k] = x.value; cx.avances = A; guardaCx(cx, '', true); });
   document.querySelectorAll('[data-avm]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.avances = Object.assign({}, cx.avances || {}, { mejora: x.value }); guardaCx(cx); });
+  document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { REPSEL[c.id] = REPSEL[c.id] === b.dataset.rep ? '' : b.dataset.rep; pintar(); });
   document.querySelectorAll('[data-pldia]').forEach(b => b.onclick = () => { PLSEL[c.id] = PLSEL[c.id] === b.dataset.pldia ? '' : b.dataset.pldia; pintar(); });
   document.querySelectorAll('[data-notamet]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.notas_met = Object.assign({}, cx.notas_met || {}, { [x.dataset.notamet]: x.value }); guardaCx(cx, 'Nota guardada ✓'); });
   document.querySelectorAll('[data-inicio]').forEach(x => x.onclick = () => { const f = fotoHoy(c); if (!f) return; const cx = Object.assign({}, c.conexiones || {}); cx.inicio = f; guardaCx(cx, 'Punto de partida guardado ✓', true); });
