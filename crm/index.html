@@ -277,6 +277,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 
 /* 6-dic: metas y reportes arriba de cada marca */
 .tb{margin:6px 0 14px}.tb-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cr{display:flex;flex-direction:column;gap:12px;margin-top:12px}.cr-b{all:unset;box-sizing:border-box;cursor:pointer;background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px 16px}.cr-b.on{border-color:#E0628F}.cr-t{display:flex;justify-content:space-between;font-weight:700}.cr-t span{font-weight:400;color:var(--suave)}.cr-l{display:flex;align-items:center;gap:10px;margin-top:8px}.cr-l .tb-bar{flex:1;margin:0}.cr-ts{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px 16px}.cr-ts ol{margin:8px 0 0;padding-left:20px;line-height:1.7}
 .tb-m{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px 16px}
 .tb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px}
 .tb-s{font-size:12.5px;border-radius:99px;padding:3px 10px;white-space:nowrap}.tb-s.ok{background:#173226;color:#5fc49a}.tb-s.va{background:#3a2b12;color:#f2b45a}.tb-s.no{background:#3a1616;color:#ef7b7b}
@@ -1391,7 +1392,38 @@ function metricasMarcaHTML(c) {
     <div class="mt-dash">${IG_NEG.includes(c.negocio) ? igMarcaHTML(c) : '<div class="card mt-col" style="color:var(--suave)">📸 Sus métricas de Instagram salen apenas conectemos su Instagram.</div>'}${metaHTML(c)}</div>`;
 }
 const AV_FILAS = ['Citas o pedidos por semana', 'De las que escriben, cuántas compran', 'Costo por clienta'];
-function crecerMetasHTML(c) { return `<div style="margin-top:12px">${inicioCanalHTML(c, 'ig')}</div><div class="card" style="margin-top:12px"><b>🔧 Lo que cambiamos este mes</b><p class="mt-nota" style="margin:4px 0 0">Cada mes se cambia UNA sola cosa (bio, destacadas o tipo de video).</p>${notaMetHTML(c, 'ig_mejora')}</div><div style="margin-top:12px">${tableroHTML(c)}</div>`; }
+// 21-dic (Paula vía Norte): Crecer = SOLO 2 barras (número de inicio → meta) y al tocar una salen las tareas para llegar.
+const CRSEL = {};
+function crecerMetasHTML(c) {
+  const M = metasMes((c.conexiones || {}).metas); tabCarga(c);
+  const T = TAB[c.id].d, num = n => Number(n).toLocaleString('es-CO'), sel = CRSEL[c.id] || '';
+  const hoyS = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), dia = x => new Date(x + 'T12:00:00Z').getTime();
+  const quedan = Math.max(0, Math.round((dia(M.hasta) - dia(hoyS)) / 864e5)), semanas = Math.max(1, quedan / 7);
+  const ig = carga(c.negocio), seg = ig && ig.datos ? ig.datos.seguidores ?? null : null;
+  const rep = k => ((T && T.reportes) || []).find(r => r.tipo === k && r.estado !== 'hecho' && r.recomendacion);
+  const barra = (k, tit, ini, hoy, mt) => {
+    const fr = hoy == null ? 0 : Math.max(0, Math.min(1, (hoy - ini) / Math.max(1, mt - ini)));
+    return `<button type="button" class="cr-b${sel === k ? ' on' : ''}" data-crsel="${k}"><div class="cr-t">${tit}${hoy != null ? `<span>Hoy: <b>${num(hoy)}</b></span>` : '<span>Cargando…</span>'}</div>
+      <div class="cr-l"><b>${num(ini)}</b><div class="tb-bar"><i style="width:${Math.max(2, Math.round(fr * 100))}%"></i></div><b>${num(mt)}</b></div></button>`; };
+  let tareas = [];
+  if (sel === 'c' && T) {
+    const falta = Math.max(0, M.ventas.meta - (T.hechas || 0)), porAg = Math.max(0, M.ventas.meta - (T.citas || 0));
+    tareas = [porAg ? `Agendar <b>${num(porAg)}</b> citas más este mes (unas ${Math.ceil(porAg / semanas)} por semana)` : `Con las ${num(T.citas)} agendadas ya llegas: que ninguna se caiga`,
+      'Mantener prendida la pauta de la promo Set 3D', 'Responder el mismo día a las que piden «Hablar con asesora»',
+      'Escribirles por retoque a las clientas de hace 2 a 3 semanas'];
+    const r = rep('d'); if (r) tareas.push('💡 ' + esc(r.recomendacion));
+    if (!falta) tareas = ['🎉 ¡Meta cumplida este mes!'];
+  }
+  if (sel === 's' && seg != null) {
+    const falta = Math.max(0, M.marca.meta - seg);
+    tareas = falta ? [`Ganar <b>${num(Math.ceil(falta / semanas))}</b> seguidores por semana`, 'Subir 3 reels por semana (calendario en 📱 Tus redes)',
+      'Historias todos los días (3 seguidas)', 'Cambiar UNA cosa este mes: bio, destacadas o tipo de video'] : ['🎉 ¡Meta cumplida este mes!'];
+    const r = rep('m'); if (r) tareas.push('💡 ' + esc(r.recomendacion));
+  }
+  const lista = sel ? `<div class="cr-ts"><b>${sel === 'c' ? '🎯 Para llegar a las citas' : '📸 Para llegar a los seguidores'}</b>${tareas.length ? `<ol>${tareas.map(t => `<li>${t}</li>`).join('')}</ol>` : '<p>Cargando…</p>'}</div>` : '';
+  return `<div class="cr">${barra('c', '🎯 Citas del mes', 0, T ? (T.hechas ?? null) : null, M.ventas.meta)}${barra('s', '📸 Seguidores', M.marca.ini, seg, M.marca.meta)}${lista}</div>`;
+}
+function crecerMetasViejoHTML(c) { return `<div style="margin-top:12px">${inicioCanalHTML(c, 'ig')}</div><div class="card" style="margin-top:12px"><b>🔧 Lo que cambiamos este mes</b><p class="mt-nota" style="margin:4px 0 0">Cada mes se cambia UNA sola cosa (bio, destacadas o tipo de video).</p>${notaMetHTML(c, 'ig_mejora')}</div><div style="margin-top:12px">${tableroHTML(c)}</div>`; }
 function avancesHTML(c) {
   const A = (c.conexiones || {}).avances || {}, F = A.filas || AV_FILAS.map(n => [n, '', '', '']);
   const num = x => { const t = String(x || '').replace(/[^0-9,]/g, '').replace(',', '.'); return t ? +t : NaN; };
@@ -1609,7 +1641,7 @@ function etapaHTML(c, fz) {
   const der = sel === -2 ? `<h3>💰 Ventas y cobros</h3>${ventasHTML(c)}`
     : !p ? `<h3>${FASES[fz][0]}</h3>${nota(FASES[fz][1].charAt(0).toUpperCase() + FASES[fz][1].slice(1) + '.')}<ul>${L.map(([x]) => `<li><b>${esc(corto(x.n))}</b></li>`).join('')}</ul>${fz === 3 ? metaHTML(c) : ''}${fz === 5 ? (f => f.length ? nota('📲 Canales por abrir: ' + f.map(q => RED_IC[q] + ' ' + RED_NOM[q]).join(' · ') + '.') : '')(Object.keys(RED_K).filter(q => !redesActivas(c).includes(q))) : ''}`
     : LK(p[0], p[1]) ? `<h3>🔒 ${esc(corto(p[0].n))}</h3>`
-    : `<h3>${ico(p[0].n)} ${esc(corto(p[0].n))}</h3>${VENT.has(p[0].n) ? '' : estadoPasoHTML(c, p[0].n)}<div style="margin-top:10px">${cont(p[0].n)}</div>`;
+    : `<h3>${ico(p[0].n)} ${esc(corto(p[0].n))}</h3>${VENT.has(p[0].n) || (/Reportes y avances/.test(p[0].n) && (c.conexiones || {}).metas) ? '' : estadoPasoHTML(c, p[0].n)}<div style="margin-top:10px">${cont(p[0].n)}</div>`;
   return `<div class="fi-dos"><div class="fi-tit">${fz === 2 ? `<div class="fi-top fi-solo"><b>${FASES[fz][0]}</b><span>${L.filter(x => !VENT.has(x[0].n) && listo(x[0])).length} de ${L.filter(x => !VENT.has(x[0].n)).length} ✓</span></div>` : `<button type="button" data-psel="${k}|-1" aria-selected="${sel === -1}" class="fi-top"><b>${FASES[fz][0]}</b><span>${L.filter(x => listo(x[0])).length} de ${L.length} ✓</span></button>`}${L.map(([x, i], j) => { const lk = LK(x, i), t = T[x.est] || T.falta; return `<button type="button" data-psel="${k}|${j}" aria-selected="${j === sel}"${lk ? ' disabled' : ''}><i>${lk ? '🔒' : ico(x.n)}</i><span>${esc(corto(x.n))}</span><span class="${t[0]}">${lk || VENT.has(x.n) ? '' : t[1]}</span></button>`; }).join('')}${extra ? `<button type="button" data-psel="${k}|-2" aria-selected="${sel === -2}"><i>💰</i><span>Ventas y cobros</span><span class="fi-no">comisión</span></button>` : ''}</div>
     <div class="fi-der">${der}</div></div>`;
 }
@@ -1772,6 +1804,7 @@ function pintarDetalle() {
   document.querySelectorAll('[data-perfhoy]').forEach(x => x.onchange = () => { const r = x.dataset.perfhoy, cx = Object.assign({}, c.conexiones || {}); cx.perfil = Object.assign({}, cx.perfil || {}); cx.perfil[r] = Object.assign({}, cx.perfil[r] || {}, { hoy: x.value }); guardaCx(cx); });
   document.querySelectorAll('[data-av]').forEach(x => x.onchange = () => { const [r, k] = x.dataset.av.split('|').map(Number), cx = Object.assign({}, c.conexiones || {}), A = Object.assign({}, cx.avances || {}); A.filas = (A.filas || AV_FILAS.map(n => [n, '', '', ''])).map(f => f.slice()); A.filas[r][k] = x.value; cx.avances = A; guardaCx(cx, '', true); });
   document.querySelectorAll('[data-avm]').forEach(x => x.onchange = () => { const cx = Object.assign({}, c.conexiones || {}); cx.avances = Object.assign({}, cx.avances || {}, { mejora: x.value }); guardaCx(cx); });
+  document.querySelectorAll('[data-crsel]').forEach(b => b.onclick = () => { CRSEL[c.id] = CRSEL[c.id] === b.dataset.crsel ? '' : b.dataset.crsel; pintar(); });
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { REPSEL[c.id] = REPSEL[c.id] === b.dataset.rep ? '' : b.dataset.rep; pintar(); });
   document.querySelectorAll('[data-pldia]').forEach(b => b.onclick = () => { PLSEL[c.id] = PLSEL[c.id] === b.dataset.pldia ? '' : b.dataset.pldia; pintar(); });
   document.querySelectorAll('[data-pfsel]').forEach(b => b.onclick = () => { PFSEL[c.id] = b.dataset.pfsel; pintar(); });
