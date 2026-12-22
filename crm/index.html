@@ -1036,13 +1036,25 @@ function fichasHTML(p, solo) {
     ${L('💬', f.caption ? 'Caption: «' + esc(f.caption) + '»' : '')}
     ${L('📱', f.nota ? esc(f.nota) : '')}</ul></div>`).join('')}</div>`;
 }
+// 21-dic (Paula vía Norte): las metas van por MES DE CALENDARIO (del 1 al último día). Si la marca tiene meta larga
+// (largo.citas_semana y largo.seguidores), el mes, la meta de citas (15 x 4 = 60) y la de seguidores se calculan solos cada mes.
+function metasMes(M) {
+  if (!M || !M.largo || !M.largo.citas_semana) return M;
+  const hoy = new Date(Date.now() - 5 * 3600e3), y = hoy.getUTCFullYear(), m = hoy.getUTCMonth();
+  const pad = n => String(n).padStart(2, '0'), ult = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const ini = new Date((M.inicio || M.desde) + 'T12:00:00Z'), k = Math.max(1, (y - ini.getUTCFullYear()) * 12 + (m - ini.getUTCMonth()) + 1);
+  const porMes = M.largo.por_mes || 0, base = (M.marca && M.marca.ini) || 0;
+  return { ...M, mes: k, desde: y + '-' + pad(m + 1) + '-01', hasta: y + '-' + pad(m + 1) + '-' + pad(ult),
+    ventas: { ...(M.ventas || {}), meta: M.largo.citas_semana * 4 },
+    marca: { ...(M.marca || {}), meta: Math.min(M.largo.seguidores || 1e9, base + porMes * k) } };
+}
 const TAB = {}, REPSEL = {};
 function tabCarga(c) {
-  if (TAB[c.id]) return; const M = (c.conexiones || {}).metas; TAB[c.id] = { d: null };
+  if (TAB[c.id]) return; const M = metasMes((c.conexiones || {}).metas); TAB[c.id] = { d: null };
   llamar('portal-crm-accion', { accion: 'tablero', id: c.id, desde: M ? M.desde : null, hasta: M ? M.hasta : null }).then(r => { TAB[c.id].d = (r && r.tablero) || { reportes: [] }; pintar(); }).catch(() => { TAB[c.id].d = { reportes: [] }; pintar(); });
 }
 function tableroHTML(c) {
-  const M = (c.conexiones || {}).metas, hoyS = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+  const M = metasMes((c.conexiones || {}).metas), hoyS = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
   const desde = M ? M.desde : null, hasta = M ? M.hasta : null;
   tabCarga(c);
   const T = TAB[c.id].d, num = n => Number(n).toLocaleString('es-CO');
